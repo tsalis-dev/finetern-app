@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AppIcon from '../../components/common/AppIcon';
@@ -7,99 +7,157 @@ import BrandLogo from '../../components/common/BrandLogo';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
-import { colors, spacing } from '../../utils/theme';
+import { getStudentNextStep } from '../../utils/studentHome';
+import { borderRadius, colors, spacing } from '../../utils/theme';
+
+function Shortcut({ icon, title, detail, onPress }) {
+  return <Pressable accessibilityRole="button" onPress={onPress}
+    style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}>
+    <View style={styles.shortcutIcon}><AppIcon name={icon} size={21} /></View>
+    <View style={styles.shortcutCopy}>
+      <Text style={styles.shortcutTitle}>{title}</Text>
+      <Text style={styles.caption}>{detail}</Text>
+    </View>
+    <AppIcon name="next" size={18} color={colors.textMuted} />
+  </Pressable>;
+}
 
 export default function StudentHomeScreen({ navigation }) {
-  const user = useAuthStore(state => state.user);
-  const [portfolio, setPortfolio] = useState(null);
-  const [module, setModule] = useState(null);
-  const [error, setError] = useState('');
-  useFocusEffect(useCallback(() => {
-    let active = true;
-    Promise.allSettled([api.get('/portfolios/mine'), api.get('/ai/modules')]).then(([proofs, learning]) => {
-      if (!active) return;
-      if (proofs.status === 'fulfilled') setPortfolio(proofs.value.data);
-      if (learning.status === 'fulfilled') setModule(learning.value.data.items.find(item => item.generation_status === 'ready') || null);
-      setError(proofs.status === 'rejected' || learning.status === 'rejected' ? 'Sebagian ringkasan belum dapat diperbarui. Buka menu terkait untuk mencoba lagi.' : '');
+  const name = useAuthStore(state => state.user?.nama);
+  const firstName = name?.trim().split(/\s+/)[0] || 'Siswa';
+  const [activity, setActivity] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const request = useRef(null);
+
+  const load = useCallback(async () => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    const options = { signal: controller.signal };
+    const [works, lessons] = await Promise.allSettled([
+      api.get('/portfolios/mine', options),
+      api.get('/ai/modules', options),
+    ]);
+    if (controller.signal.aborted) return;
+    setActivity({
+      portfolio: works.status === 'fulfilled' ? works.value.data : null,
+      modules: lessons.status === 'fulfilled' ? lessons.value.data.items : null,
     });
-    return () => { active = false; };
-  }, []));
-  const firstName = user?.nama?.split(' ')[0] || 'Siswa';
+    setLoading(false);
+  }, []);
+  useFocusEffect(useCallback(() => {
+    load();
+    return () => request.current?.abort();
+  }, [load]));
+
+  const portfolio = activity?.portfolio;
+  const summary = portfolio?.summary;
+  const worksDetail = summary?.revision > 0 ? summary.revision + ' perlu perbaikan'
+    : summary?.pending > 0 ? summary.pending + ' menunggu penilaian'
+      : summary?.approved > 0 ? summary.approved + ' disetujui guru' : 'Lihat pengajuan dan penilaian';
+  const step = getStudentNextStep(portfolio, activity?.modules);
+  const hasLoadError = activity && (!portfolio || !activity.modules);
+
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={loading && activity !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
       <View style={styles.topbar}>
-        <BrandLogo size={34} />
+        <BrandLogo size={30} />
         <Pressable accessibilityRole="button" accessibilityLabel="Buka profil" onPress={() => navigation.navigate('Profil')}>
           <StudentAvatar size={44} />
         </Pressable>
       </View>
-      <View style={styles.greeting}><Text style={styles.title}>Halo, {firstName}.</Text><Text style={styles.body}>Selangkah lebih dekat ke magang impianmu.</Text></View>
-      {error ? <Text style={styles.body} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <View style={styles.focus}>
-        <Text style={styles.eyebrow}>LANGKAH BERIKUTNYA</Text>
-        <Pressable accessibilityRole="button" onPress={() => module ? navigation.navigate('LearningModule', { id: module.id }) : navigation.navigate('Eksplorasi', { view: 'vacancies' })} style={({ pressed }) => [styles.focusRow, pressed && styles.pressed]}>
-          <View style={styles.focusIcon}><AppIcon name={module ? 'book' : 'search'} size={24} /></View>
-          <View style={styles.focusCopy}><Text style={styles.focusTitle}>{module?.nama_skill || 'Temukan peluang magang'}</Text><Text numberOfLines={2} style={styles.body}>{module ? 'Bekal untuk ' + (module.source_context?.vacancy.title || 'peluang berikutnya') : 'Kenali posisi dan keterampilan yang dibutuhkan.'}</Text><Text style={styles.focusAction}>{module ? 'Lanjutkan belajar' : 'Jelajahi lowongan'}</Text></View>
-          <AppIcon name="arrow" size={20} />
-        </Pressable>
+
+      <Text accessibilityRole="header" style={styles.greeting}>Halo, {firstName}.</Text>
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Langkah berikutnya</Text>
+        {loading ? <View style={styles.loading}>
+          <Text accessibilityLiveRegion="polite" style={styles.body}>Memeriksa aktivitasmu…</Text>
+        </View> : <Pressable accessibilityRole="button" onPress={() => navigation.navigate(...step.destination)}
+          style={({ pressed }) => [styles.feature, pressed && styles.featurePressed]}>
+          <View style={styles.featureMain}>
+            <View style={styles.featureIcon}><AppIcon name={step.icon} size={23} color={colors.white} /></View>
+            <View style={styles.featureCopy}>
+              <Text style={styles.featureTitle}>{step.title}</Text>
+              <Text style={styles.featureDetail}>{step.detail}</Text>
+            </View>
+          </View>
+          <View style={styles.featureAction}>
+            <Text style={styles.featureLabel}>{step.action}</Text>
+            <AppIcon name="arrow" size={19} />
+          </View>
+        </Pressable>}
+        {!loading && hasLoadError ? <View style={styles.loadError}>
+          <Text accessibilityLiveRegion="polite" style={styles.body}>Sebagian aktivitas belum dapat dimuat.</Text>
+          <Pressable accessibilityRole="button" style={styles.textAction} onPress={load}>
+            <Text style={styles.link}>Coba lagi</Text>
+          </Pressable>
+        </View> : null}
       </View>
-      <View style={styles.sectionTitle}><Text style={styles.heading}>Perjalananmu</Text></View>
-      <View style={styles.shortcuts}>
-        <Pressable accessibilityRole="button" style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]} onPress={() => navigation.navigate('PortofolioTab', { view: 'projects' })}>
-          <AppIcon name="folder" size={22} color={colors.textSecondary} /><View style={styles.shortcutCopy}><Text style={styles.shortcutLabel}>{portfolio ? portfolio.summary.approved : '—'} karya disetujui</Text><Text style={styles.caption}>{portfolio ? portfolio.summary.pending + ' menunggu penilaian' : 'Lihat karya saya'}</Text></View><AppIcon name="next" size={18} color={colors.textMuted} />
-        </Pressable>
-        <Pressable accessibilityRole="button" style={({ pressed }) => [styles.shortcut, styles.shortcutDivider, pressed && styles.pressed]} onPress={() => navigation.navigate('Eksplorasi', { view: 'applications' })}>
-          <AppIcon name="briefcase" size={22} color={colors.textSecondary} /><View style={styles.shortcutCopy}><Text style={styles.shortcutLabel}>Lamaran saya</Text><Text style={styles.caption}>Ikuti proses seleksimu</Text></View><AppIcon name="next" size={18} color={colors.textMuted} />
-        </Pressable>
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Akses cepat</Text>
+        <View style={styles.rows}>
+          <Shortcut icon="folder" title="Karya saya" detail={worksDetail}
+            onPress={() => navigation.navigate('PortofolioTab', { view: 'projects' })} />
+          <Shortcut icon="briefcase" title="Lamaran saya" detail="Cek status dan catatan seleksi"
+            onPress={() => navigation.navigate('Eksplorasi', { view: 'applications' })} />
+          <Shortcut icon="book" title="Materi belajar" detail="Buka riwayat materi dan latihan"
+            onPress={() => navigation.navigate('AIMentor')} />
+        </View>
       </View>
-      <View style={styles.sectionTitle}><View style={styles.sectionRow}><Text style={styles.heading}>Bekal keterampilan</Text><Pressable accessibilityRole="button" onPress={() => navigation.navigate('PortofolioTab', { view: 'skills' })} style={styles.textButton}><Text style={styles.link}>Lihat semua</Text><AppIcon name="next" size={15} /></Pressable></View><Text style={styles.caption}>Dari karya yang sudah dinilai guru.</Text></View>
-      <View style={styles.skills}>
-        {portfolio?.skills.length ? portfolio.skills.slice(0, 3).map((skill, index) => <View key={skill.id} style={[styles.skill, index > 0 && styles.skillDivider]}>
-          <View style={styles.skillIcon}><AppIcon name="code" size={20} /></View><View style={styles.skillInfo}><Text style={styles.skillName}>{skill.nama_skill}</Text>
-            <View style={styles.track} accessible accessibilityRole="progressbar" accessibilityLabel={skill.nama_skill} accessibilityValue={{ min: 0, max: 100, now: skill.proficiency }}><View style={[styles.fill, { width: skill.proficiency + '%' }]} /></View>
-          </View><Text style={styles.value}>{skill.proficiency}<Text style={styles.valueUnit}>/100</Text></Text>
-        </View>) : <Text style={styles.body}>{portfolio ? 'Ajukan bukti karya untuk mendapatkan penilaian guru.' : 'Memuat keterampilanmu…'}</Text>}
-      </View>
-      <Pressable accessibilityRole="button" style={styles.library} onPress={() => navigation.navigate('AIMentor')}><AppIcon name="book" size={20} /><Text style={styles.libraryLabel}>Semua materi belajar</Text><AppIcon name="arrow" size={20} /></Pressable>
+
+      {portfolio ? <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text accessibilityRole="header" style={[styles.heading, styles.flex]}>Keterampilan yang dinilai guru</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Lihat semua keterampilan" style={styles.textAction}
+            onPress={() => navigation.navigate('PortofolioTab', { view: 'skills' })}>
+            <Text style={styles.link}>Lihat semua</Text>
+          </Pressable>
+        </View>
+        {portfolio.skills.length ? <View style={styles.rows}>
+          {portfolio.skills.slice(0, 3).map(skill => <View key={skill.id} style={styles.skill}>
+            <Text style={[styles.body, styles.flex]}>{skill.nama_skill}</Text>
+            <Text style={styles.score}>{skill.proficiency}<Text style={styles.caption}>/100</Text></Text>
+          </View>)}
+        </View> : <Text style={styles.body}>Belum ada keterampilan yang dinilai.</Text>}
+      </View> : null}
     </ScrollView>
   </SafeAreaView>;
 }
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: 24 },
+  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.lg },
   topbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  greeting: { gap: 5 },
-  title: { color: colors.textPrimary, fontSize: 31, lineHeight: 39, fontWeight: '700', letterSpacing: -0.8 },
-  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 21 },
-  focus: { borderLeftWidth: 3, borderColor: colors.primary, paddingLeft: 16, gap: 14 },
-  eyebrow: { color: colors.primary, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
-  focusRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 },
-  focusIcon: { width: 44, height: 48, backgroundColor: colors.primaryLight, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  focusCopy: { flex: 1, gap: 5 },
-  focusTitle: { color: colors.textPrimary, fontSize: 18, lineHeight: 25, fontWeight: '700' },
-  focusAction: { color: colors.primary, fontSize: 13, fontWeight: '700', paddingTop: 5 },
-  sectionTitle: { gap: 4 },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  heading: { color: colors.textPrimary, fontWeight: '700', fontSize: 19, letterSpacing: -0.3, flexShrink: 1 },
-  caption: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
-  shortcuts: { marginTop: -12 },
-  shortcut: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingVertical: 14 },
-  shortcutCopy: { flex: 1, gap: 4 },
-  shortcutDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  shortcutLabel: { color: colors.textPrimary, fontSize: 15, lineHeight: 21, fontWeight: '600' },
-  skills: { marginTop: -16 },
-  skill: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15 },
-  skillDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  skillIcon: { width: 28, alignItems: 'center' },
-  skillInfo: { flex: 1, gap: 9 },
-  skillName: { fontSize: 13, fontWeight: '600', color: colors.textPrimary },
-  track: { height: 4, borderRadius: 2, backgroundColor: colors.surfaceElevated, overflow: 'hidden' },
-  fill: { height: 4, borderRadius: 2, backgroundColor: colors.primary },
-  value: { color: colors.primary, fontWeight: '700', fontSize: 17 },
-  valueUnit: { fontSize: 10, color: colors.textMuted, fontWeight: '400' },
-  textButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
-  link: { color: colors.primary, fontSize: 12, fontWeight: '600' },
-  library: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingTop: 12 },
-  libraryLabel: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.primary },
-  pressed: { opacity: 0.8 },
+  greeting: { color: colors.textPrimary, fontSize: 32, lineHeight: 40, fontWeight: '700', letterSpacing: -0.8 },
+  section: { gap: spacing.sm },
+  heading: { color: colors.textPrimary, fontSize: 17, lineHeight: 23, fontWeight: '700' },
+  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 22 },
+  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 20 },
+  feature: { backgroundColor: colors.primary, borderRadius: borderRadius.xl, padding: spacing.md, gap: spacing.md },
+  featurePressed: { backgroundColor: colors.primaryDark },
+  featureMain: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  featureIcon: { width: 42, height: 42, borderRadius: borderRadius.md, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
+  featureCopy: { flex: 1, gap: spacing.xs },
+  featureTitle: { color: colors.white, fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  featureDetail: { color: colors.onPrimaryMuted, fontSize: 14, lineHeight: 21 },
+  featureAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, borderRadius: borderRadius.sm, backgroundColor: colors.background },
+  featureLabel: { color: colors.primaryDark, fontSize: 14, lineHeight: 21, fontWeight: '700', flex: 1 },
+  loading: { padding: spacing.md, minHeight: 104, justifyContent: 'center', backgroundColor: colors.surfaceElevated, borderRadius: borderRadius.xl },
+  loadError: { alignItems: 'flex-start' },
+  rows: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  shortcut: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 65, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  shortcutIcon: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', borderRadius: borderRadius.sm, backgroundColor: colors.primaryLight },
+  shortcutCopy: { flex: 1, gap: 2 },
+  shortcutTitle: { color: colors.textPrimary, fontSize: 15, lineHeight: 21, fontWeight: '600' },
+  pressed: { opacity: 0.65 },
+  sectionHeader: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
+  flex: { flex: 1, flexBasis: 115 },
+  textAction: { minHeight: 44, justifyContent: 'center' },
+  link: { color: colors.primary, fontSize: 13, lineHeight: 20, fontWeight: '700' },
+  skill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  score: { color: colors.primary, fontSize: 16, lineHeight: 23, fontWeight: '700' },
 });

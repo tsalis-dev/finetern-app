@@ -33,7 +33,7 @@ Tabel ini memetakan kode yang telah diperiksa. Kolom tindak lanjut adalah pekerj
 | Perkenalan | Memahami manfaat Finetern secara singkat | Masuk → pilih peran; Buat akun → pendaftaran | Pertahankan jalur terpisah, animasi mengikuti Reduce motion. Tidak dirombak pada putaran lamaran. |
 | Pilih peran / login | Mengetahui sedang masuk sebagai Siswa, Guru, atau Industri | Pilih/ganti peran, login, daftar | Salah peran, sandi salah, jaringan gagal. Role server tetap diperiksa; tidak cukup mengganti label layar. |
 | Pendaftaran / status verifikasi | Memahami siapa yang memverifikasi akun dan apa yang masih perlu diperbaiki | Kirim pendaftaran, baca catatan, revisi bila diizinkan | Pending/needs_revision/rejected berbeda. Form revisi akun bukan pengganti edit profil sehari-hari. |
-| Beranda siswa | Menentukan langkah berikutnya tanpa membaca semua fitur sekaligus | Lanjut belajar atau cari magang; pintasan karya, lamaran, keterampilan, dan materi | Saat ini beberapa kelompok tindakan masih bersaing. Perlu menetapkan satu prioritas sesuai kondisi nyata siswa; jangan mengarang angka kelengkapan profil. |
+| Beranda siswa | Menemukan satu langkah berikutnya dari aktivitas tersimpan | Buka catatan perbaikan, lanjutkan materi dengan latihan yang belum lulus, ajukan karya pertama, atau cari lowongan. Pintasan membuka daftar karya, lamaran, dan materi. | Prioritas mengikuti data yang tersedia. Saat sebagian data gagal dimuat, tampilkan tindakan yang masih tersedia dan cara mencoba lagi. |
 | Magang — Cari lowongan | Menemukan posisi dan mengetahui kelayakannya | Cari/filter, buka detail | Kosong, gagal, sudah dilamar, syarat belum terpenuhi. Skor tinggi tidak selalu berarti bisa melamar. |
 | Detail lowongan | Memahami pekerjaan, syarat, dan tindakan berikutnya | Belajar untuk kekurangan skill atau kirim lamaran dengan persetujuan; bila sudah melamar → detail lamaran | Wajib ≥80% dan seluruh syarat wajib terpenuhi, tenggat/kuota/aktivitas valid. Persetujuan berbagi tidak boleh otomatis tercentang. |
 | Magang — Lamaran saya | Menemukan lamaran dan mengenali statusnya | Filter status, buka rincian untuk membaca catatan atau menarik lamaran | Putaran pertama menambah petunjuk pengelolaan. Pagination, refresh, filter, dan mode guru/industri tetap ada. |
@@ -65,7 +65,7 @@ Aturan yang dipertahankan: `can_withdraw`, `can_review`, dan `can_view_evidence`
 ## Urutan berikutnya
 
 1. **Profil siswa sudah diterapkan.** Tab Profil mendahulukan identitas singkat dan tombol Edit profil. Biodata dan data terverifikasi memiliki bagian sendiri. Siswa aktif dapat mengubah biodata, memilih atau mengganti foto, dan menghapus foto. Foto JPG/PNG maksimal 2 MB tersimpan privat. Form menampilkan pratinjau, umpan balik simpan, dan konfirmasi saat meninggalkan perubahan. Foto juga tampil pada pintasan profil di Beranda. Lihat [migrasi database](../database/README.md).
-2. **Beranda dan jalur utama siswa:** kurangi persaingan tindakan, tentukan pintasan yang konsisten untuk belajar/karya/lamaran, dan periksa apakah letak Lamaran saya di dalam Magang cukup mudah ditemukan. Jangan mengubah semua tab sekaligus sebelum alurnya jelas.
+2. **Beranda siswa sudah diperbarui.** Satu tindakan utama mengikuti prioritas perbaikan karya, materi siap baca dengan latihan yang belum lulus, pengajuan karya pertama, lalu cari lowongan. Akses cepat membuka Karya saya, Lamaran saya di dalam Magang, serta riwayat Materi belajar. Keterampilan yang dinilai guru muncul sebagai ringkasan di bawahnya.
 3. **Lowongan, karya, dan belajar:** selesaikan satu rangkaian tugas pada setiap putaran, termasuk kembali, revisi, unggah, dan kegagalan. Pertahankan semua fungsi yang sudah berjalan.
 4. **Guru dan industri:** inventarisasi tujuan halaman dan tindakan mereka secara terpisah; jangan menganggap audit siswa telah mencakup seluruh peran. Perubahan komponen bersama perlu pemeriksaan dampak ke kedua peran.
 
@@ -84,3 +84,8 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 - 39 tes mobile dan 52 tes backend lulus. Tes mencakup pembatasan akses foto, validasi unggahan, penggantian dan penghapusan foto, serta pemuatan profil setelah menyimpan.
 - Pemeriksaan emulator mencakup membuka Profil dari tab, memilih dan memotong foto, menyimpan foto serta biodata, menampilkan hasil simpan saat formulir dibuka lagi, dan mengonfirmasi perubahan yang belum disimpan. Foto dan biodata uji dihapus setelah pemeriksaan.
 - Migrasi database demo berjalan setelah backup berhasil dipulihkan dan diperiksa. Pengujian profil ini memakai emulator Android.
+
+## Validasi Beranda siswa
+
+- 42 tes mobile lulus. Tes prioritas mencakup karya yang perlu diperbaiki, materi yang siap dengan latihan yang belum lulus, portofolio kosong, dan data yang tidak tersedia.
+- Di emulator Android, tombol Cari lowongan dan pintasan Lamaran saya, Karya saya, Keterampilan, serta Materi belajar membuka tujuan yang sesuai. Karya saya kembali ke daftar karya setelah sebelumnya membuka Keterampilan.
