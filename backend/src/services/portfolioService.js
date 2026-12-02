@@ -71,7 +71,13 @@ async function studentSkills(user, db = pool) {
 async function mine(user, query) {
   requireAccess(user, 'siswa');
   const offset = page(query);
-  const [rows] = await pool.execute(select + ` WHERE p.siswa_id=? ORDER BY p.created_at DESC,p.id DESC LIMIT 30 OFFSET ${offset}`, [user.profileId]);
+  const status = query.workStatus;
+  if (status !== undefined && !statuses.includes(status)) throw v.problem(400, 'Status karya tidak valid.');
+  const filter = status ? ' AND p.status_verifikasi=? AND p.revision_number>0' : '';
+  const params = status ? [user.profileId, status] : [user.profileId];
+  const [rows] = await pool.execute(
+    select + ` WHERE p.siswa_id=?${filter} ORDER BY p.created_at DESC,p.id DESC LIMIT 30 OFFSET ${offset}`, params,
+  );
   const [[summary]] = await pool.execute(`SELECT COUNT(*) AS total,
     COALESCE(SUM(status_verifikasi='pending' AND revision_number>0),0) AS pending,
     COALESCE(SUM(status_verifikasi='revision' AND revision_number>0),0) AS revision,

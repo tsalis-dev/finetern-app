@@ -16,7 +16,7 @@ test('a work that needs changes takes priority over a learning module', () => {
     summary: { total: 3, revision: 1 },
   };
   assert.deepEqual(route(works, [lesson]), ['PortfolioDetail', { id: 5 }]);
-  assert.deepEqual(route({ ...works, items: [] }, [lesson]), ['PortofolioTab', { view: 'projects' }]);
+  assert.deepEqual(route({ ...works, items: [] }, [lesson]), ['PortofolioTab', { view: 'projects', workStatus: 'revision' }]);
 });
 
 test('only ready modules with a quiz that has not passed become the next step', () => {

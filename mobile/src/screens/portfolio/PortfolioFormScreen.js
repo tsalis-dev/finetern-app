@@ -1,84 +1,224 @@
-import React, { useEffect, useState } from 'react';
-import { Text, View, Modal, FlatList, Pressable, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Keyboard, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { usePreventRemove } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import api from '../../api/axiosClient';
+import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
 import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
-import { validatePortfolio } from '../../utils/portfolio';
+import { canEditPortfolio, portfolioAttachment, validatePortfolio } from '../../utils/portfolio';
 import { colors, spacing, borderRadius } from '../../utils/theme';
 
 export default function PortfolioFormScreen({ route, navigation }) {
-  const id = route.params?.id;
-  const [values, setValues] = useState({ title: route.params?.suggestedTitle || '', deskripsi: '', skillId: route.params?.skillId || null, projectUrl: '' });
+  const { id, suggestedTitle = '', skillId = null } = route.params || {};
+  const [values, setValues] = useState({ title: suggestedTitle, deskripsi: '', skillId, projectUrl: '' });
+  const [baseline, setBaseline] = useState(null);
   const [original, setOriginal] = useState(null);
   const [skills, setSkills] = useState([]);
   const [query, setQuery] = useState('');
   const [picker, setPicker] = useState(false);
   const [asset, setAsset] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [picking, setPicking] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const load = async () => {
-    setError(''); setReady(false);
+  const [conflict, setConflict] = useState(false);
+  const generation = useRef(0);
+  const locked = useRef(false);
+  const submitted = useRef(false);
+
+  const load = useCallback(async () => {
+    const current = ++generation.current;
+    setError('');
+    setLoading(true);
     try {
-      const [dictionary, project] = await Promise.all([api.get('/portfolios/skills'), id ? api.get('/portfolios/' + id) : Promise.resolve(null)]);
+      const [dictionary, project] = await Promise.all([
+        api.get('/portfolios/skills'),
+        id ? api.get('/portfolios/' + id) : Promise.resolve(null),
+      ]);
+      if (current !== generation.current) return;
+      const item = project?.data;
+      const next = item
+        ? { title: item.title, deskripsi: item.deskripsi || '', skillId: item.skill_id, projectUrl: item.project_url || '' }
+        : { title: suggestedTitle, deskripsi: '', skillId, projectUrl: '' };
       setSkills(dictionary.data);
-      if (project) { setOriginal(project.data); setValues({ title: project.data.title, deskripsi: project.data.deskripsi || '', skillId: project.data.skill_id, projectUrl: project.data.project_url || '' }); }
-      setReady(true);
-    } catch (failure) { setError(failure.message); }
-  };
-  useEffect(() => { load(); }, [id]);
+      setOriginal(item || null);
+      setValues(next);
+      setBaseline(next);
+      setAsset(null);
+      setConflict(false);
+    } catch (failure) {
+      if (current === generation.current) setError(failure.message);
+    } finally {
+      if (current === generation.current) setLoading(false);
+    }
+  }, [id, skillId, suggestedTitle]);
+  useEffect(() => {
+    load();
+    return () => { generation.current++; };
+  }, [load]);
+
+  const dirty = Boolean(asset || (baseline && Object.keys(baseline).some(field => baseline[field] !== values[field])));
+  const busy = loading || picking || saving;
+  const editable = Boolean(baseline) && (!id || canEditPortfolio(original));
+  usePreventRemove(dirty || saving, ({ data }) => {
+    if (submitted.current) {
+      navigation.dispatch(data.action);
+      return;
+    }
+    if (saving) return;
+    Alert.alert('Buang isian karya?', 'Perubahan dan berkas yang belum dikirim akan dibuang.', [
+      { text: 'Lanjut mengisi', style: 'cancel' },
+      { text: 'Buang isian', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
+    ]);
+  });
+
   const choose = async photo => {
-    setError(''); setBusy(true);
+    if (locked.current || busy) return;
+    locked.current = true;
+    Keyboard.dismiss();
+    setPicking(true);
+    setError('');
     try {
-      const result = photo ? await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 }) : await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/png', 'image/jpeg'], multiple: false, copyToCacheDirectory: true });
-      if (result.canceled) return;
-      const selected = result.assets[0];
-      if ((selected.size || selected.fileSize || 0)>5*1024*1024) throw new Error('Bukti maksimal 5 MB. Pilih berkas yang lebih kecil.');
-      const type = selected.mimeType || (selected.uri.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
-      if (!['image/jpeg', 'image/png', 'application/pdf'].includes(type)) throw new Error('Gunakan foto JPG/PNG atau PDF.');
-      setAsset({ ...selected, mimeType: type, name: selected.name || selected.fileName || 'bukti-karya.' + (type === 'image/png' ? 'png' : type === 'application/pdf' ? 'pdf' : 'jpg') });
-    } catch (failure) { setError(failure.message || 'Pemilih berkas tidak dapat dibuka.'); }
-    finally { setBusy(false); }
+      const result = photo
+        ? await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 })
+        : await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/png', 'image/jpeg'], multiple: false, copyToCacheDirectory: true });
+      if (!result.canceled) setAsset(portfolioAttachment(result.assets[0]));
+    } catch (failure) {
+      setError(failure.message || 'Pemilih berkas tidak dapat dibuka.');
+    } finally {
+      locked.current = false;
+      setPicking(false);
+    }
   };
+
   const submit = async () => {
+    if (locked.current || busy || conflict || !editable) return;
+    Keyboard.dismiss();
     setError('');
     let checked;
-    try { checked = validatePortfolio(values, Boolean(asset || original?.has_evidence)); } catch (failure) { setError(failure.message); return; }
-    setBusy(true);
+    try { checked = validatePortfolio(values, Boolean(asset || original?.has_evidence)); }
+    catch (failure) { setError(failure.message); return; }
+
+    locked.current = true;
+    setSaving(true);
     try {
       const form = new FormData();
       for (const [key, value] of Object.entries(checked)) form.append(key, String(value));
       if (id) form.append('version', String(original.revision_number));
       if (asset) form.append('file', asset.file || { uri: asset.uri, name: asset.name, type: asset.mimeType });
-      const response = id ? await api.patch('/portfolios/' + id, form, { headers: { 'Content-Type': 'multipart/form-data' } }) : await api.post('/portfolios', form, { headers: { 'Content-Type': 'multipart/form-data' } });
-      if (id) navigation.goBack(); else navigation.replace('PortfolioDetail', { id: response.data.id });
-    } catch (failure) { setError(failure.message); }
-    finally { setBusy(false); }
+      const options = { headers: { 'Content-Type': 'multipart/form-data' } };
+      const response = id ? await api.patch('/portfolios/' + id, form, options) : await api.post('/portfolios', form, options);
+      submitted.current = true;
+      if (id) navigation.goBack();
+      else navigation.replace('PortfolioDetail', { id: response.data.id });
+    } catch (failure) {
+      setError(failure.message);
+      if (failure.status === 409) setConflict(true);
+    } finally {
+      locked.current = false;
+      setSaving(false);
+    }
   };
+
+  const reloadVersion = () => Alert.alert('Muat versi terbaru?', 'Isian dan berkas yang belum dikirim akan diganti dengan versi terbaru dari server.', [
+    { text: 'Lanjut mengisi', style: 'cancel' },
+    { text: 'Muat versi', onPress: load },
+  ]);
   const selectedSkill = skills.find(skill => skill.id === values.skillId);
-  return <FormScreen onBack={() => navigation.goBack()} backDisabled={busy} title={id ? 'Perbaiki bukti karyamu' : 'Ajukan karya terbaikmu'} subtitle="Satu pengajuan untuk satu keterampilan. Jelaskan bagian proyek yang kamu kerjakan sendiri dan bukti yang dapat diperiksa guru.">
-    {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
-    {!ready ? <PrimaryButton title="Muat formulir" variant="secondary" onPress={load} /> : <>
-      <CustomInput label="Judul karya" value={values.title} onChangeText={title => setValues(current => ({ ...current, title }))} maxLength={150} editable={!busy} />
-      <CustomInput label="Apa yang kamu buat dan apa peranmu?" value={values.deskripsi} onChangeText={deskripsi => setValues(current => ({ ...current, deskripsi }))} multiline maxLength={5000} editable={!busy} />
-      <PrimaryButton title={selectedSkill?.nama_skill || 'Pilih keterampilan yang dibuktikan'} variant="outline" disabled={busy} onPress={() => setPicker(true)} />
-      <CustomInput label="Tautan proyek (opsional jika ada berkas)" value={values.projectUrl} onChangeText={projectUrl => setValues(current => ({ ...current, projectUrl }))} keyboardType="url" maxLength={255} editable={!busy} />
-      <Text style={styles.body}>Foto JPG/PNG atau PDF maksimal 5 MB. Berkas tersimpan privat untuk kamu dan guru yang berwenang.</Text>
-      {asset ? <><Text style={styles.body}>Berkas dipilih: {asset.name}</Text><PrimaryButton title="Batalkan pilihan berkas" onPress={() => setAsset(null)} variant="outline" disabled={busy} /></> : original?.has_evidence ? <Text style={styles.body}>Bukti versi sebelumnya akan dipakai jika tidak diganti.</Text> : null}
-      <PrimaryButton title="Pilih foto dari galeri" variant="secondary" onPress={() => choose(true)} disabled={busy} />
-      <PrimaryButton title="Pilih berkas PDF/JPG/PNG" variant="secondary" onPress={() => choose(false)} disabled={busy} />
-      <PrimaryButton title="Ajukan untuk pemeriksaan guru" onPress={submit} loading={busy} />
-    </>}
-    <Modal visible={picker} animationType="slide" onRequestClose={() => setPicker(false)}><SafeAreaView style={styles.modal}>
-      <Text style={styles.title}>Pilih keterampilan</Text><CustomInput label="Cari nama atau kategori" value={query} onChangeText={setQuery} />
-      <FlatList data={skills.filter(skill => (skill.nama_skill + ' ' + skill.kategori).toLowerCase().includes(query.toLowerCase()))} keyExtractor={item => String(item.id)} keyboardShouldPersistTaps="handled" ListEmptyComponent={<Text style={styles.body}>Keterampilan belum ditemukan.</Text>}
-        renderItem={({ item }) => <Pressable accessibilityRole="button" style={styles.option} onPress={() => { setValues(current => ({ ...current, skillId: item.id })); setPicker(false); }}><Text style={styles.title}>{item.nama_skill}</Text><Text style={styles.body}>{item.kategori}</Text></Pressable>} />
-      <PrimaryButton title="Tutup" variant="secondary" onPress={() => setPicker(false)} />
-    </SafeAreaView></Modal>
+  const skillFilter = query.trim().toLowerCase();
+  const uploadAction = asset || original?.has_evidence ? 'Ganti' : 'Pilih';
+  const update = (field, value) => setValues(current => ({ ...current, [field]: value }));
+
+  return <FormScreen onBack={() => navigation.goBack()} backDisabled={picking || saving}
+    title={id ? 'Perbaiki karya' : 'Ajukan karya'}>
+    {!baseline && loading ? <ActivityIndicator accessibilityLabel="Memuat formulir karya" color={colors.primary} /> : null}
+    {!baseline && error ? <View style={styles.section}>
+      <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
+      <PrimaryButton title="Muat ulang formulir" variant="secondary" onPress={load} />
+    </View> : null}
+    {baseline && !editable ? <Text style={styles.body}>Karya ini sudah diperiksa dan tidak bisa diubah. Buka rincian untuk melihat hasil dan catatan guru.</Text> : null}
+
+    {editable ? <>
+      {original?.catatan_guru ? <View style={styles.note}>
+        <Text accessibilityRole="header" style={styles.heading}>Catatan guru</Text>
+        <Text selectable style={styles.body}>{original.catatan_guru}</Text>
+      </View> : null}
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Tentang karya</Text>
+        <CustomInput label="Judul karya" placeholder="Misalnya, Katalog produk untuk koperasi" value={values.title}
+          onChangeText={value => update('title', value)} maxLength={150} editable={!busy} />
+        <CustomInput label="Apa yang kamu buat dan apa peranmu?" value={values.deskripsi}
+          placeholder="Ceritakan bagian yang kamu kerjakan dan hasilnya." onChangeText={value => update('deskripsi', value)}
+          multiline maxLength={5000} editable={!busy} />
+        <Text style={styles.fieldLabel}>Keterampilan yang ditunjukkan</Text>
+        <PrimaryButton title={selectedSkill ? `Ganti keterampilan · ${selectedSkill.nama_skill}` : 'Pilih keterampilan'}
+          variant="outline" disabled={busy} onPress={() => { Keyboard.dismiss(); setQuery(''); setPicker(true); }} />
+      </View>
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Bukti karya</Text>
+        <Text style={styles.body}>Sertakan foto, PDF, atau tautan yang bisa diperiksa guru. Ukuran berkas maksimal 5 MB.</Text>
+        {asset ? <View style={styles.attachment}>
+          <AppIcon name="folder" size={20} />
+          <View style={styles.copy}>
+            <Text style={styles.fieldLabel}>Berkas dipilih</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.body}>{asset.name}</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Batalkan pilihan berkas" disabled={busy}
+            onPress={() => setAsset(null)} style={styles.clear}><AppIcon name="close" size={20} /></Pressable>
+        </View> : original?.has_evidence ? <Text accessibilityLiveRegion="polite" style={styles.caption}>Berkas tersimpan akan dipakai jika tidak diganti.</Text> : null}
+        <View style={styles.uploadButtons}>
+          <PrimaryButton title={uploadAction + ' foto'} variant="secondary" style={styles.uploadButton} onPress={() => choose(true)} disabled={busy} />
+          <PrimaryButton title={uploadAction + ' berkas'} variant="secondary" style={styles.uploadButton} onPress={() => choose(false)} disabled={busy} />
+        </View>
+        <CustomInput label="Tautan proyek (opsional jika ada berkas)" value={values.projectUrl}
+          placeholder="https://" onChangeText={value => update('projectUrl', value)} keyboardType="url" maxLength={255} editable={!busy} />
+      </View>
+
+      <View style={styles.section}>
+        {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
+        {conflict ? <PrimaryButton title="Muat versi terbaru" variant="outline" disabled={busy} onPress={reloadVersion} /> : null}
+        <PrimaryButton title={id ? 'Kirim versi ini untuk diperiksa' : 'Ajukan untuk diperiksa guru'} onPress={submit}
+          loading={saving} disabled={loading || picking || conflict} />
+      </View>
+    </> : null}
+
+    <Modal visible={picker} animationType="slide" onRequestClose={() => setPicker(false)}>
+      <SafeAreaView style={styles.modal}>
+        <Text accessibilityRole="header" style={styles.heading}>Pilih keterampilan</Text>
+        <CustomInput label="Cari nama atau kategori" value={query} onChangeText={setQuery} />
+        <FlatList data={skills.filter(skill => (skill.nama_skill + ' ' + skill.kategori).toLowerCase().includes(skillFilter))}
+          keyExtractor={item => String(item.id)} keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={<Text style={styles.body}>Keterampilan belum ditemukan.</Text>}
+          renderItem={({ item }) => <Pressable accessibilityRole="button" accessibilityState={{ selected: values.skillId === item.id }}
+            style={styles.option} onPress={() => { update('skillId', item.id); setPicker(false); }}>
+            <View style={styles.copy}><Text style={styles.fieldLabel}>{item.nama_skill}</Text><Text style={styles.body}>{item.kategori}</Text></View>
+            {values.skillId === item.id ? <AppIcon name="check" size={20} /> : null}
+          </Pressable>} />
+        <PrimaryButton title="Tutup" variant="secondary" onPress={() => setPicker(false)} />
+      </SafeAreaView>
+    </Modal>
   </FormScreen>;
 }
-const styles = StyleSheet.create({ body: { color: colors.textSecondary, lineHeight: 22 }, error: { color: colors.error, lineHeight: 22 }, title: { color: colors.textPrimary, fontWeight: '600', fontSize: 16 }, modal: { flex: 1, padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background }, option: { padding: spacing.md, marginBottom: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.white, gap: spacing.xs } });
+
+const styles = StyleSheet.create({
+  section: { gap: spacing.md },
+  heading: { color: colors.textPrimary, fontWeight: '700', fontSize: 18, lineHeight: 25 },
+  fieldLabel: { color: colors.textPrimary, fontWeight: '600', fontSize: 14, lineHeight: 20 },
+  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 22 },
+  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 21 },
+  error: { color: colors.primaryDark, lineHeight: 22 },
+  note: { backgroundColor: colors.primaryLight, borderRadius: borderRadius.md, padding: spacing.md, gap: spacing.sm },
+  attachment: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center', paddingLeft: spacing.sm, backgroundColor: colors.surfaceElevated, borderRadius: borderRadius.sm },
+  clear: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  copy: { flex: 1, minWidth: 0 },
+  uploadButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  uploadButton: { flexGrow: 1, flexBasis: 120 },
+  modal: { flex: 1, padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background },
+  option: { flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: spacing.sm, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+});

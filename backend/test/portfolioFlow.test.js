@@ -118,9 +118,21 @@ test('portfolio migration, evidence, school review and validated skills', async 
     await t.test('revision keeps evidence versions and rejects decisions on unseen updates', async () => {
       assert.equal((await decide(first, 1, 'revision')).status, 200);
       assert.equal((await call('/student-skills')).data.length, 0);
+      const unfiltered = await call('/mine');
+      const revisions = await call('/mine?workStatus=revision');
+      assert.equal(revisions.status, 200);
+      assert.deepEqual(revisions.data.items.map(item => item.id), [first]);
+      assert.deepEqual(revisions.data.summary, unfiltered.data.summary);
+      assert.deepEqual(revisions.data.skills, unfiltered.data.skills);
+      assert.deepEqual((await call('/mine?workStatus=revision&offset=1')).data.items, []);
+      assert.deepEqual((await call('/mine?workStatus=revision', 'GET', null, tokens.peer)).data.items, []);
+      assert.equal((await call('/mine?workStatus=invalid')).status, 400);
+      assert.deepEqual((await call('/mine?status=pending')).data.items, unfiltered.data.items);
       const before = (await call('/' + first)).data;
       const evidenceEvent = before.history.find(event => event.has_evidence);
       assert.equal((await submit({ id: first, version: 1, file: '%PDF-1.4\nupdated\n%%EOF' })).status, 200);
+      assert.deepEqual((await call('/mine?workStatus=revision')).data.items, []);
+      assert.deepEqual((await call('/mine?workStatus=pending')).data.items.map(item => item.id), [first]);
       assert.equal((await decide(first, 1)).status, 409);
       assert.equal((await submit({ id: first, version: 1 })).status, 409);
       const oldProof = await fetch(base + '/' + first + '/evidence?eventId=' + evidenceEvent.id, { headers: { Authorization: 'Bearer ' + tokens.teacher } });

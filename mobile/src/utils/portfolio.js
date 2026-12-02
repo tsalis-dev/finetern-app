@@ -1,5 +1,22 @@
 export const portfolioStatuses = { pending: 'Menunggu pemeriksaan', approved: 'Disetujui', revision: 'Perlu perbaikan', rejected: 'Ditolak' };
 
+export function canEditPortfolio(project) {
+  return Boolean(project && (project.legacy || ['pending', 'revision'].includes(project.status_verifikasi)));
+}
+
+export function portfolioAttachment(asset) {
+  const types = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
+  const name = asset.name || asset.fileName;
+  const extension = (name || asset.uri).split(/[?#]/)[0].split('.').pop().toLowerCase();
+  const mime = asset.mimeType && asset.mimeType !== 'application/octet-stream' ? asset.mimeType : types[extension];
+  if (!Object.values(types).includes(mime)) throw new Error('Gunakan foto JPG/PNG atau PDF.');
+  if ((asset.size ?? asset.fileSize ?? asset.file?.size ?? 0) > 5 * 1024 * 1024) {
+    throw new Error('Ukuran bukti maksimal 5 MB.');
+  }
+  const suffix = Object.keys(types).find(key => types[key] === mime);
+  return { ...asset, mimeType: mime, name: name || 'bukti-karya.' + suffix };
+}
+
 export function validatePortfolio(values, hasEvidence) {
   if (!values.title?.trim() || !values.deskripsi?.trim() || !values.skillId) throw new Error('Isi judul, penjelasan karya, dan keterampilan yang diajukan.');
   const url = values.projectUrl?.trim();

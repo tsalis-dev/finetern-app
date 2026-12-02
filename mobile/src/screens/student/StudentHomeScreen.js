@@ -101,7 +101,7 @@ export default function StudentHomeScreen({ navigation }) {
         <Text accessibilityRole="header" style={styles.heading}>Akses cepat</Text>
         <View style={styles.rows}>
           <Shortcut icon="folder" title="Karya saya" detail={worksDetail}
-            onPress={() => navigation.navigate('PortofolioTab', { view: 'projects' })} />
+            onPress={() => navigation.navigate('PortofolioTab', { view: 'projects', workStatus: '' })} />
           <Shortcut icon="briefcase" title="Lamaran saya" detail="Cek status dan catatan seleksi"
             onPress={() => navigation.navigate('Eksplorasi', { view: 'applications' })} />
           <Shortcut icon="book" title="Materi belajar" detail="Buka riwayat materi dan latihan"

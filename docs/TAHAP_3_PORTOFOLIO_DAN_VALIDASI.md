@@ -43,7 +43,7 @@ Semua endpoint di bawah membutuhkan `Authorization: Bearer <token>` dan akun ter
 | Endpoint | Hasil |
 | --- | --- |
 | `GET /api/portfolios/skills` | Kamus keterampilan untuk siswa/guru |
-| `GET /api/portfolios/mine?offset=0` | Karya siswa sendiri, ringkasan semua karya, dan keterampilan tervalidasi |
+| `GET /api/portfolios/mine?offset=0` | Karya siswa sendiri, ringkasan semua karya, dan keterampilan tervalidasi. Parameter opsional `workStatus` menyaring daftar sebelum paginasi dengan nilai `pending`, `revision`, `approved`, atau `rejected`. Ringkasan dan keterampilan selalu mencakup semua karya. |
 | `GET /api/portfolios/student-skills` | Keterampilan siswa sendiri yang didukung penilaian proyek |
 | `GET /api/portfolios/queue?status=pending&offset=0` | Antrean karya siswa aktif approved di sekolah guru; 30 per halaman |
 | `POST /api/portfolios` | Pengajuan karya baru; hasil 201, versi 1 pending |

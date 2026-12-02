@@ -11,7 +11,9 @@ function load(file, context, names) {
   vm.runInNewContext(source + '\nmodule.exports = {' + names.join(',') + '};', { module, URL, ...context });
   return module.exports;
 }
-const { validatePortfolio, reviewPayload } = load('portfolio.js', {}, ['validatePortfolio', 'reviewPayload']);
+const { validatePortfolio, reviewPayload, canEditPortfolio, portfolioAttachment } = load(
+  'portfolio.js', {}, ['validatePortfolio', 'reviewPayload', 'canEditPortfolio', 'portfolioAttachment'],
+);
 const valid = { title: ' API Siswa ', deskripsi: ' Integrasi API dan pengujian respons. ', skillId: 1, projectUrl: '' };
 
 test('portfolio form requires a claim and accessible evidence, preserves trimmed project data', () => {
@@ -31,6 +33,22 @@ test('teacher decisions require a note and an explicit integer assessment only f
   const body = reviewPayload('approved', ' Sudah diperiksa ', '85', 3);
   assert.equal(body.proficiency, 85); assert.equal(body.version, 3); assert.equal(body.note, 'Sudah diperiksa');
   assert.equal(Object.hasOwn(reviewPayload('revision', 'Perjelas peranmu', '', 3), 'proficiency'), false);
+});
+
+test('only pending, revision and legacy projects offer student editing', () => {
+  for (const status_verifikasi of ['pending', 'revision']) assert.equal(canEditPortfolio({ status_verifikasi }), true);
+  for (const status_verifikasi of ['approved', 'rejected']) assert.equal(canEditPortfolio({ status_verifikasi }), false);
+  assert.equal(canEditPortfolio({ status_verifikasi: 'approved', legacy: true }), true);
+  assert.equal(canEditPortfolio(null), false);
+});
+
+test('a PDF reported as a generic Android document retains its filename and upload type', () => {
+  const pdf = portfolioAttachment({ uri: 'content://documents/item/123', name: 'Laporan.PDF', mimeType: 'application/octet-stream', size: 2000 });
+  assert.equal(pdf.name, 'Laporan.PDF');
+  assert.equal(pdf.mimeType, 'application/pdf');
+  assert.equal(portfolioAttachment({ uri: 'file:///cache/proyek.png' }).mimeType, 'image/png');
+  assert.throws(() => portfolioAttachment({ uri: 'file:///cache/bukti.pdf', size: 5 * 1024 * 1024 + 1 }), /5 MB/);
+  assert.throws(() => portfolioAttachment({ uri: 'file:///cache/bukti.exe' }), /JPG\/PNG atau PDF/);
 });
 
 function evidenceFixture({ changesSession = false, failsDownload = false, application = false } = {}) {

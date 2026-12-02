@@ -6,7 +6,7 @@ export function getStudentNextStep(portfolio, modules) {
       title: 'Perbaiki karya',
       detail: revision?.title || 'Ada catatan guru yang perlu ditindaklanjuti.',
       action: revision ? 'Buka catatan guru' : 'Buka daftar karya',
-      destination: revision ? ['PortfolioDetail', { id: revision.id }] : ['PortofolioTab', { view: 'projects' }],
+      destination: revision ? ['PortfolioDetail', { id: revision.id }] : ['PortofolioTab', { view: 'projects', workStatus: 'revision' }],
     };
   }
 
