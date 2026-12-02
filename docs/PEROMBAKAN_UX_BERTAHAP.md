@@ -34,8 +34,8 @@ Tabel ini memetakan kode yang telah diperiksa. Kolom tindak lanjut adalah pekerj
 | Pilih peran / login | Mengetahui sedang masuk sebagai Siswa, Guru, atau Industri | Pilih/ganti peran, login, daftar | Salah peran, sandi salah, jaringan gagal. Role server tetap diperiksa; tidak cukup mengganti label layar. |
 | Pendaftaran / status verifikasi | Memahami siapa yang memverifikasi akun dan apa yang masih perlu diperbaiki | Kirim pendaftaran, baca catatan, revisi bila diizinkan | Pending/needs_revision/rejected berbeda. Form revisi akun bukan pengganti edit profil sehari-hari. |
 | Beranda siswa | Menemukan satu langkah berikutnya dari aktivitas tersimpan | Buka catatan perbaikan, lanjutkan materi dengan latihan yang belum lulus, ajukan karya pertama, atau cari lowongan. Pintasan membuka daftar karya, lamaran, dan materi. | Prioritas mengikuti data yang tersedia. Saat sebagian data gagal dimuat, tampilkan tindakan yang masih tersedia dan cara mencoba lagi. |
-| Magang — Cari lowongan | Menemukan posisi dan mengetahui kelayakannya | Cari/filter, buka detail | Kosong, gagal, sudah dilamar, syarat belum terpenuhi. Skor tinggi tidak selalu berarti bisa melamar. |
-| Detail lowongan | Memahami pekerjaan, syarat, dan tindakan berikutnya | Belajar untuk kekurangan skill atau kirim lamaran dengan persetujuan; bila sudah melamar → detail lamaran | Wajib ≥80% dan seluruh syarat wajib terpenuhi, tenggat/kuota/aktivitas valid. Persetujuan berbagi tidak boleh otomatis tercentang. |
+| Magang — Cari lowongan | Menemukan posisi dan membandingkan status, lokasi, tenggat, serta kecocokan | Cari posisi, industri, atau lokasi. Hapus kata kunci untuk kembali ke semua lowongan. | Hasil kosong menyediakan cara kembali ke daftar. Status kuota penuh, pernah dilamar, dan syarat belum terpenuhi memiliki label berbeda. |
+| Detail lowongan | Memahami pekerjaan, persyaratan, dan tindakan yang tersedia | Baca informasi inti, buka rincian keterampilan, lalu lanjut belajar, melamar dengan persetujuan, atau lihat riwayat lamaran. | Form persetujuan muncul setelah memilih Lamar lowongan dan dimulai tanpa centang. Server memeriksa ambang 80%, nilai minimum wajib, tenggat, kuota, dan versi saat mengirim. |
 | Magang — Lamaran saya | Menemukan lamaran dan mengenali statusnya | Filter status, buka rincian untuk membaca catatan atau menarik lamaran | Putaran pertama menambah petunjuk pengelolaan. Pagination, refresh, filter, dan mode guru/industri tetap ada. |
 | Detail lamaran | Menjawab “statusnya apa dan apa yang bisa saya lakukan?” | Tarik lamaran aktif dengan konfirmasi; buka kecocokan, profil/bukti, dan riwayat sesuai kebutuhan | **Putaran pertama diterapkan.** Status → penarikan → catatan → rincian. Status final/legacy menjelaskan batas tindakan. Tidak menghapus bukti, profil, snapshot, atau riwayat dari alur. |
 | Karya — proyek / keterampilan | Memisahkan pengajuan bukti dari hasil penilaian keterampilan | Ajukan karya, filter status, buka detail; lihat nilai tervalidasi | Perlu memastikan siswa memahami bahwa nilai berasal dari guru, bukan jumlah unggahan atau hasil kuis. |
@@ -66,8 +66,9 @@ Aturan yang dipertahankan: `can_withdraw`, `can_review`, dan `can_view_evidence`
 
 1. **Profil siswa sudah diterapkan.** Tab Profil mendahulukan identitas singkat dan tombol Edit profil. Biodata dan data terverifikasi memiliki bagian sendiri. Siswa aktif dapat mengubah biodata, memilih atau mengganti foto, dan menghapus foto. Foto JPG/PNG maksimal 2 MB tersimpan privat. Form menampilkan pratinjau, umpan balik simpan, dan konfirmasi saat meninggalkan perubahan. Foto juga tampil pada pintasan profil di Beranda. Lihat [migrasi database](../database/README.md).
 2. **Beranda siswa sudah diperbarui.** Satu tindakan utama mengikuti prioritas perbaikan karya, materi siap baca dengan latihan yang belum lulus, pengajuan karya pertama, lalu cari lowongan. Akses cepat membuka Karya saya, Lamaran saya di dalam Magang, serta riwayat Materi belajar. Keterampilan yang dinilai guru muncul sebagai ringkasan di bawahnya.
-3. **Lowongan, karya, dan belajar:** selesaikan satu rangkaian tugas pada setiap putaran, termasuk kembali, revisi, unggah, dan kegagalan. Pertahankan semua fungsi yang sudah berjalan.
-4. **Guru dan industri:** inventarisasi tujuan halaman dan tindakan mereka secara terpisah; jangan menganggap audit siswa telah mencakup seluruh peran. Perubahan komponen bersama perlu pemeriksaan dampak ke kedua peran.
+3. **Pencarian dan detail lowongan sudah diperbarui.** Tahap berikutnya dalam revisi UI/UX adalah Karya, dari pengajuan bukti hingga membaca dan menindaklanjuti catatan guru. Setelah Karya, lanjut ke Materi belajar.
+4. **Guru dan industri:** periksa kebutuhan utama tiap peran. Uji kedua peran bila ada perubahan komponen bersama.
+5. **Pengaturan dan fitur pendukung:** kerjakan setelah perbaikan alur utama selesai, sesuai arahan pemilik. Rincian fungsi dan prioritasnya dibahas pada putaran Pengaturan.
 
 Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implementasikan lingkup kecil → pemeriksaan sesuai perubahan → commit dan push `develop`. Pengujian siklus penuh serta APK tetap ditunda.
 
@@ -89,3 +90,8 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 
 - 42 tes mobile lulus. Tes prioritas mencakup karya yang perlu diperbaiki, materi yang siap dengan latihan yang belum lulus, portofolio kosong, dan data yang tidak tersedia.
 - Di emulator Android, tombol Cari lowongan dan pintasan Lamaran saya, Karya saya, Keterampilan, serta Materi belajar membuka tujuan yang sesuai. Karya saya kembali ke daftar karya setelah sebelumnya membuka Keterampilan.
+
+## Validasi pencarian dan detail lowongan
+
+- 44 tes mobile lulus. Tes memeriksa prioritas status lowongan, termasuk kuota dan tenggat, serta pengiriman lamaran setelah persetujuan dan konfirmasi.
+- Pada emulator Android, pencarian tanpa hasil, penghapusan pencarian, buka dan tutup rincian persyaratan, pintasan ke keterampilan yang kurang, serta riwayat lamaran berstatus Ditarik berjalan dengan data demo. Pengiriman lamaran diuji pada tes komponen dengan respons API simulasi.

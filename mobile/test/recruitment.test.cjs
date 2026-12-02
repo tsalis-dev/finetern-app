@@ -13,12 +13,24 @@ const values={title:' Mobile Intern ',deskripsi:' Belajar implementasi antarmuka
 const requirements=[{skillId:1,importance:'wajib',weight:'10',minProficiency:'70'}];
 
 test('vacancy cards follow server eligibility even with a high match score and retain application status',()=>{
-  const blocked={match_rate:91.42,can_apply:false,application_id:null};
-  assert.equal(vacancyStatus(blocked).label,'Syarat belum terpenuhi');
-  assert.equal(vacancyStatus({...blocked,match_rate:100}).tone,'warning');
-  assert.equal(vacancyStatus({...blocked,can_apply:true}).label,'Bisa dilamar');
-  for(const can_apply of [true,false])assert.equal(vacancyStatus({...blocked,can_apply,application_id:7}).label,'Sudah dilamar');
-  assert.equal(blocked.can_apply,false);
+  const matching={match_rate:91.42,valid:true,eligible:false,can_apply:false,application_id:null};
+  const vacancy={status_aktif:true,remaining_quota:2,tenggat_waktu:'2027-01-31',matching};
+  const today='2027-01-31';
+  assert.equal(vacancyStatus(vacancy,today).kind,'skills');
+  assert.equal(vacancyStatus({...vacancy,matching:{...matching,match_rate:100}},today).kind,'skills');
+  assert.equal(vacancyStatus({...vacancy,matching:{...matching,eligible:true}},today).kind,'blocked');
+  assert.equal(vacancyStatus({...vacancy,matching:{...matching,can_apply:true}},today).kind,'ready');
+  assert.equal(vacancyStatus({...vacancy,matching:{...matching,application_id:7},status_aktif:false},today).kind,'applied');
+  assert.equal(vacancyStatus({...vacancy,matching:undefined},today).kind,'open');
+});
+
+test('capacity and deadline take precedence over skill guidance',()=>{
+  const vacancy={status_aktif:true,remaining_quota:0,tenggat_waktu:'2027-01-31',
+    matching:{valid:true,eligible:false,can_apply:false}};
+  assert.equal(vacancyStatus(vacancy,'2027-01-31').kind,'full');
+  assert.equal(vacancyStatus(vacancy,'2027-02-01').kind,'expired');
+  assert.equal(vacancyStatus({...vacancy,status_aktif:false},'2027-02-01').kind,'closed');
+  assert.equal(vacancyStatus({...vacancy,legacy:true},'2027-01-31').kind,'legacy');
 });
 
 test('learning guidance prioritizes an unmet mandatory skill without changing requirement order',()=>{

@@ -3,11 +3,32 @@ export const workModes = { onsite:'Di lokasi',hybrid:'Hybrid',remote:'Jarak jauh
 export const formatAllowance = value => value == null ? 'Uang saku belum dicantumkan' : 'Rp '+new Intl.NumberFormat('id-ID').format(value)+' / bulan';
 export const formatDeadline = value => value ? value.split('-').reverse().join('/') : 'Belum dicantumkan';
 
-export function vacancyStatus(matching) {
-  if (matching.application_id) return { label: 'Sudah dilamar', tone: 'neutral', icon: 'briefcase' };
-  return matching.can_apply
-    ? { label: 'Bisa dilamar', tone: 'success', icon: 'check' }
-    : { label: 'Syarat belum terpenuhi', tone: 'warning', icon: 'clock' };
+const vacancyStates = {
+  applied: { label: 'Pernah dilamar', tone: 'neutral', icon: 'briefcase' },
+  legacy: { label: 'Data lama · perlu dilengkapi', tone: 'neutral', icon: 'briefcase' },
+  closed: { label: 'Ditutup', tone: 'neutral', icon: 'lock' },
+  expired: { label: 'Tenggat lewat', tone: 'neutral', icon: 'clock' },
+  full: { label: 'Kuota penuh', tone: 'warning', icon: 'clock' },
+  open: { label: 'Dibuka', tone: 'success', icon: 'check' },
+  ready: { label: 'Bisa dilamar', tone: 'success', icon: 'check' },
+  skills: { label: 'Syarat belum terpenuhi', tone: 'warning', icon: 'clock' },
+  blocked: { label: 'Belum bisa dilamar', tone: 'warning', icon: 'clock' },
+};
+
+export function vacancyStatus(vacancy, today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)) {
+  const matching = vacancy.matching;
+  let kind;
+  if (matching?.application_id) kind = 'applied';
+  else if (vacancy.legacy) kind = 'legacy';
+  else if (!vacancy.status_aktif) kind = 'closed';
+  else if (!vacancy.tenggat_waktu) kind = 'blocked';
+  else if (vacancy.tenggat_waktu < today) kind = 'expired';
+  else if (vacancy.remaining_quota === 0) kind = 'full';
+  else if (!matching) kind = 'open';
+  else if (matching.can_apply) kind = 'ready';
+  else if (matching.valid && !matching.eligible) kind = 'skills';
+  else kind = 'blocked';
+  return { kind, ...vacancyStates[kind] };
 }
 
 export function firstSkillGap(requirements) {
