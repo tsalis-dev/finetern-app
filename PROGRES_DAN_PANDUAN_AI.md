@@ -1,6 +1,6 @@
 # Handover pengembangan Finetern
 
-Diperbarui: 18 November 2026. Repository: [tsalis-dev/finetern-app](https://github.com/tsalis-dev/finetern-app), branch pengembangan `develop`; `main` untuk rilis stabil.
+Diperbarui 2 Desember 2026. Branch pengembangan `develop` dan branch rilis `main`. [Repository Finetern](https://github.com/tsalis-dev/finetern-app)
 
 Finetern adalah platform rekrutmen magang siswa SMK berdasarkan bukti karya, pencocokan keahlian mikro, dan rekomendasi belajar adaptif melalui Gemini. Proyek IK300 Mobile Programming, Universitas Pendidikan Indonesia. Nama aplikasi yang dipakai kode dan dokumentasi adalah Finetern.
 
@@ -10,7 +10,7 @@ Finetern adalah platform rekrutmen magang siswa SMK berdasarkan bukti karya, pen
 
 Masalah UX yang disampaikan pemilik: terlalu banyak informasi dan tindakan bercampur dalam satu halaman sehingga alur membingungkan, termasuk bagi pemilik yang sudah memahami aplikasi. Peta tugas, tujuan halaman siswa, referensi, kekurangan fitur, dan urutan pengerjaan dicatat di [perombakan UX bertahap](docs/PEROMBAKAN_UX_BERTAHAP.md). Putaran pertama merapikan daftar/detail lamaran: status dan tombol penarikan didahulukan, catatan seleksi jelas, kecocokan/profil/bukti/riwayat bisa dibuka, serta konfirmasi menjelaskan akibat penarikan. Fitur penarikan sebenarnya sudah ada tetapi sebelumnya tersembunyi jauh di bawah rincian. Izin server, versi, kuota, bukti, dan riwayat tetap dipertahankan. Pengamanan pemuatan ulang setelah keputusan berhasil mencegah kontrol dengan izin lama tetap tampil. 38 tes mobile, sembilan tes backend lamaran pada database uji terpisah, dan export Android/Hermes lulus. Daftar/detail status Ditarik, rincian, riwayat, dan refresh diperiksa pada emulator; kedua lamaran demo sudah Ditarik sebelum pemeriksaan. Konfirmasi tindakan aktif diperiksa pada tes komponen, tanpa mengubah lamaran demo. Batas pemeriksaan ada di dokumen tersebut.
 
-Prioritas putaran berikutnya adalah profil siswa. Halaman profil saat ini hanya menampilkan data, memuat ulang, membuka status verifikasi, dan keluar. **Edit profil umum serta unggah foto profil belum tersedia**; belum ada API penyimpanannya. Formulir revisi verifikasi untuk pengajuan pending/needs_revision mempunyai tujuan berbeda. Jangan menambahkan tombol dekoratif atau menganggap fitur tersebut sudah selesai.
+Putaran kedua menambahkan **Edit profil siswa**. Biodata dan foto berada di formulir tersendiri. Identitas terverifikasi, akses status verifikasi, dan tindakan akun tersedia di tab Profil. Foto tersimpan privat dan tampil di Profil serta pintasan Beranda. Database demo sudah memakai schema v6 setelah backup dan uji pemulihan. Untuk database lain yang masih v5, jalankan `npm run db:migrate` dari folder backend. Berikutnya rapikan Beranda dan jalur utama siswa.
 
 Layar pembuka terbaru selesai pada 18 November mengikuti rekaman referensi pemilik: ilustrasi isometrik buku karya, perisai penilaian, dan koper magang tersusun secara bertahap, disusul teks singkat serta tombol Masuk/Buat akun baru. `WelcomeScene` memakai SVG dan `useWelcomeMotion` memakai Animated native driver dengan siklus 6,4 detik. Animasi berhenti ketika layar tidak aktif dan mengikuti Reduce motion. Tombol Masuk membuka pilihan peran, sedangkan tautan Masuk dari formulir pendaftaran juga menuju pilihan peran. Versi foto sebelumnya menjadi arsip aset. Seluruh 28 tes mobile dan export Android/Hermes final lulus. Gerakan dan Reduce motion diperiksa melalui perbandingan frame native, serta kedua jalur navigasi diperiksa pada emulator. Rincian ada pada [panduan branding](docs/branding/README.md).
 
@@ -56,14 +56,14 @@ Tahap 5 tersedia: AI Mentor membuat materi Gemini dari kekurangan keterampilan p
 | HTTP | Axios; `EXPO_PUBLIC_API_URL` untuk alamat backend di HP |
 | Desain | Token `mobile/src/utils/theme.js`; burgundy, hierarki netral, jarak konsisten |
 | Backend | Node.js, Express 5, controller/service/routes/middleware |
-| Database | MySQL 8, mysql2/promise pool, schema v5; nama kolom aktual di SQL |
+| Database | MySQL 8, mysql2/promise pool, schema v6 |
 | Auth | bcrypt 10, JWT HS256 issuer/audience, pemeriksaan identitas terbaru per permintaan |
 | Bukti institusi | Multer, privat di `backend/private-verifications/`, PDF/JPG/PNG maksimal 5 MB |
 | Portofolio | Berkas privat `backend/private-portfolios/`, versi/riwayat penilaian; ImagePicker, DocumentPicker, FileSystem, Sharing di mobile |
 | AI | `@google/genai`; jangan mengganti dengan SDK `@google/generative-ai` lama |
 | Respons | `{success,message,data}`, kecuali unduhan attachment |
 
-Role SQL `sekolah` berarti guru pribadi, bukan akun institusi bersama. Koordinator adalah posisi pada `school_memberships`. Terdapat 19 tabel aplikasi dan satu tabel metadata migrasi. Jangan memakai nama kolom dari handover lama: siswa menggunakan `sekolah_id`, industri menggunakan `sektor_industri,kota_domisili`; lihat schema aktual.
+Role SQL `sekolah` digunakan untuk akun guru pribadi. Koordinator adalah posisi pada `school_memberships`. Terdapat 20 tabel aplikasi dan satu tabel metadata migrasi. Siswa menggunakan `sekolah_id` dan industri menggunakan `sektor_industri` serta `kota_domisili`.
 
 ## Panduan utama
 

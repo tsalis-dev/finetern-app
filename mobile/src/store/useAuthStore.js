@@ -4,6 +4,8 @@ import api, { setUnauthorizedHandler } from '../api/axiosClient';
 import { getToken, saveToken, clearToken } from './sessionStorage';
 import { clearProofCache } from '../utils/portfolioEvidence';
 
+let profileWriteVersion = 0;
+
 export const useAuthStore = create((set, get) => ({
   user: null, token: null, role: null, isLoading: true, isAuthenticated: false, sessionError: null, logoutPending: false,
   restoreSession: async () => {
@@ -31,16 +33,26 @@ export const useAuthStore = create((set, get) => ({
   },
   refreshProfile: async () => {
     const token = get().token;
+    const version = profileWriteVersion;
     if (!token) return;
     try {
       const response = await api.get('/profile/me');
-      if (get().token !== token) return;
+      if (get().token !== token || version !== profileWriteVersion) return;
       set({ user: response.data, role: response.data.role, isAuthenticated: true, sessionError: null });
       return response.data;
     } catch (error) {
-      if (get().token === token && error.status !== 401) set({ sessionError: error.message });
+      if (get().token === token && version === profileWriteVersion && error.status !== 401) set({ sessionError: error.message });
       throw error;
     }
+  },
+  saveStudentProfile: async form => {
+    const token = get().token;
+    if (!token) throw new Error('Sesi berakhir. Masuk kembali untuk mengubah profil.');
+    const response = await api.patch('/profile/me', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    if (get().token !== token) return;
+    profileWriteVersion++;
+    set({ user: response.data, sessionError: null });
+    return response.data;
   },
   logout: async () => {
     set({ user: null, token: null, role: null, isAuthenticated: false, sessionError: null, logoutPending: true });

@@ -65,8 +65,15 @@ CREATE TABLE students (
     jurusan VARCHAR(100) NOT NULL,
     kelas VARCHAR(20) NOT NULL,
     biodata TEXT,
+    photo_revision CHAR(36) NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (sekolah_id) REFERENCES schools(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE student_profile_photos (
+    id INT PRIMARY KEY,
+    photo_data MEDIUMBLOB NOT NULL,
+    CONSTRAINT fk_profile_photo_student FOREIGN KEY (id) REFERENCES students(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- 4. Tabel Mitra Industri / DUDI (Industries)
@@ -312,4 +319,5 @@ INSERT INTO schema_migrations (version, status, completed_at)
 VALUES ('001_identity_verification', 'applied', CURRENT_TIMESTAMP),
        ('002_portfolio_evidence', 'applied', CURRENT_TIMESTAMP),
        ('003_recruitment_matching', 'applied', CURRENT_TIMESTAMP),
-       ('004_adaptive_learning', 'applied', CURRENT_TIMESTAMP);
+       ('004_adaptive_learning', 'applied', CURRENT_TIMESTAMP),
+       ('005_student_profile', 'applied', CURRENT_TIMESTAMP);

@@ -132,6 +132,55 @@ test('HTTP registration, authentication and school verification hierarchy', asyn
       assert.equal(queue.data.some(r => r.id === studentRequest), false);
     });
 
+    await t.test('students can update their own bio and private photo without editing verified identity', async () => {
+      const patch = async (fields, photo, token = student.token) => {
+        const form = new FormData();
+        for (const [name, value] of Object.entries(fields)) form.append(name, value);
+        if (photo) form.append('photo', new Blob([photo], { type: 'image/png' }), 'profile.png');
+        const response = await fetch(base + '/profile/me', { method: 'PATCH', body: form, headers: { Authorization: 'Bearer ' + token } });
+        return { status: response.status, ...(await response.json()) };
+      };
+      const readPhoto = (revision, token) => fetch(base + '/profile/me/photo/' + revision, {
+        headers: token ? { Authorization: 'Bearer ' + token } : {},
+      });
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jqxkAAAAASUVORK5CYII=', 'base64');
+      const before = (await me(student.token)).data;
+      const peer = (await signup('peer-profile@example.invalid', { role: 'siswa', schoolId: before.profile.sekolah_id, jurusan: 'RPL', kelas: 'XII' })).data;
+      assert.equal((await patch({ biodata: 'Biodata' }, null, peer.token)).status, 403);
+      assert.equal((await decide(peer.user.verification[0].id, teacher.token)).status, 200);
+      assert.equal((await patch({ sekolah_id: '999', biodata: 'Tidak disimpan' }, null)).status, 400);
+      assert.equal((await patch({ biodata: 'Biodata' }, null, teacher.token)).status, 403);
+      assert.equal((await patch({ biodata: 'Tidak disimpan' }, Buffer.from('%PDF-1.4'))).status, 400);
+      assert.equal((await patch({}, Buffer.alloc(2 * 1024 * 1024 + 1))).status, 400);
+      assert.equal((await me(student.token)).data.profile.biodata, before.profile.biodata);
+
+      const updated = await patch({ biodata: ' Belajar desain UI. ' }, png);
+      assert.equal(updated.status, 200);
+      assert.equal(updated.data.profile.biodata, 'Belajar desain UI.');
+      assert.equal(updated.data.profile.nisn, before.profile.nisn);
+      assert.equal(updated.data.profile.sekolah_id, before.profile.sekolah_id);
+      assert.deepEqual(updated.data.verification, before.verification);
+      assert.equal(Object.hasOwn(updated.data.profile, 'photo_data'), false);
+      const revision = updated.data.profile.photo_revision;
+      assert.match(revision, /^[a-f0-9-]{36}$/);
+      const downloaded = await readPhoto(revision, student.token);
+      assert.equal(downloaded.status, 200);
+      assert.equal(downloaded.headers.get('cache-control'), 'no-store');
+      assert.equal((await downloaded.json()).data, 'data:image/png;base64,' + png.toString('base64'));
+      assert.equal((await readPhoto(revision)).status, 401);
+      assert.equal((await readPhoto(revision, peer.token)).status, 404);
+      assert.equal((await readPhoto(revision, teacher.token)).status, 403);
+      assert.equal((await patch({ biodata: '' }, null)).data.profile.photo_revision, revision);
+      const replacement = await patch({}, png);
+      assert.equal(replacement.status, 200);
+      assert.notEqual(replacement.data.profile.photo_revision, revision);
+      assert.equal((await readPhoto(revision, student.token)).status, 404);
+      const removed = await patch({ removePhoto: 'true' }, null);
+      assert.equal(removed.data.profile.photo_revision, null);
+      assert.equal((await readPhoto(replacement.data.profile.photo_revision, student.token)).status, 404);
+      assert.equal((await me(student.token)).data.profile.biodata, null);
+    });
+
     await t.test('revision preserves history and does not accept public role escalation', async () => {
       const pending = (await signup('revision@example.invalid', { role: 'siswa', schoolId: founder.user.profile.sekolah_id, jurusan: 'RPL', kelas: 'XII' })).data;
       const request = pending.user.verification[0].id;

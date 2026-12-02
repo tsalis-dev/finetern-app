@@ -70,6 +70,23 @@ test('late profile response cannot restore an account after logout', async () =>
   assert.equal(store.getState().isAuthenticated, false);
 });
 
+test('a profile refresh started before saving cannot overwrite the saved bio and photo', async () => {
+  const { store, api } = setup({ token: 'saved-token' });
+  await store.getState().restoreSession();
+  let resolveOldProfile;
+  api.get = () => new Promise(resolve => { resolveOldProfile = resolve; });
+  const stale = store.getState().refreshProfile();
+  const updated = { ...store.getState().user, profile: { biodata: 'Desain UI', photo_revision: 'new' } };
+  api.patch = async path => {
+    assert.equal(path, '/profile/me');
+    return { data: updated };
+  };
+  await store.getState().saveStudentProfile({});
+  resolveOldProfile({ data: { ...updated, profile: { biodata: null } } });
+  await stale;
+  assert.deepEqual(store.getState().user.profile, updated.profile);
+});
+
 test('failed credential storage does not admit user to authenticated routes', async () => {
   const { store } = setup({ saveToken: async () => { throw new Error('Storage unavailable'); } });
   await assert.rejects(store.getState().authenticate('login', {}), error => /sesi tidak dapat disimpan/.test(error.message));

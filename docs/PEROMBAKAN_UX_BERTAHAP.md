@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 18 November 2026. Fokus awal: alur siswa. Ini pekerjaan UI/UX pada fitur Tahap 2–5; **bukan izin memulai Tahap 6**. Pengujian siklus penuh dan build APK tetap menunggu perintah eksplisit pemilik.
+Diperbarui 2 Desember 2026. Fokus saat ini adalah alur siswa. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -42,7 +42,7 @@ Tabel ini memetakan kode yang telah diperiksa. Kolom tindak lanjut adalah pekerj
 | Form / detail karya | Mengirim bukti untuk satu keterampilan dan memahami umpan balik guru | Foto/PDF/tautan, klaim nilai, simpan pengajuan, revisi pending/revision atau data lama; lihat riwayat/bukti | Ditolak final diarahkan membuat karya baru. Hapus karya belum tersedia; perlu keputusan aturan penyimpanan bukti/riwayat sebelum menawarkan tindakan hapus. Tidak disisipkan diam-diam pada putaran lamaran. |
 | AI Mentor / target belajar | Memilih atau melanjutkan materi untuk kekurangan keterampilan pada lowongan | Pilih target, minta materi, buka riwayat | Generating/ready/failed, batas permintaan, dan kegagalan koneksi harus jelas; jangan memicu Gemini baru saat hanya melihat riwayat. |
 | Detail materi / kuis / mini proyek | Belajar, mencoba latihan, lalu menghasilkan bukti karya | Baca materi, jawab tiga soal, lihat pembahasan, ajukan mini proyek → form karya | Progres latihan bukan nilai guru. Pengajuan proyek tetap harus dinilai; kuis tidak mengubah matching. Perlu pemeriksaan hierarki belajar tersendiri. |
-| Profil | Melihat dan mengelola identitas pribadi | Saat ini: muat ulang, lihat verifikasi, keluar | **Edit profil umum dan unggah/ganti foto belum tersedia**, termasuk API penyimpanan. Ini prioritas putaran berikutnya. Aturan perubahan identitas/sekolah perlu menjaga verifikasi; jangan memberi edit bebas untuk seluruh kolom. |
+| Profil | Melihat informasi pribadi dan status identitas | Edit profil untuk biodata dan foto. Buka status verifikasi untuk informasi pemeriksaan akun. | Foto opsional, dengan inisial sebagai pengganti. Nama, NISN, sekolah, jurusan, kelas dan email bisa dibaca. |
 
 ## Putaran pertama — Lamaran saya dan detail lamaran
 
@@ -64,7 +64,7 @@ Aturan yang dipertahankan: `can_withdraw`, `can_review`, dan `can_view_evidence`
 
 ## Urutan berikutnya
 
-1. **Profil siswa:** pisahkan identitas terverifikasi dan informasi pribadi yang boleh diperbarui; rancang dan implementasikan edit profil serta foto dengan penyimpanan/izin nyata, keadaan simpan/gagal/berhasil, dan pantulan data terbaru pada sesi. Tentukan dampak perubahan identitas terhadap verifikasi dan snapshot lamaran.
+1. **Profil siswa sudah diterapkan.** Tab Profil mendahulukan identitas singkat dan tombol Edit profil. Biodata dan data terverifikasi memiliki bagian sendiri. Siswa aktif dapat mengubah biodata, memilih atau mengganti foto, dan menghapus foto. Foto JPG/PNG maksimal 2 MB tersimpan privat. Form menampilkan pratinjau, umpan balik simpan, dan konfirmasi saat meninggalkan perubahan. Foto juga tampil pada pintasan profil di Beranda. Lihat [migrasi database](../database/README.md).
 2. **Beranda dan jalur utama siswa:** kurangi persaingan tindakan, tentukan pintasan yang konsisten untuk belajar/karya/lamaran, dan periksa apakah letak Lamaran saya di dalam Magang cukup mudah ditemukan. Jangan mengubah semua tab sekaligus sebelum alurnya jelas.
 3. **Lowongan, karya, dan belajar:** selesaikan satu rangkaian tugas pada setiap putaran, termasuk kembali, revisi, unggah, dan kegagalan. Pertahankan semua fungsi yang sudah berjalan.
 4. **Guru dan industri:** inventarisasi tujuan halaman dan tindakan mereka secara terpisah; jangan menganggap audit siswa telah mencakup seluruh peran. Perubahan komponen bersama perlu pemeriksaan dampak ke kedua peran.
@@ -77,4 +77,10 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 - Sembilan tes backend lamaran lulus pada database uji terpisah, mencakup kuota, penarikan, penghentian akses bukti, persetujuan, dan batas peran. Data demo tidak direset.
 - Export Android/Hermes berhasil, 1050 modul. Ini pemeriksaan bundling UI; tidak menghasilkan APK dan tidak memulai Tahap 6.
 - Emulator Android: pintasan Beranda → Lamaran saya, label pengelolaan, detail status Ditarik, buka/tutup kecocokan dan profil/bukti, riwayat terbaru/awal, serta pemuatan ulang diperiksa. Kedua lamaran demo sudah berstatus Ditarik saat pemeriksaan; tidak membuat atau menarik lamaran demo baru. Tampilan tindakan aktif dan konfirmasi/Batal diperiksa dengan tes komponen, dan akibat penarikan diperiksa oleh tes backend terisolasi, bukan pengiriman penarikan dari emulator.
-- Pemeriksaan ini belum mencakup pengujian langsung iOS, alur penuh semua peran, atau fitur profil baru. Daftar guru/industri dan keputusan tetap tersedia pada kode; tombol seleksi serta pembatasan peran diperiksa pada tes komponen/backend. Edit profil/foto tetap pekerjaan berikutnya.
+- Pemeriksaan putaran pertama belum mencakup pengujian langsung iOS atau alur penuh semua peran. Tombol seleksi serta pembatasan peran diperiksa pada tes komponen dan backend.
+
+## Validasi profil siswa
+
+- 39 tes mobile dan 52 tes backend lulus. Tes mencakup pembatasan akses foto, validasi unggahan, penggantian dan penghapusan foto, serta pemuatan profil setelah menyimpan.
+- Pemeriksaan emulator mencakup membuka Profil dari tab, memilih dan memotong foto, menyimpan foto serta biodata, menampilkan hasil simpan saat formulir dibuka lagi, dan mengonfirmasi perubahan yang belum disimpan. Foto dan biodata uji dihapus setelah pemeriksaan.
+- Migrasi database demo berjalan setelah backup berhasil dipulihkan dan diperiksa. Pengujian profil ini memakai emulator Android.

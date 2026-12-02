@@ -4,13 +4,12 @@ const healthRoutes = require('./healthRoutes');
 const { pool } = require('../config/db');
 const { verifyToken } = require('../middlewares/authMiddleware');
 const { objectBody } = require('./authRoutes');
-const authController = require('../controllers/authController');
 const v = require('../utils/validation');
 
 // Mount routes
 router.use('/health', healthRoutes);
 router.use('/auth', require('./authRoutes').router);
-router.get('/profile/me', verifyToken, authController.profile);
+router.use('/profile', require('./profileRoutes'));
 router.get('/schools', async (req, res) => {
   const search = v.text(req.query.q || '', 'Pencarian sekolah', 100, false) || '';
   const [rows] = await pool.execute(`SELECT s.id,s.nama_sekolah FROM schools s JOIN verification_requests r ON r.sekolah_id=s.id

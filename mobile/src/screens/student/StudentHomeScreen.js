@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AppIcon from '../../components/common/AppIcon';
 import BrandLogo from '../../components/common/BrandLogo';
+import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
 import { colors, spacing } from '../../utils/theme';
@@ -28,7 +29,9 @@ export default function StudentHomeScreen({ navigation }) {
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.topbar}>
         <BrandLogo size={34} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Buka profil" onPress={() => navigation.navigate('Profil')} style={styles.avatar}><Text style={styles.initial}>{firstName[0]}</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Buka profil" onPress={() => navigation.navigate('Profil')}>
+          <StudentAvatar size={44} />
+        </Pressable>
       </View>
       <View style={styles.greeting}><Text style={styles.title}>Halo, {firstName}.</Text><Text style={styles.body}>Selangkah lebih dekat ke magang impianmu.</Text></View>
       {error ? <Text style={styles.body} accessibilityLiveRegion="polite">{error}</Text> : null}
@@ -65,8 +68,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: 24 },
   topbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  avatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: colors.white, backgroundColor: colors.accentWarm, alignItems: 'center', justifyContent: 'center' },
-  initial: { color: colors.primaryDark, fontWeight: '700', fontSize: 17 },
   greeting: { gap: 5 },
   title: { color: colors.textPrimary, fontSize: 31, lineHeight: 39, fontWeight: '700', letterSpacing: -0.8 },
   body: { fontSize: 14, color: colors.textSecondary, lineHeight: 21 },
