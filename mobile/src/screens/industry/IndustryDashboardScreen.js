@@ -45,7 +45,7 @@ export default function IndustryDashboardScreen({ navigation }) {
     return () => requestRef.current?.abort();
   }, [load]));
 
-  return <FormScreen title={user?.nama || 'Dashboard industri'} subtitle={`${getTimeGreeting()} · Buka kesempatan magang dan kelola proses seleksi siswa berdasarkan bukti keterampilan.`}
+  return <FormScreen title={user?.nama || 'Dashboard industri'} subtitle={`${getTimeGreeting()} · Buka kesempatan magang dan kelola proses seleksi siswa berdasarkan bukti keterampilan.`} ambientTop
     headerAction={<ActivityButton navigation={navigation} />}
     refreshControl={<RefreshControl refreshing={loading && data !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
     {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}

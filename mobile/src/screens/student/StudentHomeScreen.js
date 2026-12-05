@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AppIcon from '../../components/common/AppIcon';
+import AmbientHeaderWash from '../../components/common/AmbientHeaderWash';
 import BrandLogo from '../../components/common/BrandLogo';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import ActivityButton from '../../components/common/ActivityButton';
@@ -65,6 +66,7 @@ export default function StudentHomeScreen({ navigation }) {
   const hasLoadError = activity && (!portfolio || !activity.modules);
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <AmbientHeaderWash />
     <ScrollView contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={loading && activity !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
       <View style={styles.topbar}>

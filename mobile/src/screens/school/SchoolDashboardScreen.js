@@ -53,7 +53,7 @@ export default function SchoolDashboardScreen({ navigation }) {
     ['Diterima magang', summary?.applications_accepted],
   ];
 
-  return <FormScreen title={formatPersonalGreeting(user?.nama, 'Guru')} subtitle={user?.sekolah}
+  return <FormScreen title={formatPersonalGreeting(user?.nama, 'Guru')} subtitle={user?.sekolah} ambientTop
     headerAction={<ActivityButton navigation={navigation} />}
     refreshControl={<RefreshControl refreshing={loading && summary !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
     {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
