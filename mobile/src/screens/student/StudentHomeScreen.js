@@ -14,7 +14,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
 import { formatPersonalGreeting } from '../../utils/greeting';
 import { hapticSelection } from '../../utils/haptics';
-import { getStudentNextStep } from '../../utils/studentHome';
+import { getStudentNextStep, getStudentReadiness } from '../../utils/studentHome';
 import { borderRadius, colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
 
 function ShortcutTile({ icon, title, detail, onPress, iconBg = colors.primaryLight, iconColor = colors.primary, highlight = false }) {
@@ -30,8 +30,8 @@ function ShortcutTile({ icon, title, detail, onPress, iconBg = colors.primaryLig
 }
 
 export default function StudentHomeScreen({ navigation }) {
-  const name = useAuthStore(state => state.user?.nama);
-  const greeting = formatPersonalGreeting(name, 'Siswa');
+  const user = useAuthStore(state => state.user);
+  const greeting = formatPersonalGreeting(user?.nama, 'Siswa');
   const [activity, setActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const request = useRef(null);
@@ -65,6 +65,7 @@ export default function StudentHomeScreen({ navigation }) {
       : summary?.approved > 0 ? `${summary.approved} disetujui` : 'Portofolio';
   const modulesDetail = activity?.modules?.length ? `${activity.modules.length} materi` : 'AI Mentor';
   const step = getStudentNextStep(portfolio, activity?.modules);
+  const readiness = portfolio ? getStudentReadiness(user, portfolio) : null;
   const hasLoadError = activity && (!portfolio || !activity.modules);
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -110,6 +111,17 @@ export default function StudentHomeScreen({ navigation }) {
               <Text style={styles.featureDetail}>{step.detail}</Text>
             </View>
           </View>
+          {readiness ? <View style={styles.readiness} accessible
+            accessibilityLabel={`Kesiapan magang ${readiness.completed} dari ${readiness.total}: ${readiness.label}`}>
+            <View style={styles.readinessTop}>
+              <Text style={styles.readinessLabel}>{readiness.label}</Text>
+              <Text style={styles.readinessCount}>{readiness.completed}/{readiness.total}</Text>
+            </View>
+            <View style={styles.readinessBar}>
+              {[0, 1, 2].map(segment => <View key={segment}
+                style={[styles.readinessSegment, segment < readiness.completed && styles.readinessSegmentDone]} />)}
+            </View>
+          </View> : null}
           <View style={styles.featureAction}>
             <Text style={styles.featureLabel}>{step.action}</Text>
             <AppIcon name="arrow" size={19} />
@@ -180,6 +192,13 @@ const styles = StyleSheet.create({
   featureCopy: { flex: 1, gap: spacing.xs },
   featureTitle: { ...typography.titleMedium, color: colors.white },
   featureDetail: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
+  readiness: { gap: 6, paddingTop: 2 },
+  readinessTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  readinessLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.onPrimaryMuted },
+  readinessCount: { fontFamily: fonts.bold, fontSize: 12, color: colors.white, fontVariant: ['tabular-nums'] },
+  readinessBar: { flexDirection: 'row', gap: 6 },
+  readinessSegment: { flex: 1, height: 5, borderRadius: borderRadius.full, backgroundColor: 'rgba(255, 255, 255, 0.22)' },
+  readinessSegmentDone: { backgroundColor: colors.accentWarm },
   featureAction: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: 44, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   featureLabel: { ...typography.control, color: colors.primaryDark, flex: 1 },
   loading: { ...surfaces.card, minHeight: 104, justifyContent: 'center' },
