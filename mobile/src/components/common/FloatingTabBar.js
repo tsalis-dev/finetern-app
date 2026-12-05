@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppIcon from './AppIcon';
-import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
+import { hapticSelection } from '../../utils/haptics';
+import { borderRadius, colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function FloatingTabBar({ state, descriptors, navigation }) {
   const insets = useSafeAreaInsets();
@@ -23,7 +24,10 @@ export default function FloatingTabBar({ state, descriptors, navigation }) {
           accessibilityLabel={options.tabBarLabel} accessibilityState={{ selected }}
           onPress={() => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!selected && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+            if (!selected && !event.defaultPrevented) {
+              hapticSelection();
+              navigation.navigate(route.name, route.params);
+            }
           }}
           onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
           style={({ pressed }) => [styles.tab, pressed && styles.pressed]}>
@@ -41,6 +45,6 @@ const styles = StyleSheet.create({
   icon: { paddingVertical: spacing.xs, paddingHorizontal: 14, borderRadius: borderRadius.lg, overflow: 'hidden' },
   active: { backgroundColor: colors.primaryLight },
   label: { ...typography.bodySmall, textAlign: 'center' },
-  selected: { fontWeight: '700' },
-  pressed: { backgroundColor: colors.surfaceElevated },
+  selected: { fontFamily: fonts.bold },
+  pressed: { backgroundColor: colors.surfaceElevated, transform: [{ scale: 0.96 }] },
 });
