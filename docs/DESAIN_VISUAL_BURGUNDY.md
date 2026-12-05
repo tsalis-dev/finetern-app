@@ -33,6 +33,10 @@ Judul halaman dan materi tegas, isi mudah dibaca, informasi pendukung lebih keci
 
 Sumber data, aturan matching, persetujuan berbagi, validasi guru, dan endpoint Gemini mengikuti implementasi yang sudah ada. Dashboard guru/industri serta halaman detail/form lainnya belum dirombak menyeluruh; komponen daftar bersama mengikuti perubahan ini. Pembuka/login tetap memakai desain branding yang sudah disetujui.
 
+## Lamaran siswa untuk guru
+
+Layar ini mengadaptasi [referensi Figma Community dari pemilik](https://www.figma.com/design/fNS2YbS48CV27J3i2rLrk9/Task-management---to-do-list-app--Community-?node-id=1-87). Satu panel burgundy menampilkan hitungan setelah API memuat data. Filter status memakai tombol pil dan tetap bisa digeser. Kartu putih bersudut bulat mendahulukan nama serta kelas siswa, diikuti posisi, industri, status, dan tanggal. Ukuran 24/16/14/12 dp membedakan ringkasan, judul kartu, informasi pendukung, dan keterangan dengan font bawaan perangkat. Catatan, kecocokan, dan riwayat tersedia di rincian lamaran.
+
 ## Pemeriksaan
 
 Jalankan `npm test` dan bundling Android dari folder mobile. Pemeriksaan native memakai akun sintetis/database demo yang sudah ada; jangan menjalankan ulang seed, mengirim keputusan guru, atau membuat panggilan Gemini berbayar hanya untuk memeriksa visual. Screenshot pengembangan disimpan lokal dan tidak di-commit. iOS dan perangkat Android fisik masih perlu pemeriksaan tersendiri.
