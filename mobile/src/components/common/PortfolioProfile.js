@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import AppIcon from './AppIcon';
+import BrandLogo from './BrandLogo';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export function PortfolioProfileHero({ profile, avatar, children }) {
@@ -8,6 +9,9 @@ export function PortfolioProfileHero({ profile, avatar, children }) {
     .map(word => Array.from(word)[0]).join('').toUpperCase() || 'S';
   const study = [profile.jurusan, profile.kelas && `Kelas ${profile.kelas}`].filter(Boolean).join(' · ');
   return <View style={styles.hero}>
+    <View pointerEvents="none" accessible={false} style={styles.watermark}>
+      <BrandLogo size={122} color={colors.white} markOnly />
+    </View>
     <View style={styles.identity}>
       {avatar || <View accessible={false} style={styles.avatar}><Text style={styles.initials}>{initials}</Text></View>}
       <View style={styles.identityText}>
@@ -46,7 +50,8 @@ export function ProfileWorkCard({ work, onPress, children }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { ...surfaces.feature, padding: spacing.lg, gap: spacing.md },
+  hero: { ...surfaces.feature, padding: spacing.lg, gap: spacing.md, overflow: 'hidden' },
+  watermark: { position: 'absolute', right: -16, top: -12, opacity: 0.08 },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   identityText: { flex: 1, gap: spacing.xs },
   name: { ...typography.titleLarge, color: colors.white },

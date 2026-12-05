@@ -13,10 +13,10 @@ import api from '../../api/axiosClient';
 import { getStudentNextStep } from '../../utils/studentHome';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
-function Shortcut({ icon, title, detail, onPress }) {
+function Shortcut({ icon, title, detail, onPress, iconBg = colors.primaryLight, iconColor = colors.primary, last = false }) {
   return <Pressable accessibilityRole="button" onPress={onPress}
-    style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}>
-    <View style={styles.shortcutIcon}><AppIcon name={icon} size={21} /></View>
+    style={({ pressed }) => [styles.shortcut, last && styles.shortcutLast, pressed && styles.pressed]}>
+    <View style={[styles.shortcutIcon, { backgroundColor: iconBg }]}><AppIcon name={icon} size={21} color={iconColor} /></View>
     <View style={styles.shortcutCopy}>
       <Text style={styles.shortcutTitle}>{title}</Text>
       <Text style={styles.caption}>{detail}</Text>
@@ -75,12 +75,28 @@ export default function StudentHomeScreen({ navigation }) {
         </View>
       </View>
 
-      <Text accessibilityRole="header" style={styles.greeting}>Halo, {firstName}.</Text>
+      <View style={styles.greetingBlock}>
+        <Text accessibilityRole="header" style={styles.greeting}>Halo, {firstName}.</Text>
+        {portfolio ? <View style={styles.statsStrip}>
+          <View style={[styles.statPill, { backgroundColor: colors.successBg }]}>
+            <Text style={[styles.statText, { color: colors.successText }]}>{portfolio.skills.length} skill tervalidasi</Text>
+          </View>
+          <View style={[styles.statPill, { backgroundColor: colors.accentWarm }]}>
+            <Text style={[styles.statText, { color: colors.accentWarmText }]}>{summary?.total || 0} karya</Text>
+          </View>
+          {activity?.modules ? <View style={[styles.statPill, { backgroundColor: colors.primaryLight }]}>
+            <Text style={[styles.statText, { color: colors.primary }]}>{activity.modules.length} materi</Text>
+          </View> : null}
+        </View> : null}
+      </View>
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>Langkah berikutnya</Text>
         {loading && !activity ? <SkeletonHeroCard label="Memeriksa aktivitasmu" /> : <Pressable accessibilityRole="button" onPress={() => navigation.navigate(...step.destination)}
           style={({ pressed }) => [styles.feature, pressed && styles.featurePressed]}>
+          <View pointerEvents="none" accessible={false} style={styles.watermark}>
+            <BrandLogo size={118} color={colors.white} markOnly />
+          </View>
           <View style={styles.featureMain}>
             <View style={styles.featureIcon}><AppIcon name={step.icon} size={23} color={colors.white} /></View>
             <View style={styles.featureCopy}>
@@ -105,10 +121,13 @@ export default function StudentHomeScreen({ navigation }) {
         <Text accessibilityRole="header" style={styles.heading}>Akses cepat</Text>
         <View style={styles.rows}>
           <Shortcut icon="folder" title="Karya saya" detail={worksDetail}
+            iconBg={colors.accentWarm} iconColor={colors.accentWarmText}
             onPress={() => navigation.navigate('PortofolioTab', { view: 'projects', workStatus: '' })} />
           <Shortcut icon="briefcase" title="Lamaran saya" detail="Cek status dan catatan seleksi"
+            iconBg={colors.primaryLight} iconColor={colors.primary}
             onPress={() => navigation.navigate('Eksplorasi', { view: 'applications' })} />
           <Shortcut icon="book" title="Materi belajar" detail="Buka riwayat materi dan latihan"
+            iconBg={colors.successBg} iconColor={colors.successText} last
             onPress={() => navigation.navigate('AIMentor')} />
         </View>
       </View>
@@ -138,12 +157,17 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.lg },
   topbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   topActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  greetingBlock: { gap: spacing.sm },
   greeting: typography.display,
+  statsStrip: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  statPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: borderRadius.full },
+  statText: { ...typography.bodySmall, fontWeight: '700' },
   section: { gap: spacing.sm },
   heading: { ...typography.titleSmall, fontWeight: '700' },
   body: typography.bodyMedium,
   caption: typography.bodySmall,
-  feature: { ...surfaces.feature, gap: spacing.md },
+  feature: { ...surfaces.feature, gap: spacing.md, overflow: 'hidden' },
+  watermark: { position: 'absolute', right: -14, top: -12, opacity: 0.08 },
   featurePressed: { backgroundColor: colors.primaryDark },
   featureMain: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   featureIcon: { width: 42, height: 42, borderRadius: borderRadius.md, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
@@ -156,7 +180,8 @@ const styles = StyleSheet.create({
   loadError: { alignItems: 'flex-start' },
   rows: { ...surfaces.card, paddingVertical: spacing.xs },
   shortcut: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 65, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  shortcutIcon: { ...surfaces.icon, width: 36, height: 36 },
+  shortcutLast: { borderBottomWidth: 0 },
+  shortcutIcon: { ...surfaces.icon, width: 40, height: 40 },
   shortcutCopy: { flex: 1, gap: 2 },
   shortcutTitle: typography.titleSmall,
   pressed: { opacity: 0.65 },

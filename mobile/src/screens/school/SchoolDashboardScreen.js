@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, Text, View, StyleSheet } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../../api/axiosClient';
 import AppIcon from '../../components/common/AppIcon';
+import BrandLogo from '../../components/common/BrandLogo';
 import ActivityButton from '../../components/common/ActivityButton';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
@@ -10,9 +11,9 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const shortcuts = [
-  ['Validasi', 'check', 'Verifikasi akun', { reviewStatus: 'pending', kind: '' }],
-  ['SchoolApplications', 'briefcase', 'Pantau lamaran siswa'],
-  ['Profil', 'user', 'Profil guru'],
+  ['Validasi', 'check', 'Verifikasi akun', { reviewStatus: 'pending', kind: '' }, colors.successBg, colors.successText],
+  ['SchoolApplications', 'briefcase', 'Pantau lamaran siswa', undefined, colors.accentWarm, colors.accentWarmText],
+  ['Profil', 'user', 'Profil guru', undefined, colors.primaryLight, colors.primary],
 ];
 
 export default function SchoolDashboardScreen({ navigation }) {
@@ -55,6 +56,9 @@ export default function SchoolDashboardScreen({ navigation }) {
     refreshControl={<RefreshControl refreshing={loading && summary !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
     {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
     <View style={styles.feature}>
+      <View pointerEvents="none" accessible={false} style={styles.watermark}>
+        <BrandLogo size={126} color={colors.white} markOnly />
+      </View>
       <View style={styles.metrics}>
         {metrics.map(([label, value]) => <View key={label} style={styles.metric}>
           <Text style={styles.metricValue}>{value ?? '…'}</Text>
@@ -65,9 +69,9 @@ export default function SchoolDashboardScreen({ navigation }) {
         variant="secondary" onPress={() => navigation.navigate('Karya', { reviewStatus: 'pending' })} />
     </View>
     <View style={styles.links}>
-      {shortcuts.map(([route, icon, label, params], index) => <Pressable key={route} accessibilityRole="button"
+      {shortcuts.map(([route, icon, label, params, iconBg, iconColor], index) => <Pressable key={route} accessibilityRole="button"
         style={({ pressed }) => [styles.row, index < shortcuts.length - 1 && styles.divider, pressed && styles.pressed]} onPress={() => navigation.navigate(route, params)}>
-        <AppIcon name={icon} size={21} />
+        <View style={[styles.rowIcon, { backgroundColor: iconBg }]}><AppIcon name={icon} size={20} color={iconColor} /></View>
         <Text style={styles.label}>{label}</Text>
         <AppIcon name="next" size={18} color={colors.textMuted} />
       </Pressable>)}
@@ -76,13 +80,15 @@ export default function SchoolDashboardScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  feature: { ...surfaces.feature, gap: spacing.md },
+  feature: { ...surfaces.feature, gap: spacing.md, overflow: 'hidden' },
+  watermark: { position: 'absolute', right: -16, top: -12, opacity: 0.08 },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   metric: { flexGrow: 1, flexBasis: '44%', paddingVertical: spacing.xs, gap: spacing.xs },
   metricValue: { ...typography.titleLarge, color: colors.white, fontVariant: ['tabular-nums'] },
   metricLabel: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
   links: { ...surfaces.card, paddingVertical: spacing.xs },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
+  rowIcon: { ...surfaces.icon, width: 38, height: 38 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   label: { ...typography.titleSmall, flex: 1 },
   pressed: { opacity: 0.65 },

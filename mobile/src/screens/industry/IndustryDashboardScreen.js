@@ -3,6 +3,7 @@ import { RefreshControl, Text, View, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../../api/axiosClient';
 import FormScreen from '../../components/common/FormScreen';
+import BrandLogo from '../../components/common/BrandLogo';
 import ActivityButton from '../../components/common/ActivityButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -46,7 +47,11 @@ export default function IndustryDashboardScreen({ navigation }) {
     headerAction={<ActivityButton navigation={navigation} />}
     refreshControl={<RefreshControl refreshing={loading && data !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
     {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
-    <View style={styles.metrics}>{[
+    <View style={styles.metrics}>
+      <View pointerEvents="none" accessible={false} style={styles.watermark}>
+        <BrandLogo size={126} color={colors.white} markOnly />
+      </View>
+      {[
       ['Lowongan aktif', data?.vacancies.active],
       ['Lamaran masuk', data?.applications.total],
       ['Menunggu seleksi', data?.applications.pending],
@@ -58,7 +63,8 @@ export default function IndustryDashboardScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  metrics: { ...surfaces.feature, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  metrics: { ...surfaces.feature, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, overflow: 'hidden' },
+  watermark: { position: 'absolute', right: -16, top: -12, opacity: 0.08 },
   metric: { flexGrow: 1, flexBasis: '44%', paddingVertical: spacing.xs, gap: spacing.xs },
   value: { ...typography.titleLarge, color: colors.white, fontVariant: ['tabular-nums'] },
   metricLabel: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
