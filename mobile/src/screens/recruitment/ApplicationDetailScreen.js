@@ -97,6 +97,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
           <Text style={styles.itemTitle}>{data.profile.nama_lengkap}</Text>
           <Text style={styles.body}>{data.profile.sekolah} · {data.profile.jurusan} · {data.profile.kelas}</Text>
           {data.profile.email?<Text selectable style={styles.body}>{data.profile.email}</Text>:null}
+          {data.profile.biodata?<Text selectable style={styles.body}>{data.profile.biodata}</Text>:null}
           {own?<Text style={styles.caption}>Salinan profil saat melamar. Perubahan profil berikutnya tidak mengubah salinan ini.</Text>:null}
         </View>:role==='industri'?<Text style={styles.body}>Profil dan bukti tidak tersedia melalui lamaran ini. Akses memerlukan persetujuan berbagi yang aktif serta akun dan sekolah siswa yang aktif.</Text>:<Text style={styles.body}>Salinan profil tidak tersedia pada lamaran ini.</Text>}
         {data.shared_portfolios.map(item=><View key={item.id} style={styles.detailRow}>

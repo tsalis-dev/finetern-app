@@ -4,7 +4,7 @@ const { getIdentity } = require('./identityService');
 const portfolios = require('./portfolioService');
 const vacancies = require('./vacancyService');
 const { calculateMatch } = require('../utils/matching');
-const { fileNamePattern } = require('../utils/evidenceFiles');
+const { extension, fileNamePattern } = require('../utils/evidenceFiles');
 const v = require('../utils/validation');
 
 const CONSENT_VERSION = 'recruitment-v1';
@@ -99,7 +99,7 @@ async function apply(userId,vacancyId,body) {
       const match = calculateMatch(requirements,await portfolios.studentSkills(user,db));
       const eligibility = vacancies.eligibility(vacancy,match,previous?.id);
       if (!eligibility.can_apply) throw v.problem(409,eligibility.reason);
-      const snapshot = { vacancy:vacancies.dto(vacancy),profile:{ nama_lengkap:user.nama,sekolah:user.sekolah,jurusan:user.jurusan,kelas:user.kelas,email:user.email },matching:match,consent_version:CONSENT_VERSION };
+      const snapshot = { vacancy:vacancies.dto(vacancy),profile:{ nama_lengkap:user.nama,sekolah:user.sekolah,jurusan:user.jurusan,kelas:user.kelas,email:user.email,biodata:user.profile?.biodata || null,has_photo:Boolean(user.profile?.photo_revision) },matching:match,consent_version:CONSENT_VERSION };
       const [result] = await db.execute(`INSERT INTO applications(siswa_id,lowongan_id,match_rate,revision_number,submission_snapshot,consented_at)
         VALUES(?,?,?,1,?,CURRENT_TIMESTAMP)`,[user.profileId,vacancyId,match.match_rate,JSON.stringify(snapshot)]);
       const applicationId = result.insertId;
@@ -167,4 +167,12 @@ async function evidence(user,id,proofId) {
   return { path:path.join(portfolios.privateDir,file),extension:file.split('.').pop() };
 }
 
-module.exports = { CONSENT_VERSION,list,detail,apply,review,withdraw,evidence };
+async function photo(user,id) {
+  const row = await getApplication(id); checkReader(user,row);
+  if (user.role === 'sekolah' || (user.role === 'industri' && !grantAvailable(row))) throw v.problem(403,'Akses foto profil melalui lamaran ini tidak aktif.');
+  const [[img]] = await pool.execute('SELECT photo_data FROM student_profile_photos WHERE id=?',[row.siswa_id]);
+  if (!img) throw v.problem(404,'Foto profil tidak tersedia.');
+  return { buffer:img.photo_data,extension:extension(img.photo_data) };
+}
+
+module.exports = { CONSENT_VERSION,list,detail,apply,review,withdraw,evidence,photo };

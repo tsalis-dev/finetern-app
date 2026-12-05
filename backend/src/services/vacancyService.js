@@ -5,7 +5,7 @@ const { calculateMatch } = require('../utils/matching');
 const v = require('../utils/validation');
 
 const fields = `v.*,DATE_FORMAT(v.tenggat_waktu,'%Y-%m-%d') AS deadline,
-  i.nama_industri,i.sektor_industri,i.kota_domisili,i.user_id AS publisher_id,i.is_active AS company_active,
+  i.nama_industri,i.sektor_industri,i.kota_domisili,i.deskripsi_perusahaan,i.user_id AS publisher_id,i.is_active AS company_active,
   u.is_active AS publisher_active,iv.status AS company_status,
   (SELECT COUNT(*) FROM applications a WHERE a.lowongan_id=v.id AND a.status_lamaran='accepted') AS accepted_count`;
 const joins = `FROM internship_vacancies v JOIN industries i ON i.id=v.industri_id
@@ -34,6 +34,7 @@ function companyAvailable(row) { return Boolean(row.company_active && row.publis
 function dto(row) {
   return { id: row.id, industri_id: row.industri_id, title: row.title, deskripsi: row.deskripsi,
     nama_industri: row.nama_industri, sektor_industri: row.sektor_industri, kota_domisili: row.kota_domisili,
+    deskripsi_perusahaan: row.deskripsi_perusahaan || null,
     lokasi: row.lokasi, tipe_kerja: row.tipe_kerja, uang_saku: row.uang_saku, kuota: row.kuota,
     accepted_count: row.accepted_count, remaining_quota: Math.max(0,row.kuota-row.accepted_count),
     status_aktif: Boolean(row.status_aktif), tenggat_waktu: row.deadline, revision_number: row.revision_number,

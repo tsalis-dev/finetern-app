@@ -54,6 +54,15 @@ export const useAuthStore = create((set, get) => ({
     set({ user: response.data, sessionError: null });
     return response.data;
   },
+  saveAccountProfile: async values => {
+    const token = get().token;
+    if (!token) throw new Error('Sesi berakhir. Masuk kembali untuk mengubah profil.');
+    const response = await api.patch('/profile/account', values);
+    if (get().token !== token) return;
+    profileWriteVersion++;
+    set({ user: response.data, sessionError: null });
+    return response.data;
+  },
   changePassword: async values => {
     const token = get().token;
     if (!token) throw new Error('Sesi berakhir. Silakan masuk kembali.');

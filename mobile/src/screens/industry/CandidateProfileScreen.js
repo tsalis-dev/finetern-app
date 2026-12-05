@@ -1,20 +1,43 @@
-import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import api from '../../api/axiosClient';
 import FormScreen from '../../components/common/FormScreen';
 import { PortfolioProfileHero, ProfileWorkCard } from '../../components/common/PortfolioProfile';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import useApplicationDetail from '../../hooks/useApplicationDetail';
 import { openApplicationEvidence, openProjectLink } from '../../utils/portfolioEvidence';
-import { colors, spacing, surfaces, typography } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function CandidateProfileScreen({ route, navigation }) {
   const { id, fromApplication } = route.params;
   const { data, busy, error, run, refresh } = useApplicationDetail(id);
   const profile = data?.can_view_evidence ? data.profile : null;
+  const [photoUri, setPhotoUri] = useState(null);
+  const [photoFailed, setPhotoFailed] = useState(false);
+
+  useEffect(() => {
+    setPhotoUri(null);
+    setPhotoFailed(false);
+    if (!data?.can_view_evidence || !profile?.has_photo) return;
+    const controller = new AbortController();
+    api.get(`/applications/${id}/photo`, { signal: controller.signal })
+      .then(result => {
+        if (!controller.signal.aborted && typeof result.data === 'string') setPhotoUri(result.data);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [id, data?.can_view_evidence, profile?.has_photo]);
+
   const openApplication = () => {
     if (fromApplication) navigation.goBack();
     else navigation.navigate('ApplicationDetail', { id });
   };
+  const avatar = photoUri && !photoFailed ? (
+    <View accessible={false} style={styles.avatar}>
+      <Image accessible={false} source={{ uri: photoUri }} style={styles.avatarImage} onError={() => setPhotoFailed(true)} />
+    </View>
+  ) : undefined;
+
   return <FormScreen title="Profil pelamar" onBack={() => navigation.goBack()}>
     {error ? <View style={styles.section}>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
@@ -25,7 +48,11 @@ export default function CandidateProfileScreen({ route, navigation }) {
       <Text style={typography.bodyMedium}>Profil dan karya pelamar tersedia selama persetujuan berbagi untuk lamaran ini aktif.</Text>
     </View> : null}
     {profile ? <>
-      <PortfolioProfileHero profile={profile} />
+      <PortfolioProfileHero profile={profile} avatar={avatar} />
+      {profile.biodata ? <View style={styles.section}>
+        <Text accessibilityRole="header" style={typography.titleSmall}>Biodata pelamar</Text>
+        <Text selectable style={typography.bodyMedium}>{profile.biodata}</Text>
+      </View> : null}
       <View style={styles.section}>
         <Text accessibilityRole="header" style={typography.titleSmall}>Profil saat melamar</Text>
         <Text style={typography.bodyMedium}>{data.vacancy.title}</Text>
@@ -49,6 +76,8 @@ export default function CandidateProfileScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  avatar: { width: 66, height: 66, borderRadius: borderRadius.full, overflow: 'hidden', backgroundColor: colors.primaryLight },
+  avatarImage: { width: '100%', height: '100%' },
   section: { ...surfaces.card, gap: spacing.sm },
   works: { gap: spacing.sm },
   error: { ...typography.bodyMedium, color: colors.dangerText },

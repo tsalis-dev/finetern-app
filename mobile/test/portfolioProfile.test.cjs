@@ -18,13 +18,13 @@ const button = (nodes, title) => nodes.find(node => node.type === 'PrimaryButton
 function fixture(file, component, options = {}) {
   const slots = [], destinations = [];
   let index, focus;
-  const names = ['ActivityIndicator', 'Alert', 'Pressable', 'ScrollView', 'FlatList', 'SafeAreaView', 'View', 'Text', 'AppIcon',
+  const names = ['ActivityIndicator', 'Alert', 'Image', 'Pressable', 'ScrollView', 'FlatList', 'SafeAreaView', 'View', 'Text', 'AppIcon',
     'PrimaryButton', 'FormScreen', 'PortfolioProfileHero', 'ProfileWorkCard', 'ScreenHeader', 'StudentAvatar', 'SettingsButton'];
   const context = {
     AbortController, StyleSheet: { create: styles => styles },
     React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },
     ...Object.fromEntries(names.map(name => [name, name])),
-    useCallback: fn => fn, useFocusEffect: fn => { focus = fn; },
+    useCallback: fn => fn, useEffect: fn => { fn(); }, useFocusEffect: fn => { focus = fn; },
     useRef: value => slots[index++] ??= { current: value },
     useState(initial) {
       const slot = index++;
@@ -82,17 +82,21 @@ test('industry applicant cards link directly to a preview only when sharing is a
   assert.deepEqual(ui.destinations, [['CandidateProfile', { id: 11 }], ['ApplicationDetail', { id: 11 }]]);
 });
 
-test('the preview reads the application grant and opens only its shared proof', () => {
+test('the preview reads the application grant and opens only its shared proof', async () => {
   const work = { id: 33, portfolio_id: 5, title: 'Katalog', has_evidence: true, evidence_type: 'pdf' };
-  let data = { profile: { nama_lengkap: 'Siswa Demo', email: 'siswa@example.invalid' }, vacancy: { title: 'Frontend' },
+  let data = { profile: { nama_lengkap: 'Siswa Demo', email: 'siswa@example.invalid', biodata: 'Fokus UI mobile.', has_photo: true }, vacancy: { title: 'Frontend' },
     shared_portfolios: [work], can_view_evidence: true };
-  const reads = [], downloads = [];
+  const reads = [], downloads = [], photoCalls = [];
   const ui = fixture('screens/industry/CandidateProfileScreen.js', 'CandidateProfileScreen', {
+    api: { get: async path => { photoCalls.push(path); return { data: 'data:image/png;base64,AA==' }; } },
     useApplicationDetail: id => { reads.push(id); return { data, run: task => task() }; },
     openApplicationEvidence: (...args) => downloads.push(args),
   });
   let nodes = ui.render();
+  await flush();
   assert.equal(nodes.find(node => node.type === 'PortfolioProfileHero').props.profile.nama_lengkap, 'Siswa Demo');
+  assert.ok(nodes.some(node => node.children.includes('Fokus UI mobile.')));
+  assert.deepEqual(photoCalls, ['/applications/11/photo']);
   button(nodes, 'Buka bukti berkas').onPress();
   button(nodes, 'Lihat rincian lamaran').onPress();
   data = { ...data, can_view_evidence: false };
@@ -101,5 +105,6 @@ test('the preview reads the application grant and opens only its shared proof', 
   assert.equal(button(nodes, 'Buka bukti berkas'), undefined);
   assert.deepEqual(downloads, [[11, 33, 'pdf']]);
   assert.deepEqual(reads, [11, 11]);
+  assert.deepEqual(photoCalls, ['/applications/11/photo']);
   assert.deepEqual(ui.destinations, [['ApplicationDetail', { id: 11 }]]);
 });

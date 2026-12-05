@@ -159,7 +159,7 @@ export default function VacancyDetailScreen({ route, navigation }) {
           disabled={disabled} /> : null}
         {status.kind === 'ready' && showApplication ? <View style={styles.gap}>
           <Text accessibilityRole="header" style={styles.rowTitle}>Persetujuan berbagi data</Text>
-          <Text style={styles.body}>Industri dapat melihat nama, email, sekolah, jurusan, kelas, nilai saat melamar, dan karya terbaik yang relevan.</Text>
+          <Text style={styles.body}>Industri dapat melihat nama, email, sekolah, jurusan, kelas, biodata dan foto profil (jika ada), nilai saat melamar, dan karya terbaik yang relevan.</Text>
           <Text style={styles.caption}>Akses profil dan bukti dihentikan jika lamaran ditarik atau ditolak. Status, catatan, dan skor tetap tercatat. Salinan yang sudah disimpan penerima berada di luar kendali aplikasi.</Text>
           <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent, disabled }}
             disabled={disabled} onPress={() => setConsent(value => !value)} style={styles.consent}>
@@ -179,6 +179,11 @@ export default function VacancyDetailScreen({ route, navigation }) {
         <Text style={styles.body}>{data.deskripsi || 'Deskripsi belum dicantumkan.'}</Text>
         {data.legacy ? <Text style={styles.caption}>Lengkapi lowongan lama agar bisa tampil di katalog.</Text> : null}
       </View>
+
+      {data.deskripsi_perusahaan ? <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Tentang industri</Text>
+        <Text style={styles.body}>{data.deskripsi_perusahaan}</Text>
+      </View> : null}
 
       <View style={styles.requirements}>
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: showRequirements }}

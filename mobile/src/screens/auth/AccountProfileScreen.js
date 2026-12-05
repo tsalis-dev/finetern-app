@@ -20,7 +20,8 @@ export default function AccountProfileScreen({ navigation }) {
     headerAction={<SettingsButton navigation={navigation} />}>
     <View style={styles.card}>{fields.map(([label, value]) => <View key={label} style={styles.row}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value || 'Belum diisi'}</Text></View>)}</View>
     {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}
-    <PrimaryButton title="Muat ulang profil" loading={busy} onPress={async () => { setBusy(true); setError(''); try { await refresh(); } catch (f) { setError(f.message); } finally { setBusy(false); } }} />
+    {user?.canUseApp && ['sekolah', 'industri'].includes(user?.role) ? <PrimaryButton title="Edit profil" onPress={() => navigation.navigate('AccountProfileEdit')} /> : null}
+    <PrimaryButton title="Muat ulang profil" variant="secondary" loading={busy} onPress={async () => { setBusy(true); setError(''); try { await refresh(); } catch (f) { setError(f.message); } finally { setBusy(false); } }} />
     <PrimaryButton title="Lihat status verifikasi" variant="secondary" onPress={() => navigation.navigate('VerificationStatus')} />
     <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => logout().catch(f => setError(f.message))} />
   </FormScreen>;

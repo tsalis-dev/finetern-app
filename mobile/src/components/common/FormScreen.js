@@ -5,13 +5,13 @@ import AppIcon from './AppIcon';
 import BrandLogo from './BrandLogo';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
-export default function FormScreen({ title, subtitle, children, onBack, backDisabled = false, header, headerAction }) {
+export default function FormScreen({ title, subtitle, children, onBack, backDisabled = false, header, headerAction, refreshControl }) {
   const leading = onBack ? <Pressable accessibilityRole="button" accessibilityLabel="Kembali" disabled={backDisabled}
     onPress={onBack} style={styles.back}><AppIcon name="back" size={20} /><Text style={styles.backLabel}>Kembali</Text></Pressable>
     : <BrandLogo size={30} />;
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} refreshControl={refreshControl}>
         {headerAction ? <View style={styles.topBar}>{leading}{headerAction}</View> : leading}
         {header || <View style={styles.heading}>
           <Text accessibilityRole="header" style={typography.titleLarge}>{title}</Text>

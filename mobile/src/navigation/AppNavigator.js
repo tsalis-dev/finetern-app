@@ -15,6 +15,7 @@ import VerificationDetailScreen from '../screens/auth/VerificationDetailScreen';
 import SessionRecoveryScreen from '../screens/auth/SessionRecoveryScreen';
 import StudentTabs from './StudentTabs';
 import StudentProfileEditScreen from '../screens/student/StudentProfileEditScreen';
+import AccountProfileEditScreen from '../screens/auth/AccountProfileEditScreen';
 import SchoolTabs from './SchoolTabs';
 import IndustryTabs from './IndustryTabs';
 import PortfolioDetailScreen from '../screens/portfolio/PortfolioDetailScreen';
@@ -92,6 +93,7 @@ export default function AppNavigator() {
         <Stack.Screen name="AIMentor" component={StudentAIMentorScreen}/>
         <Stack.Screen name="LearningModule" component={LearningModuleScreen}/>
       </>:null}
+      {isAuthenticated && user.canUseApp && ['sekolah', 'industri'].includes(user.role) ? <Stack.Screen name="AccountProfileEdit" component={AccountProfileEditScreen} /> : null}
       {isAuthenticated && user.canUseApp && user.role==='sekolah'?<Stack.Screen name="SchoolApplications">{props=><ApplicationListScreen {...props} mode="school" back/>}</Stack.Screen>:null}
       {isAuthenticated && user.canUseApp && ['siswa','industri','sekolah'].includes(user.role)?<Stack.Screen name="ApplicationDetail" component={ApplicationDetailScreen}/>:null}
     </Stack.Navigator>
