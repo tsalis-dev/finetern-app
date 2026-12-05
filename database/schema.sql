@@ -1,6 +1,6 @@
 -- ===================================================================
--- FINETERN DATABASE SCHEMA V8
--- Database lama memakai migrations 001–007 berurutan.
+-- FINETERN DATABASE SCHEMA V9
+-- Database lama memakai migrations 001–008 berurutan.
 -- ===================================================================
 
 CREATE DATABASE IF NOT EXISTS finetern_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

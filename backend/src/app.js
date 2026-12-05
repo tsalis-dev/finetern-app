@@ -6,6 +6,11 @@ const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
 
 const app = express();
 
+if (process.env.TRUST_PROXY) {
+  const rawProxy = process.env.TRUST_PROXY.trim().toLowerCase();
+  app.set('trust proxy', rawProxy === 'true' ? 1 : Number(rawProxy) || 1);
+}
+
 // Middleware dasar
 app.use(cors({
   origin: '*', // Memungkinkan permintaan dari emulator Expo / physical device
@@ -24,9 +29,6 @@ app.use('/admin', (req, res, next) => {
   res.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   next();
 }, express.static(path.join(__dirname, '../public/admin')));
-
-// Menyajikan berkas statis bukti portofolio
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Root info
 app.get('/', (req, res) => {

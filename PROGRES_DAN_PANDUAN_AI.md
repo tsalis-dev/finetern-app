@@ -84,14 +84,14 @@ Tahap 5 tersedia: AI Mentor membuat materi Gemini dari kekurangan keterampilan p
 | HTTP | Axios; `EXPO_PUBLIC_API_URL` untuk alamat backend di HP |
 | Desain | Token `mobile/src/utils/theme.js`; burgundy, hierarki netral, jarak konsisten |
 | Backend | Node.js, Express 5, controller/service/routes/middleware |
-| Database | MySQL 8, mysql2/promise pool, schema v8 |
+| Database | MySQL 8, mysql2/promise pool, schema v9 |
 | Auth | bcrypt 10, JWT HS256 issuer/audience, pemeriksaan identitas terbaru per permintaan |
 | Bukti institusi | Multer, privat di `backend/private-verifications/`, PDF/JPG/PNG maksimal 5 MB |
 | Portofolio | Berkas privat `backend/private-portfolios/`, versi/riwayat penilaian; ImagePicker, DocumentPicker, FileSystem, Sharing di mobile |
 | AI | `@google/genai`; jangan mengganti dengan SDK `@google/generative-ai` lama |
 | Respons | `{success,message,data}`, kecuali unduhan attachment |
 
-Role SQL `sekolah` digunakan untuk akun guru pribadi. Koordinator adalah posisi pada `school_memberships`. Terdapat 21 tabel aplikasi dan satu tabel metadata migrasi. Siswa menggunakan `sekolah_id` dan industri menggunakan `sektor_industri` serta `kota_domisili`.
+Role SQL `sekolah` digunakan untuk akun guru pribadi. Koordinator adalah posisi pada `school_memberships`. Terdapat 22 tabel aplikasi dan satu tabel metadata migrasi. Siswa menggunakan `sekolah_id` dan industri menggunakan `sektor_industri` serta `kota_domisili`.
 
 ## Panduan utama
 

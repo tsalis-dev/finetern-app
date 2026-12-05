@@ -15,8 +15,6 @@ async function checkHealth(req, res, next) {
       data: {
         server: 'online',
         database: dbStatus.connected ? 'connected' : 'disconnected',
-        databaseDetails: dbStatus.message,
-        environment: process.env.NODE_ENV || 'development',
         timestamp: new Date().toISOString(),
         version: '1.0.0',
       },

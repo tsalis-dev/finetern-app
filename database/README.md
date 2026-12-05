@@ -1,6 +1,6 @@
-# Database Finetern v8
+# Database Finetern v9
 
-Migrasi 007 menambahkan preferensi tanda Aktivitas dan versi sesi per akun. Penggantian kata sandi menaikkan versi sesi sehingga token lama berakhir. Jalankan `npm run db:migrate` dari folder backend sebelum menjalankan kode baru pada database utama yang masih memakai versi lama. Skrip membuat backup, menguji pemulihan dan migrasi pada salinan, lalu menerapkan migrasi. Backend membaca penanda migrasi saat mulai.
+Migrasi 008 menambahkan tabel `vacancy_bookmarks` untuk penanda lowongan pribadi siswa (sebelumnya migrasi 007 menambahkan preferensi tanda Aktivitas dan versi sesi per akun). Penggantian kata sandi menaikkan versi sesi sehingga token lama berakhir. Jalankan `npm run db:migrate` dari folder backend sebelum menjalankan kode baru pada database utama yang masih memakai versi lama. Untuk database produksi baru, isi kamus keterampilan awal tanpa akun dummy memakai `npm run db:seed-skills`. Skrip migrasi membuat backup, menguji pemulihan dan migrasi pada salinan, lalu menerapkan migrasi. Backend membaca penanda migrasi saat mulai.
 
 ## Model identitas
 
@@ -20,8 +20,9 @@ Migrasi 007 menambahkan preferensi tanda Aktivitas dan versi sesi per akun. Peng
 | `schema_migrations` | Penanda migrasi `applying`/`applied` untuk mendeteksi kegagalan dan migrasi berulang |
 | `student_profile_photos` | Satu foto JPG/PNG per siswa, dibaca hanya dari endpoint profil terautentikasi |
 | `activity_reads` | Waktu baca per akun, jenis riwayat, dan ID peristiwa |
+| `vacancy_bookmarks` | Simpanan lowongan pribadi siswa |
 
-Total 21 tabel aplikasi dan satu tabel metadata migrasi.
+Total 22 tabel aplikasi dan satu tabel metadata migrasi.
 
 Lowongan dan lamaran sekarang memakai `revision_number`. Versi 0 adalah data sebelum alur rekrutmen baru; tidak diberi persetujuan berbagi otomatis. Lamaran baru menyimpan `submission_snapshot`, `consented_at`, `consent_revoked_at`, catatan seleksi dan bukti terkait. Kuota dijaga saat accepted dengan kunci per lowongan; penarikan accepted melepaskan kuota. [Rincian kontrak dan akses Tahap 4](../docs/TAHAP_4_LOWONGAN_MATCHING_DAN_LAMARAN.md).
 
