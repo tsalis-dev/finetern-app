@@ -96,7 +96,7 @@ export default function VerificationDetailScreen({ route, navigation }) {
     if (asset.size > 5 * 1024 * 1024) throw new Error('Berkas maksimal 5 MB.');
     const form = new FormData();
     form.append('file', asset.file || { uri: asset.uri, name: asset.name, type: asset.mimeType || 'application/octet-stream' });
-    await api.post('/verification/' + id + '/evidence', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    await api.post('/verification/' + id + '/evidence', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
     setData(current => ({ ...current, has_evidence: true }));
     setMessage('Bukti berhasil diunggah.');
     await refresh();

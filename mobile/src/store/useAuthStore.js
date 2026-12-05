@@ -48,7 +48,7 @@ export const useAuthStore = create((set, get) => ({
   saveStudentProfile: async form => {
     const token = get().token;
     if (!token) throw new Error('Sesi berakhir. Masuk kembali untuk mengubah profil.');
-    const response = await api.patch('/profile/me', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    const response = await api.patch('/profile/me', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
     if (get().token !== token) return;
     profileWriteVersion++;
     set({ user: response.data, sessionError: null });

@@ -110,7 +110,7 @@ export default function PortfolioFormScreen({ route, navigation }) {
       for (const [key, value] of Object.entries(checked)) form.append(key, String(value));
       if (id) form.append('version', String(original.revision_number));
       if (asset) form.append('file', asset.file || { uri: asset.uri, name: asset.name, type: asset.mimeType });
-      const options = { headers: { 'Content-Type': 'multipart/form-data' } };
+      const options = { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 };
       const response = id ? await api.patch('/portfolios/' + id, form, options) : await api.post('/portfolios', form, options);
       submitted.current = true;
       if (id) navigation.goBack();
