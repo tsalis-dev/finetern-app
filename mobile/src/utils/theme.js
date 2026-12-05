@@ -6,10 +6,11 @@
 export const colors = {
   // Grayscale Hierarchy (High-trust, clean)
   white: '#FFFFFF',
-  background: '#FAF8F5',
+  background: '#F5F1EC',
   surface: '#FFFFFF',
-  surfaceElevated: '#F1ECE8',
-  border: '#E4DDDA',
+  surfaceElevated: '#EEE8E2',
+  border: '#E6DFDA',
+  borderSubtle: 'rgba(48, 38, 42, 0.06)',
 
   textPrimary: '#30262A',
   textSecondary: '#665C60',
@@ -154,12 +155,41 @@ export const typography = {
   },
 };
 
-// Use cards for related content, tinted panels for context, and burgundy for the primary focus.
+// Use soft-elevated cards for related content, tinted panels for context, and burgundy for the primary focus.
 const surfaceBorder = { borderWidth: 1, borderColor: colors.border };
+const softCardShadow = {
+  shadowColor: colors.textPrimary,
+  shadowOffset: { width: 0, height: 3 },
+  shadowOpacity: 0.05,
+  shadowRadius: 10,
+  elevation: 2,
+};
 export const surfaces = {
-  card: { ...surfaceBorder, borderRadius: borderRadius.xl, backgroundColor: colors.surface, padding: spacing.md },
-  feature: { borderRadius: borderRadius['2xl'], backgroundColor: colors.primary, padding: spacing.md },
-  tint: { borderRadius: borderRadius.xl, backgroundColor: colors.primaryLight, padding: spacing.md },
+  card: {
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    borderRadius: borderRadius.xl,
+    backgroundColor: colors.surface,
+    padding: spacing.md,
+    ...softCardShadow,
+  },
+  feature: {
+    borderRadius: borderRadius['2xl'],
+    backgroundColor: colors.primary,
+    padding: spacing.md,
+    shadowColor: colors.primaryDark,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  tint: {
+    borderRadius: borderRadius.xl,
+    backgroundColor: colors.primaryLight,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(132, 45, 62, 0.08)',
+  },
   control: { ...surfaceBorder, borderRadius: borderRadius.lg, backgroundColor: colors.surface },
   pill: {
     ...surfaceBorder,
@@ -183,38 +213,34 @@ export const shadows = {
     elevation: 0,
   },
   sm: {
-    shadowColor: '#0F172A',
+    shadowColor: colors.textPrimary,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
     elevation: 1,
   },
   subtle: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
+    shadowColor: colors.textPrimary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
     elevation: 2,
   },
   md: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 4,
+    shadowColor: colors.textPrimary,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
     elevation: 3,
   },
   card: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 3,
+    ...softCardShadow,
   },
   lg: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: colors.textPrimary,
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
-    shadowRadius: 8,
+    shadowRadius: 14,
     elevation: 5,
   },
 };
