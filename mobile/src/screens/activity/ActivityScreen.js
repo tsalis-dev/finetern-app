@@ -39,6 +39,7 @@ export default function ActivityScreen({ navigation }) {
   const [loading, setLoading] = useState('latest');
   const [error, setError] = useState('');
   const [opening, setOpening] = useState(false);
+  const [markingAll, setMarkingAll] = useState(false);
   const requestRef = useRef(null);
   const openingRef = useRef(null);
   const browsingOlder = useRef(false);
@@ -106,13 +107,33 @@ export default function ActivityScreen({ navigation }) {
     }
   };
 
+  const hasUnread = page.items.some(item => !item.read_at);
+  const markAllRead = async () => {
+    if (markingAll || opening || !hasUnread) return;
+    setMarkingAll(true);
+    setError('');
+    try {
+      await api.post('/activity/read-all');
+      const now = new Date().toISOString();
+      setPage(previous => ({ ...previous, items: previous.items.map(item => item.read_at ? item : { ...item, read_at: now }) }));
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
   return <SafeAreaView style={styles.safe}>
     <ScreenHeader title="Aktivitas" onBack={() => navigation.goBack()} />
     <FlatList data={page.items} keyExtractor={item => `${item.source}:${item.event_id}`}
       contentContainerStyle={styles.content} refreshing={loading === 'latest'} onRefresh={() => load()}
-      ListHeaderComponent={error ? <View style={styles.feedback}>
-        <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
-        <PrimaryButton title="Muat ulang" variant="secondary" onPress={() => load()} disabled={Boolean(loading)} />
+      ListHeaderComponent={error || hasUnread ? <View style={styles.feedback}>
+        {hasUnread ? <PrimaryButton title="Tandai semua dibaca" variant="secondary" loading={markingAll}
+          disabled={Boolean(loading) || opening} onPress={markAllRead} /> : null}
+        {error ? <>
+          <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
+          <PrimaryButton title="Muat ulang" variant="secondary" onPress={() => load()} disabled={Boolean(loading)} />
+        </> : null}
       </View> : null}
       ListEmptyComponent={error ? null : <View style={styles.empty}>
         <Text style={typography.bodyMedium}>{loading ? 'Memuat aktivitas…' : 'Belum ada aktivitas.'}</Text>

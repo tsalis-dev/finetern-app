@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { Alert, Text, View, StyleSheet } from 'react-native';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import SettingsButton from '../../components/common/SettingsButton';
@@ -23,7 +23,10 @@ export default function AccountProfileScreen({ navigation }) {
     {user?.canUseApp && ['sekolah', 'industri'].includes(user?.role) ? <PrimaryButton title="Edit profil" onPress={() => navigation.navigate('AccountProfileEdit')} /> : null}
     <PrimaryButton title="Muat ulang profil" variant="secondary" loading={busy} onPress={async () => { setBusy(true); setError(''); try { await refresh(); } catch (f) { setError(f.message); } finally { setBusy(false); } }} />
     <PrimaryButton title="Lihat status verifikasi" variant="secondary" onPress={() => navigation.navigate('VerificationStatus')} />
-    <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => logout().catch(f => setError(f.message))} />
+    <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => Alert.alert('Keluar dari akun?', 'Kamu perlu masuk kembali untuk membuka Finetern.', [
+      { text: 'Batal', style: 'cancel' },
+      { text: 'Keluar', style: 'destructive', onPress: () => logout().catch(f => setError(f.message)) },
+    ])} />
   </FormScreen>;
 }
 const styles = StyleSheet.create({ card: { ...surfaces.card, gap: spacing.md }, row: { gap: spacing.xs }, label: typography.bodySmall, value: { ...typography.bodyMedium, color: colors.textPrimary } });

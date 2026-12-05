@@ -90,7 +90,7 @@ test('the preview reads the application grant and opens only its shared proof', 
   const ui = fixture('screens/industry/CandidateProfileScreen.js', 'CandidateProfileScreen', {
     api: { get: async path => { photoCalls.push(path); return { data: 'data:image/png;base64,AA==' }; } },
     useApplicationDetail: id => { reads.push(id); return { data, run: task => task() }; },
-    openApplicationEvidence: (...args) => downloads.push(args),
+    openApplicationEvidence: (appId, proofId, type, preview) => downloads.push([appId, proofId, type, typeof preview]),
   });
   let nodes = ui.render();
   await flush();
@@ -103,7 +103,7 @@ test('the preview reads the application grant and opens only its shared proof', 
   nodes = ui.render();
   assert.ok(!nodes.some(node => node.type === 'PortfolioProfileHero' || node.type === 'ProfileWorkCard'));
   assert.equal(button(nodes, 'Buka bukti berkas'), undefined);
-  assert.deepEqual(downloads, [[11, 33, 'pdf']]);
+  assert.deepEqual(downloads, [[11, 33, 'pdf', 'function']]);
   assert.deepEqual(reads, [11, 11]);
   assert.deepEqual(photoCalls, ['/applications/11/photo']);
   assert.deepEqual(ui.destinations, [['ApplicationDetail', { id: 11 }]]);

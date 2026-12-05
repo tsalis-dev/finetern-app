@@ -10,20 +10,32 @@ export async function clearProofCache() {
   if (directory.exists) directory.delete();
 }
 
-async function openEvidence(detailPath, evidencePath, name, type) {
+async function openEvidence(detailPath, evidencePath, name, type, onImagePreview) {
   if (Platform.OS === 'web') throw new Error('Buka bukti berkas melalui aplikasi Android atau iOS.');
   const token = await getToken();
   if (!token) throw new Error('Masuk kembali untuk membuka bukti.');
   await api.get(detailPath);
-  if (!await Sharing.isAvailableAsync()) throw new Error('Perangkat belum mendukung pembukaan berkas melalui aplikasi lain.');
   const extension = ['pdf', 'png', 'jpg'].includes(type) ? type : 'pdf';
+  const isImage = extension === 'png' || extension === 'jpg';
+  const mimeType = extension === 'pdf' ? 'application/pdf' : extension === 'png' ? 'image/png' : 'image/jpeg';
+  if (!isImage || !onImagePreview) {
+    if (!await Sharing.isAvailableAsync()) throw new Error('Perangkat belum mendukung pembukaan berkas melalui aplikasi lain.');
+  }
   const directory = new Directory(Paths.cache, 'finetern-proofs');
   directory.create({ idempotent: true });
   const file = new File(directory, `${name}-${Date.now()}.${extension}`);
   try {
-    await File.downloadFileAsync(API_BASE_URL+evidencePath, file, { headers: { Authorization: 'Bearer ' + token } });
+    await File.downloadFileAsync(API_BASE_URL + evidencePath, file, { headers: { Authorization: 'Bearer ' + token } });
     if (await getToken() !== token) throw new Error('Sesi sudah berubah. Masuk kembali untuk membuka bukti.');
-    await Sharing.shareAsync(file.uri, { mimeType: extension === 'pdf' ? 'application/pdf' : extension === 'png' ? 'image/png' : 'image/jpeg', dialogTitle: 'Buka bukti karya dengan aplikasi pilihanmu' });
+    const shareExternal = async () => {
+      if (!await Sharing.isAvailableAsync()) throw new Error('Perangkat belum mendukung pembukaan berkas melalui aplikasi lain.');
+      await Sharing.shareAsync(file.uri, { mimeType, dialogTitle: 'Buka bukti dengan aplikasi pilihanmu' });
+    };
+    if (isImage && onImagePreview) {
+      onImagePreview({ uri: file.uri, mimeType, openExternal: shareExternal });
+      return;
+    }
+    await shareExternal();
   } catch (error) {
     if (file.exists) file.delete();
     throw new Error(error.message?.startsWith('Sesi') ? error.message : 'Bukti tidak dapat dibuka. Periksa sesi dan jaringan, lalu coba lagi.');
@@ -31,11 +43,14 @@ async function openEvidence(detailPath, evidencePath, name, type) {
   // Cache dibersihkan saat logout; jangan hapus sebelum aplikasi pembaca selesai mengakses berkas.
 }
 
-export async function openPortfolioEvidence(id, type, eventId) {
-  return openEvidence('/portfolios/'+id,`/portfolios/${id}/evidence${eventId ? '?eventId='+eventId : ''}`,`karya-${id}-${eventId || 'terbaru'}`,type);
+export async function openPortfolioEvidence(id, type, eventId, onImagePreview) {
+  return openEvidence('/portfolios/' + id, `/portfolios/${id}/evidence${eventId ? '?eventId=' + eventId : ''}`, `karya-${id}-${eventId || 'terbaru'}`, type, onImagePreview);
 }
-export async function openApplicationEvidence(id, proofId, type) {
-  return openEvidence('/applications/'+id,`/applications/${id}/evidence/${proofId}`,`lamaran-${id}-${proofId}`,type);
+export async function openApplicationEvidence(id, proofId, type, onImagePreview) {
+  return openEvidence('/applications/' + id, `/applications/${id}/evidence/${proofId}`, `lamaran-${id}-${proofId}`, type, onImagePreview);
+}
+export async function openVerificationEvidence(id, type, onImagePreview) {
+  return openEvidence('/verification/' + id, `/verification/${id}/evidence`, `verifikasi-${id}`, type, onImagePreview);
 }
 
 export async function openProjectLink(url) {

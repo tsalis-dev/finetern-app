@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {Text,View,Pressable,Alert,StyleSheet} from 'react-native';
 import FormScreen from '../../components/common/FormScreen';
+import EvidencePreviewModal from '../../components/common/EvidencePreviewModal';
 import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
@@ -36,6 +37,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
   const id=route.params.id,role=useAuthStore(state=>state.role),own=role==='siswa';
   const {data,receipt,busy,error,message,run,mutate,refresh}=useApplicationDetail(id);
   const [note,setNote]=useState('');
+  const [preview,setPreview]=useState(null);
   const current=data||receipt;
   const decide=status=>{
     let body;try{body=selectionPayload(status,note,data.revision_number);}catch(failure){Alert.alert('Periksa catatan seleksi',failure.message);return;}
@@ -103,7 +105,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
         {data.shared_portfolios.map(item=><View key={item.id} style={styles.detailRow}>
           <Text style={styles.itemTitle}>{item.title}</Text><Text style={styles.caption}>{item.nama_skill} · Nilai guru {item.assessed_proficiency}/100</Text><Text style={styles.body}>{item.deskripsi}</Text>
           {item.project_url?<PrimaryButton title="Buka tautan proyek" variant="secondary" disabled={busy} onPress={()=>run(()=>openProjectLink(item.project_url))}/>:null}
-          {item.has_evidence?<PrimaryButton title="Buka bukti berkas" variant="secondary" disabled={busy} onPress={()=>run(()=>openApplicationEvidence(id,item.id,item.evidence_type))}/>:null}
+          {item.has_evidence?<PrimaryButton title="Buka bukti berkas" variant="secondary" disabled={busy} onPress={()=>run(()=>openApplicationEvidence(id,item.id,item.evidence_type,image=>setPreview({...image,title:item.title})))}/>:null}
         </View>)}
         {!data.shared_portfolios.length?<Text style={styles.caption}>Tidak ada rincian bukti karya yang tersedia melalui lamaran ini.</Text>:null}
       </DetailSection>
@@ -129,6 +131,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
       </DetailSection>
     </>:null}
     <PrimaryButton title={error?'Coba muat ulang':'Muat ulang lamaran'} variant="secondary" onPress={refresh} loading={busy}/>
+    {preview?<EvidencePreviewModal preview={preview} onClose={()=>setPreview(null)}/>:null}
   </FormScreen>;
 }
 const styles=StyleSheet.create({

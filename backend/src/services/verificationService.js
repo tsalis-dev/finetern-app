@@ -43,7 +43,7 @@ async function detail(user, requestId) {
     u.email AS actor_email FROM verification_events e JOIN users u ON u.id=e.actor_user_id
     WHERE e.request_id=? ORDER BY e.id`, [requestId]);
   const { evidence_path, ...data } = request;
-  return { ...data, has_evidence: Boolean(evidence_path), can_review: canReview(user, request), history };
+  return { ...data, has_evidence: Boolean(evidence_path), evidence_type: evidence_path?.split('.').pop() || null, can_review: canReview(user, request), history };
 }
 
 async function queue(user, status, offset = 0, kind) {

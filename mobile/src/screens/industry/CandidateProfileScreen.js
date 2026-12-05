@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import api from '../../api/axiosClient';
 import FormScreen from '../../components/common/FormScreen';
+import EvidencePreviewModal from '../../components/common/EvidencePreviewModal';
 import { PortfolioProfileHero, ProfileWorkCard } from '../../components/common/PortfolioProfile';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import useApplicationDetail from '../../hooks/useApplicationDetail';
@@ -14,6 +15,7 @@ export default function CandidateProfileScreen({ route, navigation }) {
   const profile = data?.can_view_evidence ? data.profile : null;
   const [photoUri, setPhotoUri] = useState(null);
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [preview, setPreview] = useState(null);
 
   useEffect(() => {
     setPhotoUri(null);
@@ -64,7 +66,7 @@ export default function CandidateProfileScreen({ route, navigation }) {
           {work.project_url ? <PrimaryButton title="Buka tautan proyek" variant="secondary" disabled={busy}
             onPress={() => run(() => openProjectLink(work.project_url))} /> : null}
           {work.has_evidence ? <PrimaryButton title="Buka bukti berkas" variant="secondary" disabled={busy}
-            onPress={() => run(() => openApplicationEvidence(id, work.id, work.evidence_type))} /> : null}
+            onPress={() => run(() => openApplicationEvidence(id, work.id, work.evidence_type, image => setPreview({ ...image, title: work.title })))} /> : null}
         </ProfileWorkCard>)}
         {!data.shared_portfolios.length ? <View style={styles.section}>
           <Text style={typography.bodyMedium}>Belum ada bukti karya yang tersedia untuk lamaran ini.</Text>
@@ -72,6 +74,7 @@ export default function CandidateProfileScreen({ route, navigation }) {
       </View>
     </> : null}
     {data ? <PrimaryButton title="Lihat rincian lamaran" variant="outline" onPress={openApplication} /> : null}
+    {preview ? <EvidencePreviewModal preview={preview} onClose={() => setPreview(null)} /> : null}
   </FormScreen>;
 }
 

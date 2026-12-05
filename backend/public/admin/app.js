@@ -124,7 +124,23 @@ $('refresh').onclick = () => Promise.all([loadQueue(), loadSkills()]).catch(erro
 $('status').onchange = () => { offset = 0; loadQueue().catch(error => message(error.message)); };
 $('previous').onclick = () => { offset = Math.max(0, offset - 30); loadQueue().catch(error => message(error.message)); };
 $('next').onclick = () => { offset += 30; loadQueue().catch(error => message(error.message)); };
-$('account-form').onsubmit = async event => { event.preventDefault(); try { await api(`/admin/accounts/${$('account-id').value}/activity`, { method: 'PATCH', body: JSON.stringify({ active: event.submitter.value === 'true', note: $('account-note').value }) }); message('Akses akun diperbarui.'); if (selected) await showDetail(selected); } catch (error) { message(error.message); } };
+$('account-form').onsubmit = async event => {
+  event.preventDefault();
+  const action = event.submitter?.value;
+  try {
+    if (action === 'reset') {
+      if (!confirm('Buat kata sandi sementara dan akhiri semua sesi akun ini?')) return;
+      const result = await api(`/admin/accounts/${$('account-id').value}/reset-password`, {
+        method: 'POST', body: JSON.stringify({ note: $('account-note').value }),
+      });
+      message(`Kata sandi sementara akun #${result.id}: ${result.temporaryPassword} — sampaikan lewat kontak resmi lalu minta pengguna mengganti sandi di Pengaturan.`);
+      return;
+    }
+    await api(`/admin/accounts/${$('account-id').value}/activity`, { method: 'PATCH', body: JSON.stringify({ active: action === 'true', note: $('account-note').value }) });
+    message('Akses akun diperbarui.');
+    if (selected) await showDetail(selected);
+  } catch (error) { message(error.message); }
+};
 if ($('skill-form')) $('skill-form').onsubmit = async event => {
   event.preventDefault();
   try {

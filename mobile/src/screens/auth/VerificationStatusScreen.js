@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { Alert, Text, View, StyleSheet } from 'react-native';
 import FormScreen from '../../components/common/FormScreen';
 import ActivityButton from '../../components/common/ActivityButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
@@ -30,7 +30,10 @@ export default function VerificationStatusScreen({ navigation }) {
     <PrimaryButton title="Periksa status terbaru" onPress={reload} loading={busy} />
     {!user?.canUseApp ? <PrimaryButton title="Pengaturan" variant="secondary" onPress={() => navigation.navigate('AccountSettings')} /> : null}
     {!user?.canUseApp ? <PrimaryButton title="Pusat Bantuan" variant="secondary" onPress={() => navigation.navigate('Help')} /> : null}
-    <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => logout().catch(failure => setError(failure.message))} />
+    <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => Alert.alert('Keluar dari akun?', 'Kamu perlu masuk kembali untuk membuka Finetern.', [
+      { text: 'Batal', style: 'cancel' },
+      { text: 'Keluar', style: 'destructive', onPress: () => logout().catch(failure => setError(failure.message)) },
+    ])} />
   </FormScreen>;
 }
 const styles = StyleSheet.create({ card: { ...surfaces.tint, gap: spacing.sm }, name: typography.titleSmall, status: { ...typography.control, color: colors.primary }, body: typography.bodyMedium });

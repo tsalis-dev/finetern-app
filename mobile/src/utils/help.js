@@ -14,6 +14,12 @@ const accountTopics = [
     answer: 'Pastikan email, kata sandi, dan pilihan peran sesuai dengan akunmu. Jika layar menunjukkan gangguan koneksi, periksa jaringan lalu coba lagi. Pengajuan yang masih diperiksa akan membuka layar Status verifikasi setelah kamu berhasil masuk.',
   },
   {
+    id: 'forgot-password',
+    question: 'Bagaimana jika saya lupa kata sandi?',
+    keywords: 'lupa kata sandi forgot password reset pulihkan akun terkunci',
+    answer: 'Hubungi pengelola Finetern atau koordinator sekolahmu melalui kontak resmi dengan menyertakan email terdaftar. Pengelola akan membuatkan kata sandi sementara dan mengakhiri sesi lama; setelah masuk, segera ubah kata sandimu di menu Pengaturan.',
+  },
+  {
     id: 'role',
     question: 'Peran apa yang harus dipilih saat masuk?',
     keywords: 'ganti peran salah role siswa guru sekolah perusahaan industri',

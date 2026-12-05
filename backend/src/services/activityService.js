@@ -129,4 +129,11 @@ async function markRead(user, source, eventId) {
     ON DUPLICATE KEY UPDATE read_at=activity_reads.read_at`, [user.id, source, id]);
 }
 
-module.exports = { list, unread, markRead };
+async function markAllRead(user) {
+  const { sql, params } = visibleFeed(user);
+  const [result] = await pool.execute(`INSERT IGNORE INTO activity_reads (user_id,source,event_id)
+    SELECT ?, feed.source, feed.event_id ${sql} WHERE r.id IS NULL`, [user.id, ...params]);
+  return { marked: result.affectedRows };
+}
+
+module.exports = { list, unread, markRead, markAllRead };

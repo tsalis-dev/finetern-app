@@ -27,7 +27,7 @@ test('approved users see their own questions and role-specific feature shortcuts
 
 test('guests get sign-in help without opening authenticated destinations', () => {
   const questions = list(null);
-  assert.deepEqual(questions.map(item => item.id), ['login', 'role']);
+  assert.deepEqual(questions.map(item => item.id), ['login', 'forgot-password', 'role']);
   assert.ok(questions.every(item => !item.action));
   assert.deepEqual(list(null, '91%'), []);
 });

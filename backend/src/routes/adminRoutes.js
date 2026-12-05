@@ -1,4 +1,6 @@
 const express = require('express');
+const { randomBytes } = require('node:crypto');
+const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
 const { verifyToken, authorizeRoles } = require('../middlewares/authMiddleware');
 const { objectBody } = require('./authRoutes');
@@ -9,6 +11,23 @@ const router = express.Router();
 router.use(verifyToken, authorizeRoles('admin'));
 
 router.patch('/accounts/:id/activity', objectBody, verification.accountActivity);
+
+router.post('/accounts/:id/reset-password', objectBody, async (req, res) => {
+  const target = v.id(req.params.id);
+  v.text(req.body.note, 'Alasan reset kata sandi', 2000);
+  const temporaryPassword = randomBytes(9).toString('base64url');
+  const hash = await bcrypt.hash(temporaryPassword, 10);
+  const [result] = await pool.execute(
+    "UPDATE users SET password=?, session_version=session_version+1 WHERE id=? AND role<>'admin'",
+    [hash, target],
+  );
+  if (!result.affectedRows) throw v.problem(404, 'Akun tidak ditemukan atau merupakan akun admin.');
+  res.json({
+    success: true,
+    message: 'Kata sandi sementara dibuat dan seluruh sesi lama akun tersebut telah diakhiri.',
+    data: { id: target, temporaryPassword },
+  });
+});
 
 router.get('/skills', async (req, res) => {
   const [rows] = await pool.query(`SELECT k.id, k.nama_skill, k.kategori,
