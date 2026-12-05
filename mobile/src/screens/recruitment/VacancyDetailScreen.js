@@ -9,6 +9,7 @@ import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
 import VacancyBookmarkButton from '../../components/common/VacancyBookmarkButton';
 import SkillMeter from '../../components/common/SkillMeter';
+import { MatchRing } from '../../components/common/MatchRing';
 import { SkeletonDetail } from '../../components/common/Skeleton';
 import { applicationPayload, firstSkillGap, formatAllowance, formatDeadline, vacancyStatus, workModes } from '../../utils/recruitment';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -141,12 +142,17 @@ export default function VacancyDetailScreen({ route, navigation }) {
       </View>
 
       {matching ? <View style={styles.status}>
-        <View style={styles.statusHeader}>
-          <AppIcon name={status.icon} size={22} color={status.tone === 'success' ? colors.successText : colors.primary} />
-          <Text accessibilityRole="header" style={styles.statusTitle}>{status.label}</Text>
+        <View style={styles.matchOverview}>
+          {matching.valid ? <MatchRing rate={matching.match_rate} eligible={matching.can_apply} /> : null}
+          <View style={styles.matchCopy}>
+            <View style={styles.statusHeader}>
+              <AppIcon name={status.icon} size={20} color={status.tone === 'success' ? colors.successText : colors.primary} />
+              <Text accessibilityRole="header" style={styles.statusTitle}>{status.label}</Text>
+            </View>
+            <Text style={styles.body}>{explanations[status.kind] || matching.reason}</Text>
+            {matching.valid ? <Text style={styles.caption}>Kecocokan {matching.match_rate.toFixed(2)}% · Minimum {matching.minimum_match}%</Text> : null}
+          </View>
         </View>
-        <Text style={styles.body}>{explanations[status.kind] || matching.reason}</Text>
-        {matching.valid ? <Text style={styles.caption}>Kecocokan {matching.match_rate.toFixed(2)}% · Minimum {matching.minimum_match}%</Text> : null}
 
         {status.kind === 'applied' ? <PrimaryButton title="Lihat lamaran saya"
           onPress={() => navigation.navigate('ApplicationDetail', { id: matching.application_id })} disabled={busy} /> : null}
@@ -232,7 +238,9 @@ const styles = StyleSheet.create({
   fact: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   allowance: { ...typography.control, color: colors.primaryDark, marginLeft: 25 },
   status: { ...surfaces.tint, gap: spacing.sm },
-  statusHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  matchOverview: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  matchCopy: { flex: 1, gap: spacing.xs },
+  statusHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   statusTitle: { ...typography.titleMedium, flex: 1 },
   heading: { ...typography.titleSmall, fontWeight: '700' },
   rowTitle: { ...typography.control, flexShrink: 1 },

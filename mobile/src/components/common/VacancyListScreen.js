@@ -8,6 +8,8 @@ import ScreenHeader from './ScreenHeader';
 import AppIcon from './AppIcon';
 import PrimaryButton from './PrimaryButton';
 import VacancyBookmarkButton from './VacancyBookmarkButton';
+import CompanyAvatar from './CompanyAvatar';
+import { MatchBadge } from './MatchRing';
 import { SkeletonList } from './Skeleton';
 import { formatAllowance, formatDeadline, workModes, vacancyStatus } from '../../utils/recruitment';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -123,16 +125,22 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
       renderItem={({ item }) => {
         const publication = savedOnly ? vacancyStatus({ ...item, matching: null }) : null;
         const status = ['closed', 'expired', 'full'].includes(publication?.kind) ? publication : vacancyStatus(item);
+        const skillTags = (item.matching?.requirements || item.requirements || []).slice(0, 3);
+        const extraSkills = Math.max(0, (item.matching?.requirements || item.requirements || []).length - skillTags.length);
         return <View style={styles.row}>
           <Pressable accessibilityRole="button" style={({ pressed }) => [styles.rowLink, pressed && styles.pressed]} onPress={() => navigation.navigate('VacancyDetail', { id: item.id })}>
-            <View style={styles.companyMark}><AppIcon name="briefcase" size={21} /></View>
+            <CompanyAvatar name={item.nama_industri || item.title} size={42} />
             <View style={styles.rowCopy}>
               <Text numberOfLines={2} style={styles.title}>{item.title}</Text>
               <Text style={styles.company}>{item.nama_industri}</Text>
               <Text style={styles.note}>{item.lokasi || item.kota_domisili} · {workModes[item.tipe_kerja] || 'Sistem kerja belum diisi'}</Text>
+              {skillTags.length ? <View style={styles.skillChips}>
+                {skillTags.map(req => <Text key={req.skill_id} style={[styles.skillChip, req.meets_requirement && styles.skillChipMet]}>{req.nama_skill}</Text>)}
+                {extraSkills > 0 ? <Text style={styles.skillChip}>+{extraSkills}</Text> : null}
+              </View> : null}
               <View style={styles.meta}>
                 <View style={styles.status}><AppIcon name={status.icon} size={14} color={status.tone === 'success' ? colors.successText : status.tone === 'warning' ? colors.accentWarmText : colors.textSecondary} /><Text style={[styles.statusLabel, status.tone === 'success' ? styles.successText : status.tone === 'warning' ? styles.warningText : styles.neutralText]}>{status.label}</Text></View>
-                {own ? <Text style={styles.matchLabel}>Kuota {item.remaining_quota}/{item.kuota}</Text> : <Text style={styles.matchLabel}>{item.matching.match_rate.toFixed(2)}% cocok</Text>}
+                {own ? <Text style={styles.matchLabel}>Kuota {item.remaining_quota}/{item.kuota}</Text> : <MatchBadge rate={item.matching.match_rate} eligible={item.matching.can_apply} />}
               </View>
               <Text style={styles.deadline}>Tenggat {formatDeadline(item.tenggat_waktu)}</Text>
               {item.uang_saku != null ? <Text style={styles.note}>{formatAllowance(item.uang_saku)}</Text> : null}
@@ -166,6 +174,9 @@ const styles = StyleSheet.create({
   title: { ...typography.titleSmall, fontWeight: '700' },
   body: typography.bodyMedium,
   note: typography.bodySmall,
+  skillChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 2 },
+  skillChip: { ...typography.bodySmall, fontSize: 11, color: colors.textSecondary, backgroundColor: colors.surfaceElevated, paddingHorizontal: 8, paddingVertical: 3, borderRadius: borderRadius.full, overflow: 'hidden' },
+  skillChipMet: { backgroundColor: colors.successBg, color: colors.successText, fontWeight: '600' },
   meta: { flexDirection: 'row', alignItems: 'center', columnGap: 12, rowGap: 5, flexWrap: 'wrap', paddingTop: 3 },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexShrink: 1, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, backgroundColor: colors.surfaceElevated, borderRadius: borderRadius.full },
   statusLabel: { ...typography.bodySmall, fontWeight: '700', flexShrink: 1 },

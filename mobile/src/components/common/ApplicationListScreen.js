@@ -6,6 +6,7 @@ import api from '../../api/axiosClient';
 import ScreenHeader from './ScreenHeader';
 import PrimaryButton from './PrimaryButton';
 import AppIcon from './AppIcon';
+import { MatchBadge } from './MatchRing';
 import { SkeletonList } from './Skeleton';
 import {applicationStatuses} from '../../utils/recruitment';
 import {borderRadius,colors,spacing,surfaces,typography} from '../../utils/theme';
@@ -59,7 +60,10 @@ function IndustryApplicationCard({ item, navigation }) {
         <AppIcon name="next" size={18} color={colors.textMuted} />
       </View>
       {preview ? <Text style={styles.title}>{item.vacancy.title}</Text> : null}
-      <Text style={styles.status}>{applicationStatuses[item.status_lamaran]}{item.legacy ? ' · Data lama' : ''}</Text>
+      <View style={styles.schoolCardFooter}>
+        <Text style={styles.status}>{applicationStatuses[item.status_lamaran]}{item.legacy ? ' · Data lama' : ''}</Text>
+        <MatchBadge rate={item.match_rate} eligible={item.match_rate >= 80} />
+      </View>
       <Text style={styles.caption}>Dilamar {applicationDate.format(new Date(item.applied_at))} · Skor {item.match_rate.toFixed(2)}%</Text>
       {item.selection_note ? <Text style={styles.caption}>Catatan seleksi tersedia di detail</Text> : null}
     </Pressable>
