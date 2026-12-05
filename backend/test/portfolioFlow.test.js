@@ -65,6 +65,9 @@ test('portfolio migration, evidence, school review and validated skills', async 
       assert.equal(event.action, 'legacy_imported'); assert.equal(event.submission_snapshot.catatan_guru, 'Catatan lama');
       await assert.rejects(db.query(migration), { code: 'ER_DUP_ENTRY' });
     });
+    for (const version of ['003_recruitment_matching', '004_adaptive_learning', '005_student_profile', '006_activity_reads', '007_account_settings']) {
+      await db.query(await fs.readFile(path.join(__dirname, '../../database/migrations', version + '.sql'), 'utf8'));
+    }
     Object.assign(process.env, { DB_NAME: database, DB_HOST: host, DB_PORT: String(config.port), DB_USER: config.user,
       DB_PASS: config.password, JWT_SECRET: randomBytes(48).toString('hex'), PORTFOLIO_UPLOAD_DIR: dir });
     pool = require('../src/config/db').pool;

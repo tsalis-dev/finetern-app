@@ -31,7 +31,7 @@ async function main() {
   const [[existing]] = await pool.execute('SELECT id,role FROM users WHERE email=?', [address]);
   if (existing && (existing.role !== 'admin' || !reset)) throw new Error('Akun sudah ada. Hanya akun admin boleh direset dengan --reset-password.');
   const hash = await bcrypt.hash(secret, 10);
-  if (existing) await pool.execute('UPDATE users SET password=?,is_active=1,disabled_at=NULL,disabled_by=NULL,disabled_reason=NULL WHERE id=?', [hash, existing.id]);
+  if (existing) await pool.execute('UPDATE users SET password=?,session_version=session_version+1,is_active=1,disabled_at=NULL,disabled_by=NULL,disabled_reason=NULL WHERE id=?', [hash, existing.id]);
   else await pool.execute("INSERT INTO users (email,password,role) VALUES (?,?,'admin')", [address, hash]);
   const localDir = path.join(__dirname, '../.local');
   fs.mkdirSync(localDir, { recursive: true });

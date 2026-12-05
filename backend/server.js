@@ -19,8 +19,8 @@ async function startServer() {
     console.error(`❌ [Database] Gagal terhubung: ${dbStatus.message}`);
     throw new Error('Pastikan Laragon/MySQL aktif dan konfigurasi database benar.');
   }
-  const [[migration]] = await pool.query("SELECT COUNT(*) AS total FROM schema_migrations WHERE version IN ('001_identity_verification','002_portfolio_evidence','003_recruitment_matching','004_adaptive_learning','005_student_profile','006_activity_reads') AND status='applied'");
-  if (migration.total !== 6) throw new Error('Jalankan npm run db:migrate sebelum memakai aplikasi.');
+  const [[migration]] = await pool.query("SELECT COUNT(*) AS total FROM schema_migrations WHERE version IN ('001_identity_verification','002_portfolio_evidence','003_recruitment_matching','004_adaptive_learning','005_student_profile','006_activity_reads','007_account_settings') AND status='applied'");
+  if (migration.total !== 7) throw new Error('Jalankan npm run db:migrate sebelum memakai aplikasi.');
 
   const server = app.listen(PORT, () => {
     console.log(`🌐 Server aktif di: http://localhost:${PORT}`);

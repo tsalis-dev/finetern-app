@@ -256,6 +256,63 @@ test('HTTP registration, authentication and school verification hierarchy', asyn
       assert.equal((await me(industry.token)).data.canUseApp, false);
     });
 
+    await t.test('settings persist independently across roles and the badge preference preserves unread activities', async () => {
+      assert.equal((await call('/settings')).status, 401);
+      assert.equal((await call('/settings', 'GET', null, admin.token)).status, 403);
+      const badge = token => call('/activity/unread', 'GET', null, token);
+      assert.deepEqual((await badge(student.token)).data, { hasUnread: true });
+      assert.equal((await call('/settings', 'PATCH', { activityBadgeEnabled: 'false' }, student.token)).status, 400);
+      for (const account of [student, teacher, industry]) {
+        assert.deepEqual((await call('/settings', 'GET', null, account.token)).data, { activityBadgeEnabled: true });
+      }
+      const save = await call('/settings', 'PATCH', { activityBadgeEnabled: false, userId: teacher.user.id }, student.token);
+      assert.equal(save.status, 200);
+      const freshLogin = await call('/auth/login', 'POST', { email: student.user.email, password });
+      assert.equal(freshLogin.status, 200);
+      assert.deepEqual((await call('/settings', 'GET', null, freshLogin.data.token)).data, { activityBadgeEnabled: false });
+      assert.deepEqual((await call('/settings', 'GET', null, teacher.token)).data, { activityBadgeEnabled: true });
+      assert.deepEqual((await badge(student.token)).data, { hasUnread: false });
+      const list = await call('/activity', 'GET', null, student.token);
+      assert.ok(list.data.items.some(item => item.target_id === studentRequest && item.read_at === null));
+      await call('/settings', 'PATCH', { activityBadgeEnabled: true }, student.token);
+      assert.deepEqual((await badge(student.token)).data, { hasUnread: true });
+    });
+
+    await t.test('all three roles can change their own password, invalidating both existing and legacy sessions', async () => {
+      const patchPassword = (token, newPassword, extra = {}) => call('/settings/password', 'PATCH',
+        { currentPassword: password, newPassword, passwordConfirmation: newPassword, ...extra }, token);
+      const legacy = account => jwt.sign({}, process.env.JWT_SECRET, { subject: String(account.user.id),
+        algorithm: 'HS256', audience: 'finetern-app', issuer: 'finetern-api', expiresIn: '1h' });
+      const first = '  newer-fixture-password  ';
+      assert.equal((await patchPassword(student.token, first, { currentPassword: 'wrong' })).status, 400);
+      assert.equal((await patchPassword(student.token, first, { passwordConfirmation: 'different' })).status, 400);
+      assert.equal((await patchPassword(student.token, '短'.repeat(25))).status, 400);
+      assert.equal((await me(student.token)).status, 200);
+
+      const candidates = [first, 'another-fixture-password'];
+      const fallbackToken = legacy(student);
+      assert.equal((await me(fallbackToken)).status, 200);
+      const concurrent = await Promise.all(candidates.map(next => patchPassword(student.token, next)));
+      assert.deepEqual(concurrent.map(result => result.status).sort(), [200, 401]);
+      assert.equal((await me(student.token)).status, 401);
+      assert.equal((await me(fallbackToken)).status, 401);
+      const winner = concurrent.findIndex(result => result.status === 200);
+      assert.equal((await call('/auth/login', 'POST', { email: student.user.email, password })).status, 401);
+      assert.equal((await call('/auth/login', 'POST', { email: student.user.email, password: candidates[1 - winner] })).status, 401);
+      const newStudent = await call('/auth/login', 'POST', { email: student.user.email, password: candidates[winner] });
+      assert.equal(newStudent.status, 200);
+      assert.equal((await me(newStudent.data.token)).status, 200);
+
+      for (const account of [teacher, industry]) {
+        assert.equal((await patchPassword(account.token, first)).status, 200);
+        assert.equal((await me(account.token)).status, 401);
+        assert.equal((await call('/auth/login', 'POST', { email: account.user.email, password })).status, 401);
+        const signedIn = await call('/auth/login', 'POST', { email: account.user.email, password: first });
+        assert.equal(signedIn.status, 200);
+        assert.equal((await call('/settings', 'GET', null, signedIn.data.token)).status, 200);
+      }
+    });
+
     await t.test('admin console is served with CSP, and login throttling returns the API envelope', async () => {
       const consoleResponse = await fetch(base.replace('/api', '/admin/'));
       assert.equal(consoleResponse.status, 200); assert.match(consoleResponse.headers.get('content-security-policy'), /frame-ancestors 'none'/);

@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 5 Desember 2026. Putaran terbaru menambahkan Aktivitas untuk siswa, guru, dan industri. Tahap 6 menunggu perintah eksplisit pemilik.
+Diperbarui 5 Desember 2026. Putaran terbaru menambahkan Pengaturan untuk siswa, guru, dan industri. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -131,3 +131,9 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 - Lonceng menampilkan tanda bila ada aktivitas belum dibaca. Beranda dan halaman aktivitas terbaru memeriksa pembaruan setiap 20 detik saat aktif, serta saat dibuka kembali. Mengetuk aktivitas menyimpan status baca dan membuka rincian.
 - API `GET /activity` memakai kursor untuk halaman berikutnya. `GET /activity/unread` membaca status tanda lonceng. `PATCH /activity/:source/:id/read` menyimpan tanda baca per akun. Daftar hanya memuat judul dan status. Catatan pemeriksaan serta bukti dibuka lewat halaman rincian dan izin yang sudah ada.
 - 56 tes backend dan 55 tes mobile lulus, termasuk alur pengajuan siswa, pemeriksaan guru, keputusan industri, tanda baca per akun, dan batas akses antar sekolah serta industri. Bundling Android lulus. API demo mengembalikan aktivitas untuk akun ketiga peran. Pengujian pengiriman keputusan dijalankan pada database uji terpisah.
+
+## Pengaturan
+
+- Pengaturan dibuka dari Profil atau layar Status verifikasi. Konfirmasi kata sandi baru dilakukan setelah aplikasi memeriksa format dan server memeriksa sandi saat ini. Setelah tersimpan, versi sesi naik dan semua perangkat perlu masuk kembali.
+- Tanda belum dibaca di lonceng dapat diaktifkan atau dinonaktifkan per akun. Riwayat dan status baca tersedia melalui Aktivitas. Bagian Privasi menjelaskan akses data dan menyediakan pintasan ke lamaran bagi akun yang sudah terverifikasi.
+- 58 tes backend, 57 tes mobile, dan bundling Android lulus. Tes basis data terpisah mencakup penggantian sandi ketiga peran, percobaan perubahan bersamaan, penolakan token lama, hingga penyimpanan preferensi tanpa mengubah riwayat Aktivitas. Di emulator, sakelar siswa menyimpan kedua keadaan ke server dan formulir menampilkan pesan saat sandi lama kosong. Pintasan privasi dari profil industri membuka tab Pelamar.

@@ -1,9 +1,14 @@
 const { pool } = require('../config/db');
 
 async function getIdentity(userId, db = pool) {
-  const [[account]] = await db.execute('SELECT id, email, role, is_active FROM users WHERE id=?', [userId]);
-  if (!account) return null;
+  const [[row]] = await db.execute('SELECT id, email, role, is_active, session_version, activity_badge_enabled FROM users WHERE id=?', [userId]);
+  if (!row) return null;
+  const { session_version, activity_badge_enabled, ...account } = row;
   const user = { ...account, is_active: Boolean(account.is_active), profileId: null, profile: {}, verification: [], canUseApp: false };
+  Object.defineProperties(user, {
+    sessionVersion: { value: session_version },
+    activityBadgeEnabled: { value: Boolean(activity_badge_enabled) },
+  });
   if (account.role === 'admin') {
     user.nama = 'Admin Finetern';
     user.canUseApp = user.is_active;

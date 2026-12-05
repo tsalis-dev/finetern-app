@@ -42,6 +42,9 @@ test('adaptive learning migration, cached generation, private quizzes and isolat
       assert.equal(module.generation_status,'legacy');assert.equal(module.provider_model,null);assert.equal(assessment.module_id,null);
       await assert.rejects(db.query(migration),{code:'ER_DUP_ENTRY'});
     });
+    for (const version of ['005_student_profile', '006_activity_reads', '007_account_settings']) {
+      await db.query(await fs.readFile(path.join(__dirname, '../../database/migrations', version + '.sql'), 'utf8'));
+    }
     Object.assign(process.env,{DB_NAME:database,DB_HOST:host,DB_PORT:String(config.port),DB_USER:config.user,DB_PASS:config.password,JWT_SECRET:randomBytes(48).toString('hex'),GEMINI_API_KEY:'test-only-private-key',GEMINI_MODEL:'gemini-3.5-flash-lite'});
     pool=require('../src/config/db').pool;
     const gemini=require('../src/config/gemini'),{aiProblem}=require('../src/utils/learningContent');let calls=0;

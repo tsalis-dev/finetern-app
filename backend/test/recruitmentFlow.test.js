@@ -82,7 +82,7 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
       assert.equal(job.revision_number,0); assert.equal(application.revision_number,0);
       await assert.rejects(db.query(migration),{ code:'ER_DUP_ENTRY' });
     });
-    for (const version of ['004_adaptive_learning', '005_student_profile', '006_activity_reads']) {
+    for (const version of ['004_adaptive_learning', '005_student_profile', '006_activity_reads', '007_account_settings']) {
       await db.query(await fs.readFile(path.join(__dirname, '../../database/migrations', version + '.sql'), 'utf8'));
     }
     Object.assign(process.env,{ DB_NAME:database,DB_HOST:host,DB_PORT:String(config.port),DB_USER:config.user,DB_PASS:config.password,

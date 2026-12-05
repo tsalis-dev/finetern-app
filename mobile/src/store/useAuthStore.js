@@ -54,6 +54,14 @@ export const useAuthStore = create((set, get) => ({
     set({ user: response.data, sessionError: null });
     return response.data;
   },
+  changePassword: async values => {
+    const token = get().token;
+    if (!token) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+    await api.patch('/settings/password', values);
+    if (get().token !== token) return false;
+    await get().logout();
+    return true;
+  },
   logout: async () => {
     set({ user: null, token: null, role: null, isAuthenticated: false, sessionError: null, logoutPending: true });
     try { await clearToken(); await clearProofCache(); set({ logoutPending: false }); }

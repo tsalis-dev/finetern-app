@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppIcon from '../../components/common/AppIcon';
 import PrimaryButton from '../../components/common/PrimaryButton';
+import SettingsButton from '../../components/common/SettingsButton';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -37,7 +38,10 @@ export default function StudentProfileScreen({ navigation }) {
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={styles.title}>Profil</Text>
+      <View style={styles.header}>
+        <Text accessibilityRole="header" style={styles.title}>Profil</Text>
+        <SettingsButton navigation={navigation} />
+      </View>
       <View style={styles.identity}>
         <StudentAvatar size={72} />
         <View style={styles.identityText}>
@@ -80,6 +84,7 @@ export default function StudentProfileScreen({ navigation }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   title: typography.display,
   identity: { ...surfaces.tint, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   identityText: { flex: 1, gap: spacing.xs },

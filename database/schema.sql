@@ -1,6 +1,6 @@
 -- ===================================================================
--- FINETERN DATABASE SCHEMA V5
--- Database lama memakai migrations 001–004 berurutan.
+-- FINETERN DATABASE SCHEMA V8
+-- Database lama memakai migrations 001–007 berurutan.
 -- ===================================================================
 
 CREATE DATABASE IF NOT EXISTS finetern_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -13,6 +13,8 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     role ENUM('siswa', 'sekolah', 'industri', 'admin') NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    session_version INT UNSIGNED NOT NULL DEFAULT 0,
+    activity_badge_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     disabled_at TIMESTAMP NULL,
     disabled_by INT NULL,
     disabled_reason TEXT,
@@ -331,4 +333,5 @@ VALUES ('001_identity_verification', 'applied', CURRENT_TIMESTAMP),
        ('003_recruitment_matching', 'applied', CURRENT_TIMESTAMP),
        ('004_adaptive_learning', 'applied', CURRENT_TIMESTAMP),
        ('005_student_profile', 'applied', CURRENT_TIMESTAMP),
-       ('006_activity_reads', 'applied', CURRENT_TIMESTAMP);
+       ('006_activity_reads', 'applied', CURRENT_TIMESTAMP),
+       ('007_account_settings', 'applied', CURRENT_TIMESTAMP);

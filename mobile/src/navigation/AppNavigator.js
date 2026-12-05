@@ -26,6 +26,8 @@ import ApplicationListScreen from '../components/common/ApplicationListScreen';
 import LearningTargetScreen from '../screens/learning/LearningTargetScreen';
 import LearningModuleScreen from '../screens/learning/LearningModuleScreen';
 import ActivityScreen from '../screens/activity/ActivityScreen';
+import SettingsScreen from '../screens/settings/SettingsScreen';
+import ChangePasswordScreen from '../screens/settings/ChangePasswordScreen';
 
 const Stack = createNativeStackNavigator();
 const navigationTheme = {
@@ -64,7 +66,11 @@ export default function AppNavigator() {
             : user.role === 'industri' ? <Stack.Screen name="IndustryRoot" component={IndustryTabs} />
               : <Stack.Screen name="StudentRoot" component={StudentTabs} />}
       {isAuthenticated ? <>
-        {user.role !== 'admin' ? <Stack.Screen name="Activity" component={ActivityScreen} /> : null}
+        {user.role !== 'admin' ? <>
+          <Stack.Screen name="Activity" component={ActivityScreen} />
+          <Stack.Screen name="AccountSettings" component={SettingsScreen} />
+          <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+        </> : null}
         <Stack.Screen name="VerificationStatus" component={VerificationStatusScreen} />
         <Stack.Screen name="VerificationDetail" component={VerificationDetailScreen} />
       </> : null}

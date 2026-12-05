@@ -112,6 +112,7 @@ async function list(user, cursor) {
 }
 
 async function unread(user) {
+  if (!user.activityBadgeEnabled) return { hasUnread: false };
   const { sql, params } = visibleFeed(user);
   const [rows] = await pool.execute(`SELECT 1 ${sql} WHERE r.id IS NULL LIMIT 1`, params);
   return { hasUnread: rows.length > 0 };
