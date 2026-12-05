@@ -95,53 +95,60 @@ export const borderRadius = {
   full: 9999,
 };
 
+export const fonts = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semiBold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+};
+
 export const typography = {
   display: {
+    fontFamily: fonts.bold,
     fontSize: 30,
-    fontWeight: '700',
     lineHeight: 38,
     letterSpacing: -0.6,
     color: colors.textPrimary,
   },
   titleLarge: {
+    fontFamily: fonts.bold,
     fontSize: 24,
-    fontWeight: '700',
     lineHeight: 32,
     color: colors.textPrimary,
   },
   titleMedium: {
+    fontFamily: fonts.bold,
     fontSize: 20,
-    fontWeight: '700',
     lineHeight: 28,
     color: colors.textPrimary,
   },
   titleSmall: {
+    fontFamily: fonts.semiBold,
     fontSize: 16,
-    fontWeight: '600',
     lineHeight: 24,
     color: colors.textPrimary,
   },
   bodyMedium: {
+    fontFamily: fonts.regular,
     fontSize: 14,
-    fontWeight: '400',
     lineHeight: 22,
     color: colors.textSecondary,
   },
   bodySmall: {
+    fontFamily: fonts.regular,
     fontSize: 12,
-    fontWeight: '400',
     lineHeight: 18,
     color: colors.textMuted,
   },
   labelBold: {
+    fontFamily: fonts.bold,
     fontSize: 12,
-    fontWeight: '700',
     lineHeight: 16,
     textTransform: 'uppercase',
   },
   control: {
+    fontFamily: fonts.semiBold,
     fontSize: 14,
-    fontWeight: '600',
     lineHeight: 20,
     color: colors.textPrimary,
   },

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { borderRadius, colors, spacing, typography } from '../../utils/theme';
+import { borderRadius, colors, fonts, spacing, typography } from '../../utils/theme';
 
 function matchTone(rate, eligible) {
   if (eligible) return { stroke: colors.successText, track: colors.successBg, text: colors.successText, bg: colors.successBg };
@@ -43,8 +43,8 @@ export function MatchBadge({ rate = 0, eligible = false }) {
 const styles = StyleSheet.create({
   ringWrap: { alignItems: 'center', justifyContent: 'center' },
   ringCenter: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  ringValue: { fontSize: 16, fontWeight: '700', lineHeight: 19, fontVariant: ['tabular-nums'] },
-  ringLabel: { fontSize: 10, fontWeight: '600', color: colors.textMuted, lineHeight: 12 },
+  ringValue: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 19, fontVariant: ['tabular-nums'] },
+  ringLabel: { fontFamily: fonts.semiBold, fontSize: 10, color: colors.textMuted, lineHeight: 12 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, borderRadius: borderRadius.full },
   dot: { width: 6, height: 6, borderRadius: 3 },
   badgeText: { ...typography.bodySmall, fontWeight: '700', fontVariant: ['tabular-nums'] },

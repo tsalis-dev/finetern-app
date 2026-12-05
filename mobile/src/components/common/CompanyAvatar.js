@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { borderRadius } from '../../utils/theme';
+import { borderRadius, fonts } from '../../utils/theme';
 
 const palettes = [
   { bg: '#F8EDF0', text: '#842D3E' }, // Finetern rose/burgundy
@@ -45,5 +45,5 @@ export default function CompanyAvatar({ name, size = 42 }) {
 
 const styles = StyleSheet.create({
   box: { alignItems: 'center', justifyContent: 'center' },
-  text: { fontWeight: '700', letterSpacing: 0.4 },
+  text: { fontFamily: fonts.bold, letterSpacing: 0.4 },
 });
