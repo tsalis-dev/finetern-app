@@ -1,17 +1,44 @@
 import React from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { Pressable, Text, View, StyleSheet } from 'react-native';
+import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { colors, spacing, borderRadius } from '../../utils/theme';
 
+const shortcuts = [
+  ['Validasi', 'check', 'Verifikasi akun'],
+  ['SchoolApplications', 'briefcase', 'Pantau lamaran siswa'],
+  ['Profil', 'user', 'Profil guru'],
+];
+
 export default function SchoolDashboardScreen({ navigation }) {
   const user = useAuthStore(state => state.user);
   return <FormScreen title={'Halo, ' + (user?.nama?.split(' ')[0] || 'Guru') + '.'} subtitle={user?.sekolah}>
-    <View style={styles.card}><Text style={styles.heading}>Dampingi karya siswa</Text><Text style={styles.body}>Periksa bukti proyek, beri masukan yang dapat ditindaklanjuti, lalu nilai keterampilan yang benar-benar ditunjukkan.</Text><PrimaryButton title="Periksa bukti karya siswa" onPress={() => navigation.navigate('Karya')} /></View>
-    <View style={styles.card}><Text style={styles.heading}>Keanggotaan sekolah</Text><Text style={styles.body}>{user?.posisi === 'koordinator' ? 'Periksa pengajuan guru dan siswa yang terhubung ke sekolahmu.' : 'Cocokkan pengajuan siswa dengan data sekolah sebelum menyetujuinya.'} Verifikasi akun tidak menggantikan pemeriksaan karya.</Text><PrimaryButton title="Buka verifikasi akun" variant="secondary" onPress={() => navigation.navigate('Validasi')} /></View>
-    <PrimaryButton title="Lihat profil guru" variant="outline" onPress={() => navigation.navigate('Profil')} />
-    <View style={styles.card}><Text style={styles.heading}>Pantau perjalanan magang</Text><Text style={styles.body}>Lihat lamaran siswa di sekolahmu beserta status dan catatan seleksi dari industri.</Text><PrimaryButton title="Pantau lamaran siswa" variant="secondary" onPress={() => navigation.navigate('SchoolApplications')} /></View>
+    <View style={styles.feature}>
+      <View style={styles.mark}><AppIcon name="folder" /></View>
+      <Text accessibilityRole="header" style={styles.heading}>Pemeriksaan karya</Text>
+      <Text style={styles.body}>Buka bukti proyek siswa, lalu beri nilai atau masukan untuk pengajuannya.</Text>
+      <PrimaryButton title="Buka antrean karya" onPress={() => navigation.navigate('Karya', { reviewStatus: 'pending' })} />
+    </View>
+    <View style={styles.links}>
+      {shortcuts.map(([route, icon, label]) => <Pressable key={route} accessibilityRole="button"
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => navigation.navigate(route)}>
+        <AppIcon name={icon} size={21} />
+        <Text style={styles.label}>{label}</Text>
+        <AppIcon name="next" size={18} color={colors.textMuted} />
+      </Pressable>)}
+    </View>
   </FormScreen>;
 }
-const styles = StyleSheet.create({ card: { padding: spacing.md, backgroundColor: colors.white, borderRadius: borderRadius.lg, gap: spacing.md }, heading: { fontSize: 18, fontWeight: '600', color: colors.textPrimary }, body: { color: colors.textSecondary, lineHeight: 22 } });
+
+const styles = StyleSheet.create({
+  feature: { padding: spacing.md, backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg, gap: spacing.sm },
+  mark: { width: 42, height: 42, borderRadius: borderRadius.md, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  heading: { fontSize: 21, lineHeight: 28, fontWeight: '700', color: colors.textPrimary },
+  body: { color: colors.textSecondary, lineHeight: 22 },
+  links: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  label: { flex: 1, fontSize: 15, lineHeight: 22, fontWeight: '600', color: colors.textPrimary },
+  pressed: { opacity: 0.65 },
+});

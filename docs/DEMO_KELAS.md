@@ -101,7 +101,7 @@ Versi UI terbaru membuka layar perkenalan saat sesi kosong. Tekan Masuk, pilih S
 2. **Buka lowongan Mobile Developer Intern.** Status Belum bisa melamar tampil terlebih dahulu, dengan nilai API 55 dari target 70 dan kekurangan 15 poin. Kecocokan 91,42% tampil sebagai informasi pendukung.
 3. **Pilih Pelajari RESTful API Integration.** Buka modul yang sudah tersimpan. Materi ini benar-benar dibuat Gemini saat persiapan; akun dan lowongannya fiktif. Tunjukkan tujuan, materi, mini proyek, tiga soal, hasil dan pembahasan kuis. Nilai kuis tidak menaikkan nilai guru.
 4. **Tunjukkan pengajuan mini proyek.** Tombol membuka formulir karya dengan judul/keterampilan terisi. Bila waktu terbatas, gunakan karya pending **Perbaikan Integrasi API (Demo — nilai guru saat presentasi)** yang sudah disiapkan.
-5. **Keluar dan masuk sebagai guru.** Di Bukti Karya, periksa karya pending tersebut. Beri catatan dan setujui dengan nilai **85**. Ini adalah penilaian simulasi kelas.
+5. **Keluar dan masuk sebagai guru.** Dari Beranda pilih **Buka antrean karya** dan buka pengajuan di filter **Menunggu**. Periksa buktinya, pilih **Beri penilaian**, lalu **Setujui karya**. Isi catatan dan nilai **85**, kemudian pilih **Simpan keputusan** dan konfirmasi. Ini adalah penilaian simulasi kelas.
 6. **Kembali sebagai siswa.** Buka ulang lowongan utama. Nilai API kini 85 dan kecocokan 100%. Setujui pembagian bukti yang relevan, lalu lamar.
 7. **Masuk sebagai industri.** Buka pelamar, profil dan karya yang dibagikan, lalu catat seleksi. Tersedia pula lamaran contoh pada **Frontend Intern (Demo — contoh seleksi)** yang sudah berstatus ditinjau.
 8. Jika masih ada waktu, sebagai guru buka Verifikasi Akun dan setujui **Raka (Demo Pending)** untuk menunjukkan verifikasi siswa.

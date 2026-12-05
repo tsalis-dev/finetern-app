@@ -14,12 +14,14 @@ const views = [['projects', 'Karya saya'], ['skills', 'Keterampilan']];
 const workFilters = [
   ['', 'Semua'], ['revision', 'Perlu perbaikan'], ['pending', 'Menunggu'], ['approved', 'Disetujui'], ['rejected', 'Ditolak'],
 ];
+const reviewFilters = [
+  ['pending', 'Menunggu'], ['revision', 'Perlu revisi'], ['approved', 'Disetujui'], ['rejected', 'Ditolak'],
+];
 const pageSize = 30;
 
 export default function PortfolioListScreen({ navigation, route, review = false }) {
-  const [reviewStatus, setReviewStatus] = useState('pending');
   const view = route?.params?.view || 'projects';
-  const status = review ? reviewStatus : route?.params?.workStatus || '';
+  const status = review ? route?.params?.reviewStatus || 'pending' : route?.params?.workStatus || '';
   const showSkills = !review && view === 'skills';
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(true);
@@ -51,20 +53,20 @@ export default function PortfolioListScreen({ navigation, route, review = false 
   const current = data?.status === status ? data : null;
   const summary = data?.summary;
   const items = (showSkills ? data?.skills : current?.items) || [];
-  const filters = review ? Object.entries(portfolioStatuses) : workFilters;
+  const filters = review ? reviewFilters : workFilters;
   const selectStatus = key => {
     if (key === status) return;
     generation.current++;
     setError('');
     setBusy(true);
-    if (review) setReviewStatus(key);
-    else navigation.setParams({ workStatus: key });
+    navigation.setParams(review ? { reviewStatus: key } : { workStatus: key });
   };
   const emptyMessage = showSkills ? 'Belum ada keterampilan yang dinilai guru dari karya.'
-    : status ? 'Belum ada karya dengan status ini.' : 'Ajukan proyek yang pernah kamu kerjakan untuk mendapat penilaian guru.';
+    : review && status === 'pending' ? 'Semua pengajuan sudah ditangani. Karya baru dan pengajuan ulang akan muncul di sini.'
+      : status ? 'Belum ada karya dengan status ini.' : 'Ajukan proyek yang pernah kamu kerjakan untuk mendapat penilaian guru.';
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    <ScreenHeader title={review ? 'Bukti karya siswa' : 'Karya'} subtitle={review ? 'Periksa bukti dan keterampilan siswa.' : undefined} />
+    <ScreenHeader title={review ? 'Bukti karya siswa' : 'Karya'} />
     {!review ? <SectionTabs choices={views} value={view} onChange={next => navigation.setParams({ view: next })} /> : null}
     <FlatList data={items} keyExtractor={item => String(item.id)}
       refreshing={busy && data !== null} onRefresh={() => load()} contentContainerStyle={styles.content}
@@ -79,6 +81,7 @@ export default function PortfolioListScreen({ navigation, route, review = false 
               </Text>
             </Pressable>)}
           </ScrollView>
+          {review && status === 'pending' && items.length > 0 ? <Text style={styles.caption}>Pengajuan paling lama tampil lebih dulu.</Text> : null}
         </>}
         {error ? <>
           <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
@@ -99,16 +102,16 @@ export default function PortfolioListScreen({ navigation, route, review = false 
         <View style={styles.mark}><AppIcon name="folder" size={20} /></View>
         <View style={styles.copy}>
           <Text numberOfLines={2} style={styles.title}>{item.title}</Text>
-          <Text style={styles.body}>{item.nama_skill}</Text>
-          {review ? <Text style={styles.caption}>{item.nama_lengkap} · {item.kelas}</Text> : null}
+          {review ? <Text style={styles.body}>{[item.nama_lengkap, item.kelas].filter(Boolean).join(' · ')}</Text> : null}
+          <Text style={review ? styles.caption : styles.body}>{item.nama_skill}</Text>
           <View style={styles.meta}>
-            <Text style={[styles.status, item.status_verifikasi === 'approved' && !item.legacy && styles.approved]}>
-              {item.legacy ? 'Data lama · perlu diajukan ulang' : portfolioStatuses[item.status_verifikasi]}
-            </Text>
+            {!review || item.revision_number > 1 ? <Text style={[styles.status, item.status_verifikasi === 'approved' && !item.legacy && styles.approved]}>
+              {review ? `Versi ${item.revision_number}` : item.legacy ? 'Data lama · perlu diajukan ulang' : portfolioStatuses[item.status_verifikasi]}
+            </Text> : null}
             {item.assessed_proficiency != null ? <Text style={styles.caption}>Nilai {item.assessed_proficiency}/100</Text> : null}
           </View>
           {!review && item.status_verifikasi === 'revision' && !item.legacy ? <Text style={styles.link}>Lihat catatan dan perbaiki</Text>
-            : item.catatan_guru ? <Text style={styles.caption}>Catatan guru tersedia</Text> : null}
+            : !review && item.catatan_guru ? <Text style={styles.caption}>Catatan guru tersedia</Text> : null}
         </View>
         <AppIcon name="next" size={18} color={colors.textMuted} />
       </Pressable>}
