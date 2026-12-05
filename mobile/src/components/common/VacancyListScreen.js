@@ -152,11 +152,20 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
         const extraSkills = Math.max(0, (item.matching?.requirements || item.requirements || []).length - skillTags.length);
         return <View style={styles.row}>
           <Pressable accessibilityRole="button" style={({ pressed }) => [styles.rowLink, pressed && styles.pressed]} onPress={() => navigation.navigate('VacancyDetail', { id: item.id })}>
-            <CompanyAvatar name={item.nama_industri || item.title} size={42} />
+            <CompanyAvatar name={item.nama_industri || item.title} size={44} />
             <View style={styles.rowCopy}>
+              <Text numberOfLines={1} style={styles.company}>{item.nama_industri}</Text>
               <Text numberOfLines={2} style={styles.title}>{item.title}</Text>
-              <Text style={styles.company}>{item.nama_industri}</Text>
-              <Text style={styles.note}>{item.lokasi || item.kota_domisili} · {workModes[item.tipe_kerja] || 'Sistem kerja belum diisi'}</Text>
+              <View style={styles.infoList}>
+                <View style={styles.infoRow}>
+                  <AppIcon name="pin" size={13} color={colors.textMuted} />
+                  <Text numberOfLines={1} style={styles.note}>{item.lokasi || item.kota_domisili} · {workModes[item.tipe_kerja] || 'Sistem kerja belum diisi'}</Text>
+                </View>
+                <View style={styles.infoRow}>
+                  <AppIcon name="clock" size={13} color={colors.textMuted} />
+                  <Text numberOfLines={1} style={styles.deadline}>Tenggat {formatDeadline(item.tenggat_waktu)}{item.uang_saku != null ? ` · ${formatAllowance(item.uang_saku)}` : ''}</Text>
+                </View>
+              </View>
               {skillTags.length ? <View style={styles.skillChips}>
                 {skillTags.map(req => <Text key={req.skill_id} style={[styles.skillChip, req.meets_requirement && styles.skillChipMet]}>{req.nama_skill}</Text>)}
                 {extraSkills > 0 ? <Text style={styles.skillChip}>+{extraSkills}</Text> : null}
@@ -165,8 +174,6 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
                 <View style={styles.status}><AppIcon name={status.icon} size={14} color={status.tone === 'success' ? colors.successText : status.tone === 'warning' ? colors.accentWarmText : colors.textSecondary} /><Text style={[styles.statusLabel, status.tone === 'success' ? styles.successText : status.tone === 'warning' ? styles.warningText : styles.neutralText]}>{status.label}</Text></View>
                 {own ? <Text style={styles.matchLabel}>Kuota {item.remaining_quota}/{item.kuota}</Text> : <MatchBadge rate={item.matching.match_rate} eligible={item.matching.can_apply} />}
               </View>
-              <Text style={styles.deadline}>Tenggat {formatDeadline(item.tenggat_waktu)}</Text>
-              {item.uang_saku != null ? <Text style={styles.note}>{formatAllowance(item.uang_saku)}</Text> : null}
             </View>{own ? <AppIcon name="next" size={18} color={colors.textMuted} /> : null}
           </Pressable>
           {!own ? <VacancyBookmarkButton title={item.title} bookmarked={item.bookmarked ?? false}
@@ -194,25 +201,27 @@ const styles = StyleSheet.create({
   filterActive: { color: colors.primary, fontFamily: fonts.bold },
   empty: { ...surfaces.card, gap: spacing.sm },
   listTitle: typography.titleMedium,
-  row: { ...surfaces.card, flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.sm, gap: spacing.sm },
-  rowLink: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  rowCopy: { flex: 1, gap: spacing.xs },
+  row: { ...surfaces.card, flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12, gap: spacing.sm },
+  rowLink: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  rowCopy: { flex: 1, gap: 5 },
   companyMark: { ...surfaces.icon, width: 40, height: 40 },
-  company: { ...typography.bodySmall, color: colors.textSecondary, fontWeight: '600' },
-  title: { ...typography.titleSmall, fontWeight: '700' },
+  company: { ...typography.bodySmall, fontFamily: fonts.semiBold, color: colors.textSecondary },
+  title: { ...typography.titleSmall, fontFamily: fonts.bold, lineHeight: 22 },
+  infoList: { gap: 3, paddingTop: 1 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   body: typography.bodyMedium,
-  note: typography.bodySmall,
-  skillChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 2 },
+  note: { ...typography.bodySmall, flex: 1 },
+  skillChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 3 },
   skillChip: { ...typography.bodySmall, fontSize: 11, color: colors.textSecondary, backgroundColor: colors.surfaceElevated, paddingHorizontal: 8, paddingVertical: 3, borderRadius: borderRadius.full, overflow: 'hidden' },
-  skillChipMet: { backgroundColor: colors.successBg, color: colors.successText, fontWeight: '600' },
-  meta: { flexDirection: 'row', alignItems: 'center', columnGap: 12, rowGap: 5, flexWrap: 'wrap', paddingTop: 3 },
+  skillChipMet: { backgroundColor: colors.successBg, color: colors.successText, fontFamily: fonts.semiBold },
+  meta: { flexDirection: 'row', alignItems: 'center', columnGap: 10, rowGap: 6, flexWrap: 'wrap', paddingTop: 8, marginTop: 4, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexShrink: 1, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, backgroundColor: colors.surfaceElevated, borderRadius: borderRadius.full },
-  statusLabel: { ...typography.bodySmall, fontWeight: '700', flexShrink: 1 },
+  statusLabel: { ...typography.bodySmall, fontFamily: fonts.bold, flexShrink: 1 },
   successText: { color: colors.successText },
   warningText: { color: colors.accentWarmText },
   neutralText: { color: colors.textSecondary },
-  matchLabel: { ...typography.bodySmall, color: colors.primary, fontWeight: '700' },
-  deadline: typography.bodySmall,
+  matchLabel: { ...typography.bodySmall, color: colors.primary, fontFamily: fonts.bold },
+  deadline: { ...typography.bodySmall, flex: 1 },
   error: { ...typography.bodyMedium, color: colors.dangerText },
   pressed: { opacity: 0.75 },
 });
