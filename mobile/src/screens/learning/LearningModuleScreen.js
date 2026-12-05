@@ -6,14 +6,18 @@ import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
 import SectionTabs from '../../components/common/SectionTabs';
 import PrimaryButton from '../../components/common/PrimaryButton';
+import { useAuthStore } from '../../store/useAuthStore';
 import { learningStatuses, quizRequest } from '../../utils/learning';
+import { loadCachedModule, saveCachedModule } from '../../utils/learningCache';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const sections = [['lesson', 'Materi'], ['quiz', 'Latihan'], ['project', 'Mini proyek']];
 
 export default function LearningModuleScreen({ route, navigation }) {
   const { id } = route.params;
+  const userId = useAuthStore(state => state.user?.id);
   const [data, setData] = useState(null);
+  const [offlineMode, setOfflineMode] = useState(false);
   const [section, setSection] = useState('lesson');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -34,16 +38,34 @@ export default function LearningModuleScreen({ route, navigation }) {
     setReferenceError('');
     try {
       const result = await api.get('/ai/modules/' + id);
-      if (current === generation.current) setData(result.data);
+      if (current === generation.current) {
+        setData(result.data);
+        setOfflineMode(false);
+        saveCachedModule(userId, result.data).catch(() => {});
+      }
     } catch (failure) {
       if (current === generation.current) {
-        if ([403, 404].includes(failure.status)) setData(null);
-        setLoadError(failure.message);
+        if ([401, 403, 404].includes(failure.status)) {
+          setData(null);
+          setOfflineMode(false);
+          setLoadError(failure.message);
+        } else {
+          const cached = await loadCachedModule(userId, id);
+          if (current !== generation.current) return;
+          if (cached) {
+            setData(cached);
+            setOfflineMode(true);
+            setLoadError('');
+          } else {
+            setOfflineMode(false);
+            setLoadError(failure.message);
+          }
+        }
       }
     } finally {
       if (current === generation.current) setLoading(false);
     }
-  }, [id]);
+  }, [id, userId]);
   useFocusEffect(useCallback(() => {
     load();
     return () => { generation.current++; };
@@ -115,6 +137,11 @@ export default function LearningModuleScreen({ route, navigation }) {
     title={data?.title || 'Modul belajar'}
     subtitle={data ? data.nama_skill + ' · ' + (content ? data.estimated_minutes + ' menit' : learningStatuses[data.generation_status]) : undefined}>
     {loading && !data ? <ActivityIndicator accessibilityLabel="Memuat materi" color={colors.primary} /> : null}
+    {offlineMode ? <View style={styles.panel}>
+      <Text accessibilityLiveRegion="polite" style={styles.title}>Mode baca luring</Text>
+      <Text style={styles.caption}>Menampilkan salinan materi tersimpan di perangkat. Sambungkan internet untuk memuat pembaruan atau mengirim jawaban latihan.</Text>
+      <PrimaryButton title="Coba sambungkan ulang" variant="secondary" onPress={load} loading={loading} />
+    </View> : null}
     {loadError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{loadError}</Text> : null}
     {content ? <View style={styles.tabs}><SectionTabs choices={sections} value={section} onChange={selectSection} /></View> : null}
 
@@ -201,7 +228,7 @@ export default function LearningModuleScreen({ route, navigation }) {
         </Pressable>)}
         {quizError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{quizError}</Text> : null}
         {lastQuestion
-          ? <PrimaryButton title="Periksa jawaban" onPress={submit} loading={saving} disabled={loading || answered !== quiz.length} />
+          ? <PrimaryButton title="Periksa jawaban" onPress={submit} loading={saving} disabled={loading || offlineMode || answered !== quiz.length} />
           : <PrimaryButton title="Soal berikutnya" onPress={() => setQuestionIndex(questionIndex + 1)} disabled={!Number.isInteger(answers[questionIndex])} />}
         {questionIndex > 0 ? <PrimaryButton title="Soal sebelumnya" variant="secondary" disabled={saving}
           onPress={() => setQuestionIndex(questionIndex - 1)} /> : null}

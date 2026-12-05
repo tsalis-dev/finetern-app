@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import api, { setUnauthorizedHandler } from '../api/axiosClient';
 import { getToken, saveToken, clearToken } from './sessionStorage';
 import { clearProofCache } from '../utils/portfolioEvidence';
+import { clearLearningCache } from '../utils/learningCache';
 
 let profileWriteVersion = 0;
 
@@ -73,7 +74,7 @@ export const useAuthStore = create((set, get) => ({
   },
   logout: async () => {
     set({ user: null, token: null, role: null, isAuthenticated: false, sessionError: null, logoutPending: true });
-    try { await clearToken(); await clearProofCache(); set({ logoutPending: false }); }
+    try { await clearToken(); await clearProofCache(); await clearLearningCache(); set({ logoutPending: false }); }
     catch {
       const message = 'Sesi atau berkas sementara di perangkat belum dapat dihapus. Coba keluar kembali.';
       set({ sessionError: message });
