@@ -5,6 +5,8 @@ import EvidencePreviewModal from '../../components/common/EvidencePreviewModal';
 import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
+import ApplicationStepper from '../../components/common/ApplicationStepper';
+import SkillMeter from '../../components/common/SkillMeter';
 import {useAuthStore} from '../../store/useAuthStore';
 import {showToast} from '../../store/useToastStore';
 import useApplicationDetail from '../../hooks/useApplicationDetail';
@@ -66,6 +68,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
     {error?<Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>:null}
     {current?<View style={styles.overview}>
       <View style={styles.statusLine}><AppIcon name={current.status_lamaran==='accepted'?'check':'briefcase'} size={22}/><Text style={styles.status}>{applicationStatuses[current.status_lamaran]}</Text></View>
+      <ApplicationStepper status={current.status_lamaran} />
       {own&&!data?.legacy?<Text style={styles.body}>{guidance[current.status_lamaran]}</Text>:null}
       {data?<Text style={styles.caption}>Diajukan {new Date(data.applied_at).toLocaleString('id-ID')}</Text>:null}
     </View>:null}
@@ -88,10 +91,10 @@ export default function ApplicationDetailScreen({route,navigation}) {
 
       {data.matching?<DetailSection title="Kecocokan saat melamar" summary={data.match_rate.toFixed(2)+'% · '+data.matching.requirements.length+' keterampilan'} initiallyOpen={!own}>
         <Text style={styles.body}>Nilai dan persyaratan disimpan saat melamar. Penilaian karya berikutnya tidak mengubah riwayat lamaran ini.</Text>
-        {data.matching.requirements.map(item=><View key={item.skill_id} style={styles.detailRow}>
-          <Text style={styles.itemTitle}>{item.nama_skill}</Text>
-          <Text style={styles.body}>{item.importance==='wajib'?'Wajib':'Nilai tambah'} · Nilai {item.current_proficiency}/100 · Minimum {item.min_proficiency}/100</Text>
-        </View>)}
+        {data.matching.requirements.map((item,index)=><SkillMeter key={item.skill_id}
+          name={item.nama_skill} score={item.current_proficiency} target={item.min_proficiency}
+          subtitle={`${item.importance==='wajib'?'Wajib':'Nilai tambah'} · Minimum ${item.min_proficiency}/100`}
+          showDivider={index<data.matching.requirements.length-1}/>)}
       </DetailSection>:null}
 
       <DetailSection title={own?'Profil dan bukti lamaran':'Profil dan bukti pelamar'} summary={data.profile?data.shared_portfolios.length+' bukti karya tersedia':'Rincian akses dan data pelamar'} initiallyOpen={role==='sekolah'}>
