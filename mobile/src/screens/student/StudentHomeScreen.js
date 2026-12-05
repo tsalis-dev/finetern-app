@@ -6,6 +6,7 @@ import AppIcon from '../../components/common/AppIcon';
 import BrandLogo from '../../components/common/BrandLogo';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import ActivityButton from '../../components/common/ActivityButton';
+import SkillMeter from '../../components/common/SkillMeter';
 import { SkeletonHeroCard } from '../../components/common/Skeleton';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
@@ -121,10 +122,11 @@ export default function StudentHomeScreen({ navigation }) {
           </Pressable>
         </View>
         {portfolio.skills.length ? <View style={styles.rows}>
-          {portfolio.skills.slice(0, 3).map(skill => <View key={skill.id} style={styles.skill}>
-            <Text style={[styles.body, styles.flex]}>{skill.nama_skill}</Text>
-            <Text style={styles.score}>{skill.proficiency}<Text style={styles.caption}>/100</Text></Text>
-          </View>)}
+          {portfolio.skills.slice(0, 3).map((skill, index, list) => (
+            <SkillMeter key={skill.id} name={skill.nama_skill} score={skill.proficiency}
+              subtitle={skill.evidence_count ? `${skill.evidence_count} karya disetujui` : undefined}
+              showDivider={index < list.length - 1} />
+          ))}
         </View> : <Text style={styles.body}>Belum ada keterampilan yang dinilai.</Text>}
       </View> : null}
     </ScrollView>

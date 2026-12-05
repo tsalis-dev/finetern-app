@@ -20,7 +20,7 @@ function fixture(vacancy, role = 'siswa', writeBookmark = async (id, bookmarked)
   const context = {
     React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },
     Text: 'Text', View: 'View', Pressable: 'Pressable', ActivityIndicator: 'ActivityIndicator',
-    FormScreen: 'FormScreen', PrimaryButton: 'PrimaryButton', AppIcon: 'AppIcon', VacancyBookmarkButton: 'VacancyBookmarkButton', SkeletonDetail: 'SkeletonDetail',
+    FormScreen: 'FormScreen', PrimaryButton: 'PrimaryButton', AppIcon: 'AppIcon', VacancyBookmarkButton: 'VacancyBookmarkButton', SkillMeter: 'SkillMeter', SkeletonDetail: 'SkeletonDetail',
     StyleSheet: { create: styles => styles },
     Alert: { alert: (...args) => alerts.push(args) },
     useAuthStore: select => select({ role }),

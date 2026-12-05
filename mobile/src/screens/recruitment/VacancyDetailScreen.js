@@ -8,6 +8,7 @@ import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
 import VacancyBookmarkButton from '../../components/common/VacancyBookmarkButton';
+import SkillMeter from '../../components/common/SkillMeter';
 import { SkeletonDetail } from '../../components/common/Skeleton';
 import { applicationPayload, firstSkillGap, formatAllowance, formatDeadline, vacancyStatus, workModes } from '../../utils/recruitment';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -199,10 +200,14 @@ export default function VacancyDetailScreen({ route, navigation }) {
           {matching ? <Text style={styles.caption}>Untuk melamar, target skor dan semua nilai minimum wajib harus terpenuhi. Nilai berasal dari karya yang dinilai guru.</Text> : null}
           {requirements.length === 0 ? <Text style={styles.body}>Persyaratan belum dicantumkan.</Text> : null}
           {requirements.map(item => <View key={item.skill_id} style={styles.requirement}>
-            <Text style={styles.rowTitle}>{item.nama_skill}</Text>
-            <Text style={styles.body}>{item.importance === 'wajib' ? 'Wajib' : 'Nilai tambah'} · Minimum {item.min_proficiency}/100 · Bobot {item.weight}</Text>
+            {matching ? <SkillMeter name={item.nama_skill} score={item.current_proficiency} target={item.min_proficiency}
+              subtitle={`${item.importance === 'wajib' ? 'Wajib' : 'Nilai tambah'} · Minimum ${item.min_proficiency}/100 · Bobot ${item.weight}`} />
+              : <>
+                <Text style={styles.rowTitle}>{item.nama_skill}</Text>
+                <Text style={styles.body}>{item.importance === 'wajib' ? 'Wajib' : 'Nilai tambah'} · Minimum {item.min_proficiency}/100 · Bobot {item.weight}</Text>
+              </>}
             {matching ? <Text style={item.meets_requirement ? styles.met : styles.caption}>
-              Nilaimu {item.current_proficiency}/100 · {item.meets_requirement ? 'Memenuhi' : `Kurang ${item.missing_points} poin`}
+              {item.meets_requirement ? 'Memenuhi syarat minimum' : `Kurang ${item.missing_points} poin dari minimum`}
             </Text> : null}
             {canStudy && item.missing_points > 0 ? <PrimaryButton title="Pelajari keterampilan ini" variant="outline"
               disabled={disabled} onPress={() => learn(item.skill_id)} /> : null}
