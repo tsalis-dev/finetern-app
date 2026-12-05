@@ -10,11 +10,12 @@ import FadeInView from '../../components/common/FadeInView';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { formatPersonalGreeting } from '../../utils/greeting';
-import { colors, spacing, surfaces, typography } from '../../utils/theme';
+import { hapticSelection } from '../../utils/haptics';
+import { borderRadius, colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
 
 const shortcuts = [
-  ['Validasi', 'check', 'Verifikasi akun', { reviewStatus: 'pending', kind: '' }, colors.successBg, colors.successText],
-  ['SchoolApplications', 'briefcase', 'Pantau lamaran siswa', undefined, colors.accentWarm, colors.accentWarmText],
+  ['Validasi', 'check', 'Verifikasi', { reviewStatus: 'pending', kind: '' }, colors.successBg, colors.successText],
+  ['SchoolApplications', 'briefcase', 'Lamaran', undefined, colors.accentWarm, colors.accentWarmText],
   ['Profil', 'user', 'Profil guru', undefined, colors.primaryLight, colors.primary],
 ];
 
@@ -70,13 +71,24 @@ export default function SchoolDashboardScreen({ navigation }) {
       <PrimaryButton title={summary?.pending_portfolios > 0 ? `Periksa ${summary.pending_portfolios} karya menunggu` : 'Buka antrean karya'}
         variant="secondary" onPress={() => navigation.navigate('Karya', { reviewStatus: 'pending' })} />
     </FadeInView>
-    <View style={styles.links}>
-      {shortcuts.map(([route, icon, label, params, iconBg, iconColor], index) => <Pressable key={route} accessibilityRole="button"
-        style={({ pressed }) => [styles.row, index < shortcuts.length - 1 && styles.divider, pressed && styles.pressed]} onPress={() => navigation.navigate(route, params)}>
-        <View style={[styles.rowIcon, { backgroundColor: iconBg }]}><AppIcon name={icon} size={20} color={iconColor} /></View>
-        <Text style={styles.label}>{label}</Text>
-        <AppIcon name="next" size={18} color={colors.textMuted} />
-      </Pressable>)}
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Akses cepat</Text>
+      <View style={styles.tileGrid}>
+        {shortcuts.map(([route, icon, label, params, iconBg, iconColor]) => {
+          const detail = route === 'Validasi'
+            ? (summary?.pending_verifications > 0 ? `${summary.pending_verifications} menunggu` : 'Antrean akun')
+            : route === 'SchoolApplications'
+              ? (summary?.applications_total != null ? `${summary.applications_total} tercatat` : 'Pantau siswa')
+              : 'Akun & sekolah';
+          return <Pressable key={route} accessibilityRole="button" accessibilityLabel={`${label}. ${detail}`}
+            style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+            onPress={() => { hapticSelection(); navigation.navigate(route, params); }}>
+            <View style={[styles.tileIcon, { backgroundColor: iconBg }]}><AppIcon name={icon} size={21} color={iconColor} /></View>
+            <Text numberOfLines={1} style={styles.tileTitle}>{label}</Text>
+            <Text numberOfLines={1} style={[styles.tileCaption, route === 'Validasi' && summary?.pending_verifications > 0 && { color: iconColor, fontFamily: fonts.semiBold }]}>{detail}</Text>
+          </Pressable>;
+        })}
+      </View>
     </View>
   </FormScreen>;
 }
@@ -88,11 +100,13 @@ const styles = StyleSheet.create({
   metric: { flexGrow: 1, flexBasis: '44%', paddingVertical: spacing.xs, gap: spacing.xs },
   metricValue: { ...typography.titleLarge, color: colors.white, fontVariant: ['tabular-nums'] },
   metricLabel: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
-  links: { ...surfaces.card, paddingVertical: spacing.xs },
-  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  rowIcon: { ...surfaces.icon, width: 38, height: 38 },
-  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  label: { ...typography.titleSmall, flex: 1 },
-  pressed: { opacity: 0.65 },
+  section: { gap: spacing.sm },
+  sectionTitle: { ...typography.titleSmall, fontFamily: fonts.bold },
+  tileGrid: { flexDirection: 'row', gap: spacing.sm },
+  tile: { ...surfaces.card, flex: 1, minHeight: 112, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, paddingHorizontal: 10, gap: 6 },
+  tileIcon: { width: 46, height: 46, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  tileTitle: { ...typography.control, fontSize: 13, textAlign: 'center' },
+  tileCaption: { ...typography.bodySmall, fontSize: 11, textAlign: 'center' },
+  tilePressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
   error: { ...typography.bodyMedium, color: colors.dangerText },
 });

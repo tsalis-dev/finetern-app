@@ -13,18 +13,19 @@ import { SkeletonHeroCard } from '../../components/common/Skeleton';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
 import { formatPersonalGreeting } from '../../utils/greeting';
+import { hapticSelection } from '../../utils/haptics';
 import { getStudentNextStep } from '../../utils/studentHome';
-import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
+import { borderRadius, colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
 
-function Shortcut({ icon, title, detail, onPress, iconBg = colors.primaryLight, iconColor = colors.primary, last = false }) {
-  return <Pressable accessibilityRole="button" onPress={onPress}
-    style={({ pressed }) => [styles.shortcut, last && styles.shortcutLast, pressed && styles.pressed]}>
-    <View style={[styles.shortcutIcon, { backgroundColor: iconBg }]}><AppIcon name={icon} size={21} color={iconColor} /></View>
-    <View style={styles.shortcutCopy}>
-      <Text style={styles.shortcutTitle}>{title}</Text>
-      <Text style={styles.caption}>{detail}</Text>
+function ShortcutTile({ icon, title, detail, onPress, iconBg = colors.primaryLight, iconColor = colors.primary, highlight = false }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${detail}`}
+    onPress={() => { hapticSelection(); onPress(); }}
+    style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}>
+    <View style={[styles.tileIcon, { backgroundColor: iconBg }]}>
+      <AppIcon name={icon} size={21} color={iconColor} />
     </View>
-    <AppIcon name="next" size={18} color={colors.textMuted} />
+    <Text numberOfLines={1} style={styles.tileTitle}>{title}</Text>
+    <Text numberOfLines={1} style={[styles.tileCaption, highlight && { color: iconColor, fontFamily: fonts.semiBold }]}>{detail}</Text>
   </Pressable>;
 }
 
@@ -59,9 +60,10 @@ export default function StudentHomeScreen({ navigation }) {
 
   const portfolio = activity?.portfolio;
   const summary = portfolio?.summary;
-  const worksDetail = summary?.revision > 0 ? summary.revision + ' perlu perbaikan'
-    : summary?.pending > 0 ? summary.pending + ' menunggu penilaian'
-      : summary?.approved > 0 ? summary.approved + ' disetujui guru' : 'Lihat pengajuan dan penilaian';
+  const worksDetail = summary?.revision > 0 ? `${summary.revision} revisi`
+    : summary?.pending > 0 ? `${summary.pending} dinilai`
+      : summary?.approved > 0 ? `${summary.approved} disetujui` : 'Portofolio';
+  const modulesDetail = activity?.modules?.length ? `${activity.modules.length} materi` : 'AI Mentor';
   const step = getStudentNextStep(portfolio, activity?.modules);
   const hasLoadError = activity && (!portfolio || !activity.modules);
 
@@ -123,15 +125,15 @@ export default function StudentHomeScreen({ navigation }) {
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>Akses cepat</Text>
-        <View style={styles.rows}>
-          <Shortcut icon="folder" title="Karya saya" detail={worksDetail}
+        <View style={styles.tileGrid}>
+          <ShortcutTile icon="folder" title="Karya saya" detail={worksDetail} highlight={Boolean(summary?.revision)}
             iconBg={colors.accentWarm} iconColor={colors.accentWarmText}
             onPress={() => navigation.navigate('PortofolioTab', { view: 'projects', workStatus: '' })} />
-          <Shortcut icon="briefcase" title="Lamaran saya" detail="Cek status dan catatan seleksi"
+          <ShortcutTile icon="briefcase" title="Lamaran" detail="Status seleksi"
             iconBg={colors.primaryLight} iconColor={colors.primary}
             onPress={() => navigation.navigate('Eksplorasi', { view: 'applications' })} />
-          <Shortcut icon="book" title="Materi belajar" detail="Buka riwayat materi dan latihan"
-            iconBg={colors.successBg} iconColor={colors.successText} last
+          <ShortcutTile icon="book" title="Materi AI" detail={modulesDetail}
+            iconBg={colors.successBg} iconColor={colors.successText}
             onPress={() => navigation.navigate('AIMentor')} />
         </View>
       </View>
@@ -183,12 +185,12 @@ const styles = StyleSheet.create({
   loading: { ...surfaces.card, minHeight: 104, justifyContent: 'center' },
   loadError: { alignItems: 'flex-start' },
   rows: { ...surfaces.card, paddingVertical: spacing.xs },
-  shortcut: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 65, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  shortcutLast: { borderBottomWidth: 0 },
-  shortcutIcon: { ...surfaces.icon, width: 40, height: 40 },
-  shortcutCopy: { flex: 1, gap: 2 },
-  shortcutTitle: typography.titleSmall,
-  pressed: { opacity: 0.65 },
+  tileGrid: { flexDirection: 'row', gap: spacing.sm },
+  tile: { ...surfaces.card, flex: 1, minHeight: 112, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, paddingHorizontal: 10, gap: 6 },
+  tileIcon: { width: 46, height: 46, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  tileTitle: { ...typography.control, fontSize: 13, textAlign: 'center' },
+  tileCaption: { ...typography.bodySmall, fontSize: 11, textAlign: 'center' },
+  tilePressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
   sectionHeader: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
   flex: { flex: 1, flexBasis: 115 },
   textAction: { minHeight: 44, justifyContent: 'center' },
