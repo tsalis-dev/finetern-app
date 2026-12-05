@@ -3,6 +3,7 @@ import {Text,View,StyleSheet} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import api from '../../api/axiosClient';
 import FormScreen from '../../components/common/FormScreen';
+import ActivityButton from '../../components/common/ActivityButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import {useAuthStore} from '../../store/useAuthStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -17,7 +18,8 @@ export default function IndustryDashboardScreen({navigation}) {
     }).catch(failure=>{if(active)setError(failure.message);});
     return()=>{active=false;};
   },[]));
-  return <FormScreen title={user?.nama||'Dashboard industri'} subtitle="Buka kesempatan magang dan kelola proses seleksi siswa berdasarkan bukti keterampilan.">
+  return <FormScreen title={user?.nama||'Dashboard industri'} subtitle="Buka kesempatan magang dan kelola proses seleksi siswa berdasarkan bukti keterampilan."
+    headerAction={<ActivityButton navigation={navigation} />}>
     {error?<Text style={styles.error}>{error}</Text>:null}
     <View style={styles.metrics}>{[
       ['Lowongan aktif',data?.vacancies.active],

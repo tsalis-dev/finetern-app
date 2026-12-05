@@ -82,6 +82,9 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
       assert.equal(job.revision_number,0); assert.equal(application.revision_number,0);
       await assert.rejects(db.query(migration),{ code:'ER_DUP_ENTRY' });
     });
+    for (const version of ['004_adaptive_learning', '005_student_profile', '006_activity_reads']) {
+      await db.query(await fs.readFile(path.join(__dirname, '../../database/migrations', version + '.sql'), 'utf8'));
+    }
     Object.assign(process.env,{ DB_NAME:database,DB_HOST:host,DB_PORT:String(config.port),DB_USER:config.user,DB_PASS:config.password,
       JWT_SECRET:randomBytes(48).toString('hex'),PORTFOLIO_UPLOAD_DIR:dir });
     pool=require('../src/config/db').pool;
@@ -99,6 +102,17 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
     const getJob=(credential=tokens.company)=>call('/vacancies/'+job,'GET',null,credential);
     const apply=(credential=tokens.a,extra={})=>call('/vacancies/'+job+'/apply','POST',{version:jobVersion,shareConsent:true,...extra},credential);
     const review=(id,version,status='accepted',credential=tokens.company)=>call('/applications/'+id+'/review','POST',{ version,status,note:'Hasil seleksi sudah dicatat untuk pelamar.' },credential);
+    const feed = async (credential, suffix = '') => {
+      const response = await call('/activity' + suffix, 'GET', null, credential);
+      assert.equal(response.status, 200, response.message);
+      return response.data;
+    };
+    const unread = async credential => {
+      const response = await call('/activity/unread', 'GET', null, credential);
+      assert.equal(response.status, 200, response.message);
+      return response.data.hasUnread;
+    };
+    const readActivity = (item, credential) => call(`/activity/${item.source}/${item.event_id}/read`, 'PATCH', null, credential);
     await t.test('only verified publishers create complete vacancies; other tenants cannot mutate them',async()=>{
       assert.equal((await call('/vacancies','POST',data,null)).status,401);
       for(const credential of [tokens.a,tokens.pendingCompany,tokens.admin]) assert.equal((await call('/vacancies','POST',data,credential)).status,403);
@@ -151,6 +165,55 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
       assert.equal((await getJob(tokens.a)).data.matching.match_rate,100);
       assert.equal((await call('/applications/'+applicationA)).data.match_rate,80);
     });
+    await t.test('real student submissions reach school and industry, and a teacher decision reaches only its student', async () => {
+      const eventFor = (items, source, id, action) => items.find(item => item.source === source && item.target_id === id && item.action === action);
+      const application = eventFor((await feed(tokens.company)).items, 'application', applicationA, 'submitted');
+      assert.ok(application);
+      assert.equal(application.read_at, null);
+      assert.equal(await unread(tokens.company), true);
+      assert.equal((await feed(tokens.outsider)).items.length, 0);
+      assert.equal((await readActivity(application, tokens.outsider)).status, 404);
+      assert.equal((await readActivity(application, tokens.company)).status, 200);
+      assert.equal(await unread(tokens.company), false);
+      assert.equal(eventFor((await feed(tokens.teacher)).items, 'application', applicationA, 'submitted').read_at, null);
+      assert.equal(await unread(tokens.a), false);
+
+      const form = new FormData();
+      for (const [key, value] of Object.entries({
+        title: 'Karya untuk pemeriksaan aktivitas', deskripsi: 'Proyek uji untuk memastikan keputusan sampai ke siswa.',
+        skillId: '3', projectUrl: 'https://example.invalid/project',
+      })) form.append(key, value);
+      const submit = (url, method) => fetch(base + url, { method, headers: { Authorization: 'Bearer ' + tokens.a }, body: form });
+      const posted = await submit('/portfolios', 'POST');
+      assert.equal(posted.status, 201);
+      const { id } = (await posted.json()).data;
+      const submission = eventFor((await feed(tokens.teacher)).items, 'portfolio', id, 'submitted');
+      assert.ok(submission);
+      assert.equal((await feed(tokens.otherTeacher)).items.length, 0);
+      assert.equal(await unread(tokens.a), false);
+      const decision = (status, version, extra) => call(`/portfolios/${id}/review`, 'POST',
+        { status, version, note: 'Lengkapi bukti tangkapan layar.', ...extra }, tokens.teacher);
+      assert.equal((await decision('revision', 1)).status, 200);
+      const revision = eventFor((await feed(tokens.a)).items, 'portfolio', id, 'revision');
+      assert.ok(revision);
+      assert.equal(revision.read_at, null);
+      assert.equal(await unread(tokens.a), true);
+      assert.equal((await call(`/portfolios/${revision.target_id}`)).data.catatan_guru, 'Lengkapi bukti tangkapan layar.');
+      assert.equal((await readActivity(revision, tokens.b)).status, 404);
+      assert.ok(!(await feed(tokens.company)).items.some(item => item.source === 'portfolio'));
+      const marks = await Promise.all([readActivity(revision, tokens.a), readActivity(revision, tokens.a)]);
+      assert.deepEqual(marks.map(item => item.status), [200, 200]);
+      assert.equal(await unread(tokens.a), false);
+      assert.ok(eventFor((await feed(tokens.a)).items, 'portfolio', id, 'revision').read_at);
+      form.append('version', '1');
+      assert.equal((await submit('/portfolios/' + id, 'PATCH')).status, 200);
+      assert.ok(eventFor((await feed(tokens.teacher)).items, 'portfolio', id, 'resubmitted'));
+      assert.equal((await decision('approved', 2, { proficiency: 90 })).status, 200);
+      const approval = eventFor((await feed(tokens.a)).items, 'portfolio', id, 'approved');
+      assert.ok(approval);
+      assert.equal(approval.read_at, null);
+      assert.equal(await unread(tokens.a), true);
+    });
     await t.test('closed and expired vacancies block new applications while existing selection continues',async()=>{
       const second=await apply(tokens.b); assert.equal(second.status,201); applicationB=second.data.id;
       const closed=await call('/vacancies/'+job+'/activity','PATCH',{active:false,version:jobVersion},tokens.company); assert.equal(closed.status,200); jobVersion=closed.data.revision_number;
@@ -201,6 +264,37 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
       const owned=(await call('/applications/'+rejectedId)).data;
       assert.equal(owned.match_rate,100); assert.ok(owned.selection_note);
       assert.equal((await call('/applications/school','GET',null,tokens.teacher)).status,200);
+    });
+    await t.test('industry selection and withdrawal notifications retain role scope and private-data boundaries', async () => {
+      const student = (await feed(tokens.a)).items.filter(item => item.source === 'application' && item.target_id === rejectedId);
+      const school = (await feed(tokens.teacher)).items.filter(item => item.source === 'application' && item.target_id === rejectedId);
+      assert.deepEqual(student.map(item => item.action), ['rejected', 'reviewed']);
+      assert.deepEqual(school.map(item => item.action), ['rejected', 'reviewed', 'submitted']);
+      assert.equal((await feed(tokens.b)).items.some(item => item.source === 'application' && item.target_id === rejectedId), false);
+      assert.equal((await feed(tokens.otherTeacher)).items.some(item => item.source === 'application' && item.target_id === rejectedId), false);
+      const company = (await feed(tokens.company)).items;
+      const withdrawal = company.find(item => item.action === 'withdrawn');
+      assert.ok(withdrawal);
+      assert.equal((await call('/applications/' + withdrawal.target_id, 'GET', null, tokens.company)).data.profile, null);
+      assert.deepEqual(Object.keys(withdrawal).sort(), ['action', 'event_id', 'occurred_at', 'read_at', 'source', 'target_id', 'title']);
+      assert.equal((await call('/activity', 'GET', null, tokens.admin)).status, 403);
+      assert.equal((await call('/activity', 'GET', null, null)).status, 401);
+      assert.equal((await call('/activity?cursor=invalid')).status, 400);
+    });
+    await t.test('activity pagination omits newer arrivals without repeating previously loaded rows', async () => {
+      const [[request]] = await db.execute('SELECT id FROM verification_requests WHERE siswa_id=?', [studentA.id]);
+      const addUpdate = () => db.execute(`INSERT INTO verification_events (request_id, actor_user_id, action, created_at)
+        VALUES (?, ?, 'approved', '2030-01-01 00:00:00')`, [request.id, teacherA]);
+      for (let index = 0; index < 21; index++) await addUpdate();
+      const first = await feed(tokens.a);
+      assert.equal(first.items.length, 20);
+      assert.ok(first.nextCursor);
+      const [newArrival] = await addUpdate();
+      const next = await feed(tokens.a, '?cursor=' + first.nextCursor);
+      assert.ok(next.items.some(item => item.source === 'verification'));
+      const firstKeys = new Set(first.items.map(item => `${item.source}:${item.event_id}`));
+      assert.ok(next.items.every(item => !firstKeys.has(`${item.source}:${item.event_id}`)));
+      assert.ok(next.items.every(item => item.source !== 'verification' || item.event_id !== newArrival.insertId));
     });
     await t.test('deactivated institutions, publishers and schools cannot use old JWTs or sharing grants',async()=>{
       await db.execute('UPDATE users SET is_active=0 WHERE id=?',[companyA.user]);

@@ -5,6 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import AppIcon from '../../components/common/AppIcon';
 import BrandLogo from '../../components/common/BrandLogo';
 import StudentAvatar from '../../components/common/StudentAvatar';
+import ActivityButton from '../../components/common/ActivityButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
 import { getStudentNextStep } from '../../utils/studentHome';
@@ -64,9 +65,12 @@ export default function StudentHomeScreen({ navigation }) {
       refreshControl={<RefreshControl refreshing={loading && activity !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
       <View style={styles.topbar}>
         <BrandLogo size={30} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Buka profil" onPress={() => navigation.navigate('Profil')}>
-          <StudentAvatar size={44} />
-        </Pressable>
+        <View style={styles.topActions}>
+          <ActivityButton navigation={navigation} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Buka profil" onPress={() => navigation.navigate('Profil')}>
+            <StudentAvatar size={44} />
+          </Pressable>
+        </View>
       </View>
 
       <Text accessibilityRole="header" style={styles.greeting}>Halo, {firstName}.</Text>
@@ -132,6 +136,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.lg },
   topbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   greeting: typography.display,
   section: { gap: spacing.sm },
   heading: { ...typography.titleSmall, fontWeight: '700' },

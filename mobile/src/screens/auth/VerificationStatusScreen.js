@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import FormScreen from '../../components/common/FormScreen';
+import ActivityButton from '../../components/common/ActivityButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -15,7 +16,9 @@ export default function VerificationStatusScreen({ navigation }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const reload = async () => { setBusy(true); setError(''); try { await refresh(); } catch (failure) { setError(failure.message); } finally { setBusy(false); } };
-  return <FormScreen title="Status verifikasi" subtitle={user?.accessMessage || 'Pantau pengajuan dan catatan pemeriksaan akunmu.'} onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined} backDisabled={busy}>
+  return <FormScreen title="Status verifikasi" subtitle={user?.accessMessage || 'Pantau pengajuan dan catatan pemeriksaan akunmu.'}
+    onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined} backDisabled={busy}
+    headerAction={!user?.canUseApp ? <ActivityButton navigation={navigation} /> : undefined}>
     <Text style={styles.name}>{user?.nama}</Text>
     {(user?.verification || []).map(request => <View key={request.id} style={styles.card}>
       <Text style={styles.name}>{requestTitle(request)}</Text>

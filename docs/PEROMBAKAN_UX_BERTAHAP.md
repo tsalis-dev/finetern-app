@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 5 Desember 2026. Putaran terbaru memperluas pola visual Lamaran Siswa ke seluruh layar mobile. Tahap 6 menunggu perintah eksplisit pemilik.
+Diperbarui 5 Desember 2026. Putaran terbaru menambahkan Aktivitas untuk siswa, guru, dan industri. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -124,3 +124,10 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 
 - Beranda, daftar, detail, formulir, autentikasi, dan profil memakai skala tipografi, kartu, kontrol, serta tombol yang sama. Materi belajar memakai jarak baris lebih lega untuk bacaan panjang. Rincian penerapan ada di [panduan desain visual](DESAIN_VISUAL_BURGUNDY.md).
 - 52 tes mobile dan bundling Android lulus. Pemeriksaan emulator memakai akun demo dan materi yang sudah tersimpan. Katalog siswa sedang kosong, sehingga tampilan daftar berisi dan rincian lowongan diperiksa melalui akun industri.
+
+## Aktivitas
+
+- Siswa menerima hasil pemeriksaan karya, seleksi lamaran, dan verifikasi akun. Guru menerima pengajuan karya dan verifikasi di sekolahnya serta pembaruan lamaran siswa. Industri menerima pengajuan dan penarikan lamaran untuk lowongannya, serta hasil verifikasi institusinya.
+- Lonceng menampilkan tanda bila ada aktivitas belum dibaca. Beranda dan halaman aktivitas terbaru memeriksa pembaruan setiap 20 detik saat aktif, serta saat dibuka kembali. Mengetuk aktivitas menyimpan status baca dan membuka rincian.
+- API `GET /activity` memakai kursor untuk halaman berikutnya. `GET /activity/unread` membaca status tanda lonceng. `PATCH /activity/:source/:id/read` menyimpan tanda baca per akun. Daftar hanya memuat judul dan status. Catatan pemeriksaan serta bukti dibuka lewat halaman rincian dan izin yang sudah ada.
+- 56 tes backend dan 55 tes mobile lulus, termasuk alur pengajuan siswa, pemeriksaan guru, keputusan industri, tanda baca per akun, dan batas akses antar sekolah serta industri. Bundling Android lulus. API demo mengembalikan aktivitas untuk akun ketiga peran. Pengujian pengiriman keputusan dijalankan pada database uji terpisah.

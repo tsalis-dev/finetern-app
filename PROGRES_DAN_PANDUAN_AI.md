@@ -28,6 +28,8 @@ Layar **Pantau lamaran siswa** kini memakai panel ringkasan burgundy, filter pil
 
 Pola visual Lamaran Siswa sudah diperluas ke seluruh aplikasi mobile. Beranda, daftar, formulir, rincian, profil, autentikasi, dan materi belajar berbagi token tipografi, bentuk kontainer, dan kontrol. Panel burgundy memberi penekanan pada ringkasan dan fokus utama. Alur peran serta kontrak data mengikuti implementasi yang sudah ada.
 
+**Aktivitas** tersedia dari lonceng Beranda siswa, guru, dan industri. Pengguna yang sedang menunggu verifikasi dapat membukanya dari layar Status verifikasi. Aktivitas mengambil peristiwa yang sudah tersimpan dan mengikuti izin akses yang berlaku. Mengetuk aktivitas menyimpan status baca per akun dan membuka rincian sumbernya. Database demo memakai schema v7 setelah backup dan uji pemulihan.
+
 Layar pembuka terbaru selesai pada 18 November mengikuti rekaman referensi pemilik: ilustrasi isometrik buku karya, perisai penilaian, dan koper magang tersusun secara bertahap, disusul teks singkat serta tombol Masuk/Buat akun baru. `WelcomeScene` memakai SVG dan `useWelcomeMotion` memakai Animated native driver dengan siklus 6,4 detik. Animasi berhenti ketika layar tidak aktif dan mengikuti Reduce motion. Tombol Masuk membuka pilihan peran, sedangkan tautan Masuk dari formulir pendaftaran juga menuju pilihan peran. Versi foto sebelumnya menjadi arsip aset. Seluruh 28 tes mobile dan export Android/Hermes final lulus. Gerakan dan Reduce motion diperiksa melalui perbandingan frame native, serta kedua jalur navigasi diperiksa pada emulator. Rincian ada pada [panduan branding](docs/branding/README.md).
 
 Perapian susunan 5 November mengganti pengulangan kartu besar pada Beranda siswa, daftar lowongan, karya, lamaran, serta Detail Materi dengan baris berpemisah tipis dan isi seperti artikel. Mini proyek dan kontrol kuis tetap memiliki penekanan; burgundy, logo, serta navbar mengambang dipertahankan. Referensi terbaru yang disetujui: Things, Linear Mobile, dan Readwise Reader. Filter status mendatar, catatan panjang tersedia di detail, dan pintasan Bekal keterampilan → Lihat semua langsung membuka tab Keterampilan. Komponen daftar bersama juga dipakai antrean guru dan lowongan/pelamar industri. Seluruh 24 tes mobile dan bundling Android/Hermes final lulus; pintasan, filter, akses detail/catatan, formulir mini proyek, radio kuis, antrean guru, kuota industri, serta batas akses pelamar ditarik diperiksa di emulator. Tidak ada pengiriman kuis/karya/keputusan atau permintaan Gemini baru. Rincian dan batas pemeriksaan ada pada [panduan desain visual](docs/DESAIN_VISUAL_BURGUNDY.md).
@@ -72,14 +74,14 @@ Tahap 5 tersedia: AI Mentor membuat materi Gemini dari kekurangan keterampilan p
 | HTTP | Axios; `EXPO_PUBLIC_API_URL` untuk alamat backend di HP |
 | Desain | Token `mobile/src/utils/theme.js`; burgundy, hierarki netral, jarak konsisten |
 | Backend | Node.js, Express 5, controller/service/routes/middleware |
-| Database | MySQL 8, mysql2/promise pool, schema v6 |
+| Database | MySQL 8, mysql2/promise pool, schema v7 |
 | Auth | bcrypt 10, JWT HS256 issuer/audience, pemeriksaan identitas terbaru per permintaan |
 | Bukti institusi | Multer, privat di `backend/private-verifications/`, PDF/JPG/PNG maksimal 5 MB |
 | Portofolio | Berkas privat `backend/private-portfolios/`, versi/riwayat penilaian; ImagePicker, DocumentPicker, FileSystem, Sharing di mobile |
 | AI | `@google/genai`; jangan mengganti dengan SDK `@google/generative-ai` lama |
 | Respons | `{success,message,data}`, kecuali unduhan attachment |
 
-Role SQL `sekolah` digunakan untuk akun guru pribadi. Koordinator adalah posisi pada `school_memberships`. Terdapat 20 tabel aplikasi dan satu tabel metadata migrasi. Siswa menggunakan `sekolah_id` dan industri menggunakan `sektor_industri` serta `kota_domisili`.
+Role SQL `sekolah` digunakan untuk akun guru pribadi. Koordinator adalah posisi pada `school_memberships`. Terdapat 21 tabel aplikasi dan satu tabel metadata migrasi. Siswa menggunakan `sekolah_id` dan industri menggunakan `sektor_industri` serta `kota_domisili`.
 
 ## Panduan utama
 

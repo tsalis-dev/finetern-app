@@ -107,18 +107,29 @@ test('HTTP registration, authentication and school verification hierarchy', asyn
       teacher = (await signup('teacher@example.invalid', { role: 'sekolah', schoolId: founder.user.profile.sekolah_id })).data;
       teacherRequest = teacher.user.verification[0].id;
       assert.equal((await call('/verification/queue', 'GET', null, teacher.token)).status, 403);
+      const coordinatorFeed = await call('/activity', 'GET', null, founder.token);
+      assert.equal(coordinatorFeed.status, 200);
+      assert.ok(coordinatorFeed.data.items.some(item => item.source === 'verification' && item.target_id === teacherRequest && item.action === 'submitted'));
       assert.equal((await decide(teacherRequest, admin.token)).status, 403);
       assert.equal((await decide(teacherRequest, founder.token)).status, 200);
       assert.equal((await me(teacher.token)).data.canUseApp, true);
       student = (await signup('student@example.invalid', { role: 'siswa', schoolId: founder.user.profile.sekolah_id, jurusan: 'RPL', kelas: 'XII', nisn: '1234567890' })).data;
       studentRequest = student.user.verification[0].id;
       assert.equal(student.user.canUseApp, false);
+      assert.deepEqual((await call('/activity/unread', 'GET', null, student.token)).data, { hasUnread: false });
+      const teacherFeed = await call('/activity', 'GET', null, teacher.token);
+      assert.equal(teacherFeed.status, 200);
+      assert.ok(teacherFeed.data.items.some(item => item.source === 'verification' && item.target_id === studentRequest && item.action === 'submitted'));
       assert.equal((await decide(studentRequest, student.token)).status, 403);
       const outcomes = await Promise.all([decide(studentRequest, teacher.token), decide(studentRequest, founder.token)]);
       assert.deepEqual(outcomes.map(o => o.status).sort(), [200, 409]);
       assert.equal((await me(student.token)).data.canUseApp, true);
       const [[history]] = await connection.execute("SELECT COUNT(*) AS total FROM verification_events WHERE request_id=? AND action='approved'", [studentRequest]);
       assert.equal(history.total, 1);
+      const studentFeed = await call('/activity', 'GET', null, student.token);
+      assert.equal(studentFeed.status, 200);
+      assert.deepEqual(studentFeed.data.items.map(item => [item.source, item.target_id, item.action, item.read_at]),
+        [['verification', studentRequest, 'approved', null]]);
     });
 
     await t.test('school boundaries and proof visibility cannot be bypassed', async () => {

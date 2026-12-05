@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
 import AppIcon from '../../components/common/AppIcon';
+import ActivityButton from '../../components/common/ActivityButton';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -14,7 +15,8 @@ const shortcuts = [
 
 export default function SchoolDashboardScreen({ navigation }) {
   const user = useAuthStore(state => state.user);
-  return <FormScreen title={'Halo, ' + (user?.nama?.split(' ')[0] || 'Guru') + '.'} subtitle={user?.sekolah}>
+  return <FormScreen title={'Halo, ' + (user?.nama?.split(' ')[0] || 'Guru') + '.'} subtitle={user?.sekolah}
+    headerAction={<ActivityButton navigation={navigation} />}>
     <View style={styles.feature}>
       <View style={styles.mark}><AppIcon name="folder" /></View>
       <Text accessibilityRole="header" style={styles.heading}>Pemeriksaan karya</Text>

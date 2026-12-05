@@ -1,6 +1,6 @@
-# Database Finetern v6
+# Database Finetern v7
 
-Schema v6 menambahkan penyimpanan foto privat untuk profil siswa. Migrasi 005 menambahkan kolom revisi pada tabel siswa dan membuat tabel foto. Jalankan `npm run db:migrate` dari folder backend sebelum menjalankan versi baru pada database lokal yang masih memakai v5. Skrip membuat backup, menguji pemulihan dan migrasi pada salinan, lalu menerapkan migrasi. Backend membaca penanda migrasi saat mulai.
+Migrasi 006 menambahkan penanda aktivitas yang sudah dibaca per akun. Aktivitas diambil dari riwayat karya, lamaran, dan verifikasi yang tersimpan. Jalankan `npm run db:migrate` dari folder backend sebelum menjalankan kode baru pada database utama yang masih memakai versi lama. Skrip membuat backup, menguji pemulihan dan migrasi pada salinan, lalu menerapkan migrasi. Backend membaca penanda migrasi saat mulai.
 
 ## Model identitas
 
@@ -19,8 +19,9 @@ Schema v6 menambahkan penyimpanan foto privat untuk profil siswa. Migrasi 005 me
 | `application_portfolios` | Karya relevan yang secara khusus dibagikan melalui satu lamaran |
 | `schema_migrations` | Penanda migrasi `applying`/`applied` untuk mendeteksi kegagalan dan migrasi berulang |
 | `student_profile_photos` | Satu foto JPG/PNG per siswa, dibaca hanya dari endpoint profil terautentikasi |
+| `activity_reads` | Waktu baca per akun, jenis riwayat, dan ID peristiwa |
 
-Total 20 tabel aplikasi dan satu tabel metadata migrasi.
+Total 21 tabel aplikasi dan satu tabel metadata migrasi.
 
 Lowongan dan lamaran sekarang memakai `revision_number`. Versi 0 adalah data sebelum alur rekrutmen baru; tidak diberi persetujuan berbagi otomatis. Lamaran baru menyimpan `submission_snapshot`, `consented_at`, `consent_revoked_at`, catatan seleksi dan bukti terkait. Kuota dijaga saat accepted dengan kunci per lowongan; penarikan accepted melepaskan kuota. [Rincian kontrak dan akses Tahap 4](../docs/TAHAP_4_LOWONGAN_MATCHING_DAN_LAMARAN.md).
 
@@ -66,33 +67,35 @@ Seed membuat tujuh akun: dua guru pribadi, tiga siswa, dua industri. Password co
 
 Menjalankan ulang seed tidak mengubah keputusan verifikasi atau menggandakan event pengajuan awal. Data contoh profil/lowongan tetap dapat diperbarui oleh seed, sehingga seed bukan alat pemeliharaan database yang berisi data pengguna nyata.
 
-## Migrasi database v1/v2/v3/v4 yang sudah ada
+## Migrasi database yang sudah ada
 
-Dari backend, jalankan `npm run db:migrate` saat aplikasi sedang berhenti menulis ke database. Skrip memilih migrasi 001–005 yang masih tertunda, membuat dump di `database/backups/`, memulihkannya ke database uji, dan memeriksa data sebelum memigrasi database tujuan. `MYSQL_BIN_DIR` menunjuk folder executable `mysql` dan `mysqldump` (default Laragon MySQL 8.4.3 Windows). Backup memuat data akun dan foto profil. Sertakan folder bukti portofolio dan verifikasi dalam backup operasional.
+Dari backend, jalankan `npm run db:migrate` saat aplikasi sedang berhenti menulis ke database. Skrip memilih migrasi 001–006 yang masih tertunda, membuat dump di `database/backups/`, memulihkannya ke database uji, dan memeriksa data sebelum memigrasi database tujuan. `MYSQL_BIN_DIR` menunjuk folder executable `mysql` dan `mysqldump` (default Laragon MySQL 8.4.3 Windows). Backup memuat data akun dan foto profil. Sertakan folder bukti portofolio dan verifikasi dalam backup operasional.
 
 Alternatif manual berikut tetap memerlukan uji pemulihan backup sebelum migrasi:
 
 1. Hentikan penulisan aplikasi selama migrasi dan buat backup yang dapat dipulihkan. Folder backup lokal di bawah diabaikan Git.
 2. Pastikan versi sumber mengikuti repository. Untuk v1, constraint sekolah lama bernama `schools_ibfk_1` dan index uniknya `user_id`; untuk v2, marker 001 harus applied. Database yang pernah diubah manual harus diperiksa dahulu. Catat jumlah dan isi data penting sebelum migrasi.
-3. Jalankan 001–005 untuk v1, 002–005 untuk v2, 003–005 untuk v3, 004–005 untuk v4, atau 005 untuk v5. Terapkan setiap migrasi sekali dan urutkan berdasarkan nomornya.
-4. Periksa marker, jumlah data, pemetaan guru, riwayat karya/lamaran legacy, dan pengajuan pending. Setelah itu baru jalankan kode yang menggunakan schema v6.
+3. Jalankan migrasi yang tertunda sampai 006 secara berurutan. Database v6 hanya memerlukan 006.
+4. Periksa marker, jumlah data, pemetaan guru, riwayat karya/lamaran legacy, dan pengajuan pending. Setelah itu jalankan kode yang menggunakan schema v7.
 
 Contoh perintah PowerShell dari root repository; sesuaikan host, port, user, dan nama database dengan lingkunganmu:
 
 ```powershell
 New-Item -ItemType Directory -Path database/backups -Force
-mysqldump --host=127.0.0.1 --port=3306 --user=root --password --single-transaction --result-file=database/backups/finetern-before-v6.sql finetern_db
+mysqldump --host=127.0.0.1 --port=3306 --user=root --password --single-transaction --result-file=database/backups/finetern-before-v7.sql finetern_db
 # Lanjutkan hanya jika dump berhasil dan backup dapat dipulihkan.
 # Migrasi 001 hanya untuk sumber v1.
 Get-Content -Raw database/migrations/001_identity_verification.sql | mysql --host=127.0.0.1 --port=3306 --user=root --password finetern_db
-# Untuk sumber v2 dengan marker 001 applied, jalankan 002–005.
+# Untuk sumber v2 dengan marker 001 applied, mulai dari 002.
 Get-Content -Raw database/migrations/002_portfolio_evidence.sql | mysql --host=127.0.0.1 --port=3306 --user=root --password finetern_db
-# Untuk sumber v3 dengan 001 dan 002 applied, jalankan 003–005.
+# Untuk sumber v3 dengan 001 dan 002 applied, mulai dari 003.
 Get-Content -Raw database/migrations/003_recruitment_matching.sql | mysql --host=127.0.0.1 --port=3306 --user=root --password finetern_db
-# Untuk sumber v4 dengan 001–003 applied, jalankan 004 dan 005.
+# Untuk sumber v4 dengan 001–003 applied, mulai dari 004.
 Get-Content -Raw database/migrations/004_adaptive_learning.sql | mysql --host=127.0.0.1 --port=3306 --user=root --password finetern_db
-# Untuk sumber v5, jalankan 005.
+# Untuk sumber v5, mulai dari 005.
 Get-Content -Raw database/migrations/005_student_profile.sql | mysql --host=127.0.0.1 --port=3306 --user=root --password finetern_db
+# Untuk sumber v6, jalankan 006.
+Get-Content -Raw database/migrations/006_activity_reads.sql | mysql --host=127.0.0.1 --port=3306 --user=root --password finetern_db
 ```
 
 MySQL DDL melakukan implicit commit: migrasi ini **bukan transaksi yang dapat di-rollback seluruhnya**. Penanda `applying` ditulis sebelum perubahan dan menjadi `applied` setelah semuanya selesai. Pengulangan migrasi berhenti pada penanda versi yang sudah ada sebelum perubahan schema berikutnya. Jangan menghapus penanda untuk memaksa pengulangan setelah kegagalan; periksa titik kegagalan dan pulihkan dari backup atau siapkan perbaikan terarah. Tidak ada down migration yang membuang data akun guru baru.

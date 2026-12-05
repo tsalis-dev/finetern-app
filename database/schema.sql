@@ -308,6 +308,16 @@ CREATE TABLE application_portfolios (
     CONSTRAINT fk_shared_portfolio FOREIGN KEY (portfolio_id) REFERENCES portfolios(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+CREATE TABLE activity_reads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    source ENUM('portfolio', 'verification', 'application') NOT NULL,
+    event_id INT NOT NULL,
+    read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_activity_read (user_id, source, event_id),
+    CONSTRAINT fk_activity_reader FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE schema_migrations (
     version VARCHAR(100) PRIMARY KEY,
     status ENUM('applying', 'applied') NOT NULL,
@@ -320,4 +330,5 @@ VALUES ('001_identity_verification', 'applied', CURRENT_TIMESTAMP),
        ('002_portfolio_evidence', 'applied', CURRENT_TIMESTAMP),
        ('003_recruitment_matching', 'applied', CURRENT_TIMESTAMP),
        ('004_adaptive_learning', 'applied', CURRENT_TIMESTAMP),
-       ('005_student_profile', 'applied', CURRENT_TIMESTAMP);
+       ('005_student_profile', 'applied', CURRENT_TIMESTAMP),
+       ('006_activity_reads', 'applied', CURRENT_TIMESTAMP);
