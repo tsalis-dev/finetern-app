@@ -11,13 +11,32 @@ import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { formatPersonalGreeting } from '../../utils/greeting';
 import { hapticSelection } from '../../utils/haptics';
-import { borderRadius, colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
+import { colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
 
-const shortcuts = [
-  ['Validasi', 'check', 'Verifikasi', { reviewStatus: 'pending', kind: '' }, colors.successBg, colors.successText],
-  ['SchoolApplications', 'briefcase', 'Lamaran', undefined, colors.accentWarm, colors.accentWarmText],
-  ['Profil', 'user', 'Profil guru', undefined, colors.primaryLight, colors.primary],
-];
+function SchoolBentoCard({ icon, title, detail, onPress, urgent = false, wide = false }) {
+  const iconColor = urgent ? colors.primary : colors.textPrimary;
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${detail}`}
+    onPress={() => { hapticSelection(); onPress(); }}
+    style={({ pressed }) => [styles.bentoCard, wide && styles.bentoWide, pressed && styles.bentoPressed]}>
+    {wide ? <>
+      <AppIcon name={icon} size={21} color={iconColor} />
+      <View style={styles.bentoWideCopy}>
+        <Text numberOfLines={1} style={styles.bentoTitle}>{title}</Text>
+        <Text numberOfLines={1} style={[styles.bentoDetail, urgent && styles.bentoUrgent]}>{detail}</Text>
+      </View>
+      <AppIcon name="next" size={18} color={colors.textMuted} />
+    </> : <>
+      <View style={styles.bentoTop}>
+        <AppIcon name={icon} size={21} color={iconColor} />
+        <AppIcon name="next" size={16} color={colors.textMuted} />
+      </View>
+      <View style={styles.bentoBottom}>
+        <Text numberOfLines={1} style={styles.bentoTitle}>{title}</Text>
+        <Text numberOfLines={1} style={[styles.bentoDetail, urgent && styles.bentoUrgent]}>{detail}</Text>
+      </View>
+    </>}
+  </Pressable>;
+}
 
 export default function SchoolDashboardScreen({ navigation }) {
   const user = useAuthStore(state => state.user);
@@ -54,6 +73,9 @@ export default function SchoolDashboardScreen({ navigation }) {
     ['Diterima magang', summary?.applications_accepted],
   ];
 
+  const verifDetail = summary?.pending_verifications > 0 ? `${summary.pending_verifications} menunggu` : 'Antrean akun';
+  const appDetail = summary?.applications_total != null ? `${summary.applications_total} lamaran tercatat` : 'Pantau siswa';
+
   return <FormScreen title={formatPersonalGreeting(user?.nama, 'Guru')} subtitle={user?.sekolah} ambientTop
     headerAction={<ActivityButton navigation={navigation} />}
     refreshControl={<RefreshControl refreshing={loading && summary !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
@@ -73,21 +95,15 @@ export default function SchoolDashboardScreen({ navigation }) {
     </FadeInView>
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.sectionTitle}>Akses cepat</Text>
-      <View style={styles.tileGrid}>
-        {shortcuts.map(([route, icon, label, params, iconBg, iconColor]) => {
-          const detail = route === 'Validasi'
-            ? (summary?.pending_verifications > 0 ? `${summary.pending_verifications} menunggu` : 'Antrean akun')
-            : route === 'SchoolApplications'
-              ? (summary?.applications_total != null ? `${summary.applications_total} tercatat` : 'Pantau siswa')
-              : 'Akun & sekolah';
-          return <Pressable key={route} accessibilityRole="button" accessibilityLabel={`${label}. ${detail}`}
-            style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
-            onPress={() => { hapticSelection(); navigation.navigate(route, params); }}>
-            <View style={[styles.tileIcon, { backgroundColor: iconBg }]}><AppIcon name={icon} size={21} color={iconColor} /></View>
-            <Text numberOfLines={1} style={styles.tileTitle}>{label}</Text>
-            <Text numberOfLines={1} style={[styles.tileCaption, route === 'Validasi' && summary?.pending_verifications > 0 && { color: iconColor, fontFamily: fonts.semiBold }]}>{detail}</Text>
-          </Pressable>;
-        })}
+      <View style={styles.bentoStack}>
+        <View style={styles.bentoRow}>
+          <SchoolBentoCard icon="check" title="Verifikasi" detail={verifDetail} urgent={Boolean(summary?.pending_verifications > 0)}
+            onPress={() => navigation.navigate('Validasi', { reviewStatus: 'pending', kind: '' })} />
+          <SchoolBentoCard icon="briefcase" title="Lamaran" detail={appDetail}
+            onPress={() => navigation.navigate('SchoolApplications')} />
+        </View>
+        <SchoolBentoCard icon="user" title="Profil guru" detail="Kelola akun & informasi sekolah" wide
+          onPress={() => navigation.navigate('Profil')} />
       </View>
     </View>
   </FormScreen>;
@@ -102,11 +118,32 @@ const styles = StyleSheet.create({
   metricLabel: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
   section: { gap: spacing.sm },
   sectionTitle: { ...typography.titleSmall, fontFamily: fonts.bold },
-  tileGrid: { flexDirection: 'row', gap: spacing.sm },
-  tile: { ...surfaces.card, flex: 1, minHeight: 112, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, paddingHorizontal: 10, gap: 6 },
-  tileIcon: { width: 46, height: 46, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
-  tileTitle: { ...typography.control, fontSize: 13, textAlign: 'center' },
-  tileCaption: { ...typography.bodySmall, fontSize: 11, textAlign: 'center' },
-  tilePressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
+  bentoStack: { gap: 10 },
+  bentoRow: { flexDirection: 'row', gap: 10 },
+  bentoCard: {
+    ...surfaces.card,
+    flex: 1,
+    minHeight: 108,
+    justifyContent: 'space-between',
+    padding: 16,
+    gap: 14,
+  },
+  bentoWide: {
+    flex: 0,
+    minHeight: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 14,
+  },
+  bentoTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bentoBottom: { gap: 2 },
+  bentoWideCopy: { flex: 1, gap: 2 },
+  bentoTitle: { fontFamily: fonts.semiBold, fontSize: 15, lineHeight: 20, color: colors.textPrimary },
+  bentoDetail: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.textSecondary },
+  bentoUrgent: { color: colors.primary, fontFamily: fonts.semiBold },
+  bentoPressed: { backgroundColor: colors.surfaceElevated, transform: [{ scale: 0.985 }] },
   error: { ...typography.bodyMedium, color: colors.dangerText },
 });

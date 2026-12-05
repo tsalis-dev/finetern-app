@@ -8,12 +8,12 @@ export default function AmbientHeaderWash({ height = 220 }) {
     <Svg width="100%" height={height} viewBox="0 0 390 220" preserveAspectRatio="none">
       <Defs>
         <LinearGradient id="fineternWashTop" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0%" stopColor="#F1D9DF" stopOpacity="0.82" />
-          <Stop offset="52%" stopColor="#F6E8DD" stopOpacity="0.45" />
+          <Stop offset="0%" stopColor="#EFE0E3" stopOpacity="0.6" />
+          <Stop offset="55%" stopColor="#F3EAE2" stopOpacity="0.3" />
           <Stop offset="100%" stopColor={colors.background} stopOpacity="0" />
         </LinearGradient>
         <RadialGradient id="fineternWashWarmGlow" cx="82%" cy="18%" rx="55%" ry="60%">
-          <Stop offset="0%" stopColor="#F3DCC2" stopOpacity="0.55" />
+          <Stop offset="0%" stopColor="#EFE1D1" stopOpacity="0.4" />
           <Stop offset="100%" stopColor={colors.background} stopOpacity="0" />
         </RadialGradient>
       </Defs>

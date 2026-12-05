@@ -8,12 +8,12 @@ export const colors = {
   white: '#FFFFFF',
   background: '#F5F1EC',
   surface: '#FFFFFF',
-  surfaceElevated: '#EEE8E2',
-  border: '#E6DFDA',
-  borderSubtle: 'rgba(48, 38, 42, 0.06)',
+  surfaceElevated: '#ECE6DF',
+  border: '#E4DCD6',
+  borderSubtle: '#E6DFD9',
 
-  textPrimary: '#30262A',
-  textSecondary: '#665C60',
+  textPrimary: '#221B1E',
+  textSecondary: '#62585C',
   textMuted: '#786D71',
 
   // Neutral scale
@@ -155,15 +155,8 @@ export const typography = {
   },
 };
 
-// Use soft-elevated cards for related content, tinted panels for context, and burgundy for the primary focus.
+// Flat, crisp editorial surfaces on warm canvas; reserve elevation only for floating chrome (tab bar, toast, sheets).
 const surfaceBorder = { borderWidth: 1, borderColor: colors.border };
-const softCardShadow = {
-  shadowColor: colors.textPrimary,
-  shadowOffset: { width: 0, height: 3 },
-  shadowOpacity: 0.05,
-  shadowRadius: 10,
-  elevation: 2,
-};
 export const surfaces = {
   card: {
     borderWidth: 1,
@@ -171,24 +164,18 @@ export const surfaces = {
     borderRadius: borderRadius.xl,
     backgroundColor: colors.surface,
     padding: spacing.md,
-    ...softCardShadow,
   },
   feature: {
     borderRadius: borderRadius['2xl'],
     backgroundColor: colors.primary,
     padding: spacing.md,
-    shadowColor: colors.primaryDark,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.16,
-    shadowRadius: 14,
-    elevation: 4,
   },
   tint: {
     borderRadius: borderRadius.xl,
     backgroundColor: colors.primaryLight,
     padding: spacing.md,
     borderWidth: 1,
-    borderColor: 'rgba(132, 45, 62, 0.08)',
+    borderColor: colors.primaryBorder,
   },
   control: { ...surfaceBorder, borderRadius: borderRadius.lg, backgroundColor: colors.surface },
   pill: {
@@ -201,7 +188,7 @@ export const surfaces = {
     paddingVertical: spacing.sm,
   },
   selectedPill: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  icon: { borderRadius: borderRadius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  icon: { borderRadius: borderRadius.md, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
 };
 
 export const shadows = {
@@ -224,17 +211,21 @@ export const shadows = {
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
-    elevation: 2,
+    elevation: 1,
   },
   md: {
     shadowColor: colors.textPrimary,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.06,
     shadowRadius: 10,
-    elevation: 3,
+    elevation: 2,
   },
   card: {
-    ...softCardShadow,
+    shadowColor: 'transparent',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    elevation: 0,
   },
   lg: {
     shadowColor: colors.textPrimary,

@@ -17,15 +17,28 @@ import { hapticSelection } from '../../utils/haptics';
 import { getStudentNextStep, getStudentReadiness } from '../../utils/studentHome';
 import { borderRadius, colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
 
-function ShortcutTile({ icon, title, detail, onPress, iconBg = colors.primaryLight, iconColor = colors.primary, highlight = false }) {
+function BentoCard({ icon, title, detail, onPress, urgent = false, wide = false, accentIcon = false }) {
+  const iconColor = urgent || accentIcon ? colors.primary : colors.textPrimary;
   return <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${detail}`}
     onPress={() => { hapticSelection(); onPress(); }}
-    style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}>
-    <View style={[styles.tileIcon, { backgroundColor: iconBg }]}>
+    style={({ pressed }) => [styles.bentoCard, wide && styles.bentoWide, pressed && styles.bentoPressed]}>
+    {wide ? <>
       <AppIcon name={icon} size={21} color={iconColor} />
-    </View>
-    <Text numberOfLines={1} style={styles.tileTitle}>{title}</Text>
-    <Text numberOfLines={1} style={[styles.tileCaption, highlight && { color: iconColor, fontFamily: fonts.semiBold }]}>{detail}</Text>
+      <View style={styles.bentoWideCopy}>
+        <Text numberOfLines={1} style={styles.bentoTitle}>{title}</Text>
+        <Text numberOfLines={1} style={[styles.bentoDetail, urgent && styles.bentoUrgent]}>{detail}</Text>
+      </View>
+      <AppIcon name="next" size={18} color={colors.textMuted} />
+    </> : <>
+      <View style={styles.bentoTop}>
+        <AppIcon name={icon} size={21} color={iconColor} />
+        <AppIcon name="next" size={16} color={colors.textMuted} />
+      </View>
+      <View style={styles.bentoBottom}>
+        <Text numberOfLines={1} style={styles.bentoTitle}>{title}</Text>
+        <Text numberOfLines={1} style={[styles.bentoDetail, urgent && styles.bentoUrgent]}>{detail}</Text>
+      </View>
+    </>}
   </Pressable>;
 }
 
@@ -60,10 +73,12 @@ export default function StudentHomeScreen({ navigation }) {
 
   const portfolio = activity?.portfolio;
   const summary = portfolio?.summary;
-  const worksDetail = summary?.revision > 0 ? `${summary.revision} revisi`
-    : summary?.pending > 0 ? `${summary.pending} dinilai`
-      : summary?.approved > 0 ? `${summary.approved} disetujui` : 'Portofolio';
-  const modulesDetail = activity?.modules?.length ? `${activity.modules.length} materi` : 'AI Mentor';
+  const worksDetail = summary?.revision > 0 ? `${summary.revision} perlu revisi`
+    : summary?.pending > 0 ? `${summary.pending} menunggu nilai`
+      : summary?.approved > 0 ? `${summary.approved} disetujui guru` : 'Unggah portofolio';
+  const modulesDetail = activity?.modules?.length
+    ? `${activity.modules.length} materi siap dipelajari`
+    : 'Buka modul & latihan AI Mentor';
   const step = getStudentNextStep(portfolio, activity?.modules);
   const readiness = portfolio ? getStudentReadiness(user, portfolio) : null;
   const hasLoadError = activity && (!portfolio || !activity.modules);
@@ -84,16 +99,23 @@ export default function StudentHomeScreen({ navigation }) {
 
       <View style={styles.greetingBlock}>
         <Text accessibilityRole="header" style={styles.greeting}>{greeting}</Text>
-        {portfolio ? <FadeInView style={styles.statsStrip}>
-          <View style={[styles.statPill, { backgroundColor: colors.successBg }]}>
-            <Text style={[styles.statText, { color: colors.successText }]}>{portfolio.skills.length} skill tervalidasi</Text>
+        {portfolio ? <FadeInView style={styles.kpiStrip}>
+          <View style={styles.kpiItem}>
+            <Text style={styles.kpiValue}>{portfolio.skills.length}</Text>
+            <Text style={styles.kpiLabel}>Skill dinilai</Text>
           </View>
-          <View style={[styles.statPill, { backgroundColor: colors.accentWarm }]}>
-            <Text style={[styles.statText, { color: colors.accentWarmText }]}>{summary?.total || 0} karya</Text>
+          <View style={styles.kpiDivider} />
+          <View style={styles.kpiItem}>
+            <Text style={styles.kpiValue}>{summary?.total || 0}</Text>
+            <Text style={styles.kpiLabel}>Karya</Text>
           </View>
-          {activity?.modules ? <View style={[styles.statPill, { backgroundColor: colors.primaryLight }]}>
-            <Text style={[styles.statText, { color: colors.primary }]}>{activity.modules.length} materi</Text>
-          </View> : null}
+          {activity?.modules ? <>
+            <View style={styles.kpiDivider} />
+            <View style={styles.kpiItem}>
+              <Text style={styles.kpiValue}>{activity.modules.length}</Text>
+              <Text style={styles.kpiLabel}>Materi</Text>
+            </View>
+          </> : null}
         </FadeInView> : null}
       </View>
 
@@ -137,15 +159,14 @@ export default function StudentHomeScreen({ navigation }) {
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>Akses cepat</Text>
-        <View style={styles.tileGrid}>
-          <ShortcutTile icon="folder" title="Karya saya" detail={worksDetail} highlight={Boolean(summary?.revision)}
-            iconBg={colors.accentWarm} iconColor={colors.accentWarmText}
-            onPress={() => navigation.navigate('PortofolioTab', { view: 'projects', workStatus: '' })} />
-          <ShortcutTile icon="briefcase" title="Lamaran" detail="Status seleksi"
-            iconBg={colors.primaryLight} iconColor={colors.primary}
-            onPress={() => navigation.navigate('Eksplorasi', { view: 'applications' })} />
-          <ShortcutTile icon="book" title="Materi AI" detail={modulesDetail}
-            iconBg={colors.successBg} iconColor={colors.successText}
+        <View style={styles.bentoStack}>
+          <View style={styles.bentoRow}>
+            <BentoCard icon="folder" title="Karya saya" detail={worksDetail} urgent={Boolean(summary?.revision)}
+              onPress={() => navigation.navigate('PortofolioTab', { view: 'projects', workStatus: '' })} />
+            <BentoCard icon="briefcase" title="Lamaran" detail="Status & catatan"
+              onPress={() => navigation.navigate('Eksplorasi', { view: 'applications' })} />
+          </View>
+          <BentoCard icon="book" title="Materi belajar" detail={modulesDetail} wide accentIcon
             onPress={() => navigation.navigate('AIMentor')} />
         </View>
       </View>
@@ -175,15 +196,16 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.lg },
   topbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   topActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  greetingBlock: { gap: spacing.sm },
+  greetingBlock: { gap: 14 },
   greeting: typography.display,
-  statsStrip: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  statPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: borderRadius.full },
-  statText: { ...typography.bodySmall, fontWeight: '700' },
+  kpiStrip: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingTop: 2 },
+  kpiItem: { gap: 1 },
+  kpiValue: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 26, letterSpacing: -0.4, color: colors.textPrimary, fontVariant: ['tabular-nums'] },
+  kpiLabel: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: colors.textSecondary },
+  kpiDivider: { width: 1, height: 28, backgroundColor: colors.border },
   section: { gap: spacing.sm },
-  heading: { ...typography.titleSmall, fontWeight: '700' },
+  heading: { ...typography.titleSmall, fontFamily: fonts.bold },
   body: typography.bodyMedium,
-  caption: typography.bodySmall,
   feature: { ...surfaces.feature, gap: spacing.md, overflow: 'hidden' },
   watermark: { position: 'absolute', right: -14, top: -12, opacity: 0.08 },
   featurePressed: { backgroundColor: colors.primaryDark },
@@ -201,19 +223,37 @@ const styles = StyleSheet.create({
   readinessSegmentDone: { backgroundColor: colors.accentWarm },
   featureAction: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: 44, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   featureLabel: { ...typography.control, color: colors.primaryDark, flex: 1 },
-  loading: { ...surfaces.card, minHeight: 104, justifyContent: 'center' },
   loadError: { alignItems: 'flex-start' },
   rows: { ...surfaces.card, paddingVertical: spacing.xs },
-  tileGrid: { flexDirection: 'row', gap: spacing.sm },
-  tile: { ...surfaces.card, flex: 1, minHeight: 112, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, paddingHorizontal: 10, gap: 6 },
-  tileIcon: { width: 46, height: 46, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
-  tileTitle: { ...typography.control, fontSize: 13, textAlign: 'center' },
-  tileCaption: { ...typography.bodySmall, fontSize: 11, textAlign: 'center' },
-  tilePressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
+  bentoStack: { gap: 10 },
+  bentoRow: { flexDirection: 'row', gap: 10 },
+  bentoCard: {
+    ...surfaces.card,
+    flex: 1,
+    minHeight: 108,
+    justifyContent: 'space-between',
+    padding: 16,
+    gap: 14,
+  },
+  bentoWide: {
+    flex: 0,
+    minHeight: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 14,
+  },
+  bentoTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bentoBottom: { gap: 2 },
+  bentoWideCopy: { flex: 1, gap: 2 },
+  bentoTitle: { fontFamily: fonts.semiBold, fontSize: 15, lineHeight: 20, color: colors.textPrimary },
+  bentoDetail: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.textSecondary },
+  bentoUrgent: { color: colors.primary, fontFamily: fonts.semiBold },
+  bentoPressed: { backgroundColor: colors.surfaceElevated, transform: [{ scale: 0.985 }] },
   sectionHeader: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
   flex: { flex: 1, flexBasis: 115 },
   textAction: { minHeight: 44, justifyContent: 'center' },
   link: { ...typography.control, color: colors.primary },
-  skill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  score: { ...typography.titleSmall, color: colors.primary, fontWeight: '700' },
 });
