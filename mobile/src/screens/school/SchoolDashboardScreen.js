@@ -7,7 +7,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { colors, spacing, borderRadius } from '../../utils/theme';
 
 const shortcuts = [
-  ['Validasi', 'check', 'Verifikasi akun'],
+  ['Validasi', 'check', 'Verifikasi akun', { reviewStatus: 'pending', kind: '' }],
   ['SchoolApplications', 'briefcase', 'Pantau lamaran siswa'],
   ['Profil', 'user', 'Profil guru'],
 ];
@@ -22,8 +22,8 @@ export default function SchoolDashboardScreen({ navigation }) {
       <PrimaryButton title="Buka antrean karya" onPress={() => navigation.navigate('Karya', { reviewStatus: 'pending' })} />
     </View>
     <View style={styles.links}>
-      {shortcuts.map(([route, icon, label]) => <Pressable key={route} accessibilityRole="button"
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => navigation.navigate(route)}>
+      {shortcuts.map(([route, icon, label, params]) => <Pressable key={route} accessibilityRole="button"
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => navigation.navigate(route, params)}>
         <AppIcon name={icon} size={21} />
         <Text style={styles.label}>{label}</Text>
         <AppIcon name="next" size={18} color={colors.textMuted} />

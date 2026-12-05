@@ -14,7 +14,7 @@ async function detail(req, res) {
 async function queue(req, res) {
   const offset = Number(req.query.offset || 0);
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) throw v.problem(400, 'Halaman antrean tidak valid.');
-  res.json({ success: true, message: 'Antrean pemeriksaan.', data: await service.queue(req.user, req.query.status || 'pending', offset) });
+  res.json({ success: true, message: 'Antrean pemeriksaan.', data: await service.queue(req.user, req.query.status || 'pending', offset, req.query.kind) });
 }
 async function review(req, res) {
   res.json({ success: true, message: 'Keputusan pemeriksaan tersimpan.', data: await service.review(req.user.id, v.id(req.params.id), req.body) });

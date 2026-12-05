@@ -8,7 +8,8 @@ const caseQuery = `SELECT r.*, s.nama_sekolah, s.submitted_by AS school_owner, s
   st.jurusan AS student_major, st.kelas AS student_class, st.nisn AS student_nisn,
   related_school.nama_sekolah AS related_school,
   t.nama_lengkap AS teacher_name, m.sekolah_id AS teacher_school, m.posisi,
-  m.teacher_id, u.email AS applicant_email, i.is_active AS industry_active
+  m.teacher_id, u.email AS applicant_email, i.is_active AS industry_active,
+  (SELECT COALESCE(MAX(e.id),0) FROM verification_events e WHERE e.request_id=r.id) AS review_event_id
   FROM verification_requests r
   JOIN users u ON u.id=r.applicant_user_id
   LEFT JOIN schools s ON s.id=r.sekolah_id
@@ -45,8 +46,9 @@ async function detail(user, requestId) {
   return { ...data, has_evidence: Boolean(evidence_path), can_review: canReview(user, request), history };
 }
 
-async function queue(user, status, offset = 0) {
+async function queue(user, status, offset = 0, kind) {
   if (!['pending', 'approved', 'needs_revision', 'rejected'].includes(status)) throw v.problem(400, 'Status antrean tidak valid.');
+  if (kind !== undefined && !['student', 'teacher'].includes(kind)) throw v.problem(400, 'Jenis pengajuan tidak valid.');
   let where, params;
   if (user.role === 'admin') {
     where = '(r.sekolah_id IS NOT NULL OR r.industri_id IS NOT NULL)';
@@ -55,24 +57,28 @@ async function queue(user, status, offset = 0) {
     where = user.posisi === 'koordinator' ? '(st.sekolah_id=? OR (m.sekolah_id=? AND m.posisi=\'guru\'))' : 'st.sekolah_id=?';
     params = user.posisi === 'koordinator' ? [status, user.id, user.profile.sekolah_id, user.profile.sekolah_id] : [status, user.id, user.profile.sekolah_id];
   } else throw v.problem(403, 'Anda tidak memiliki akses antrean pemeriksaan.');
+  const kindFilter = kind === 'student' ? ' AND r.siswa_id IS NOT NULL' : kind === 'teacher' ? ' AND r.membership_id IS NOT NULL' : '';
   // LIMIT menggunakan bilangan yang telah divalidasi, tidak berasal dari string SQL pengguna.
-  const [rows] = await pool.execute(caseQuery + ` WHERE r.status=? AND r.applicant_user_id<>? AND ${where}
+  const [rows] = await pool.execute(caseQuery + ` WHERE r.status=? AND r.applicant_user_id<>? AND ${where}${kindFilter}
     ORDER BY r.submitted_at,r.id LIMIT 30 OFFSET ${offset}`, params);
   return rows.map(({ evidence_path, ...r }) => ({ id: r.id, status: r.status,
     title: r.nama_sekolah || r.nama_industri || r.teacher_name || r.student_name || 'Profil belum lengkap',
     kind: r.sekolah_id ? 'school' : r.industri_id ? 'industry' : r.membership_id ? 'teacher' : 'student',
-    applicant_email: r.applicant_email, has_evidence: Boolean(evidence_path) }));
+    applicant_email: r.applicant_email, student_class: r.student_class, has_evidence: Boolean(evidence_path) }));
 }
 
 async function review(userId, requestId, body) {
   if (!['approved', 'needs_revision', 'rejected'].includes(body.status)) throw v.problem(400, 'Keputusan tidak valid.');
   const note = v.text(body.note, 'Catatan pemeriksaan', 2000);
+  const eventId = body.expectedEventId;
+  if (eventId !== undefined && (!Number.isSafeInteger(eventId) || eventId < 0)) throw v.problem(400, 'Versi pengajuan tidak valid.');
   return v.transaction(pool, async db => {
     await db.execute('SELECT id FROM verification_requests WHERE id=? FOR UPDATE', [requestId]);
     const user = await getIdentity(userId, db);
     const request = await getCase(requestId, db);
     if (!canReview(user, request)) throw v.problem(403, 'Pengajuan ini bukan kewenangan Anda.');
     if (request.status !== 'pending') throw v.problem(409, 'Pengajuan sudah diproses atau belum diajukan ulang.');
+    if (eventId !== undefined && Number(request.review_event_id) !== eventId) throw v.problem(409, 'Data pengajuan sudah berubah. Muat ulang dan periksa data terbaru.');
     if (body.status === 'approved' && ['school', 'industry'].includes(request.kind) && !request.evidence_path) {
       throw v.problem(400, 'Periksa bukti institusi dan kewenangan perwakilan sebelum menyetujui.');
     }

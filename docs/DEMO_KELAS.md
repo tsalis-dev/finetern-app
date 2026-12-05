@@ -104,7 +104,7 @@ Versi UI terbaru membuka layar perkenalan saat sesi kosong. Tekan Masuk, pilih S
 5. **Keluar dan masuk sebagai guru.** Dari Beranda pilih **Buka antrean karya** dan buka pengajuan di filter **Menunggu**. Periksa buktinya, pilih **Beri penilaian**, lalu **Setujui karya**. Isi catatan dan nilai **85**, kemudian pilih **Simpan keputusan** dan konfirmasi. Ini adalah penilaian simulasi kelas.
 6. **Kembali sebagai siswa.** Buka ulang lowongan utama. Nilai API kini 85 dan kecocokan 100%. Setujui pembagian bukti yang relevan, lalu lamar.
 7. **Masuk sebagai industri.** Buka pelamar, profil dan karya yang dibagikan, lalu catat seleksi. Tersedia pula lamaran contoh pada **Frontend Intern (Demo — contoh seleksi)** yang sudah berstatus ditinjau.
-8. Jika masih ada waktu, sebagai guru buka Verifikasi Akun dan setujui **Raka (Demo Pending)** untuk menunjukkan verifikasi siswa.
+8. Jika masih ada waktu, buka **Verifikasi akun** sebagai guru, lalu buka **Raka (Demo Pending)** dari filter **Menunggu**. Periksa identitasnya, pilih **Periksa pengajuan → Setujui pengajuan**, isi catatan, dan konfirmasi penyimpanan. Koordinator juga dapat memakai filter **Siswa** untuk menemukan pengajuan tersebut.
 
 Alternatif demo singkat: buka lamaran **Frontend Intern (Demo — contoh seleksi)** yang berstatus dalam proses untuk menunjukkan status seleksi dan akses industri ke bukti terkait. Lowongan **UI Mobile Intern (Demo — siap melamar)** memiliki judul data contoh lama. Lamaran pada lowongan itu sudah ditarik dan tercatat sebagai sudah dilamar, sehingga gunakan lowongan utama setelah penilaian guru untuk memperagakan pengiriman lamaran baru.
 

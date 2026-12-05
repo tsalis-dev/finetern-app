@@ -193,6 +193,32 @@ test('HTTP registration, authentication and school verification hierarchy', asyn
       assert.equal((await call(`/verification/${request}/resubmit`, 'PATCH', { nama: 'Ulang', jurusan: 'RPL', kelas: 'XII' }, pending.token)).status, 409);
     });
 
+    await t.test('queue filters respect school roles and decisions match the data the reviewer opened', async () => {
+      const schoolId = founder.user.profile.sekolah_id;
+      const newTeacher = (await signup('queue-teacher@example.invalid', { role: 'sekolah', schoolId })).data;
+      const newStudent = (await signup('queue-student@example.invalid', { role: 'siswa', schoolId, jurusan: 'RPL', kelas: 'XI' })).data;
+      const teacherId = newTeacher.user.verification[0].id;
+      const studentId = newStudent.user.verification[0].id;
+      const queue = (kind, token) => call(`/verification/queue?status=pending&kind=${kind}`, 'GET', null, token);
+      assert.deepEqual((await queue('teacher', founder.token)).data.map(item => item.id), [teacherId]);
+      assert.deepEqual((await queue('teacher', teacher.token)).data, []);
+      const students = (await queue('student', founder.token)).data;
+      assert.deepEqual(students.map(item => item.id), [studentId]);
+      assert.equal(students[0].student_class, 'XI');
+      assert.equal((await queue('other', founder.token)).status, 400);
+
+      const path = `/verification/${studentId}`;
+      const before = (await call(path, 'GET', null, teacher.token)).data;
+      assert.equal((await call(path + '/resubmit', 'PATCH', { nama: 'Siswa yang diperbarui', jurusan: 'RPL', kelas: 'XII' }, newStudent.token)).status, 200);
+      const approve = expectedEventId => call(path + '/review', 'POST', { status: 'approved', note: 'Identitas diperiksa.', expectedEventId }, teacher.token);
+      assert.equal((await approve(before.review_event_id)).status, 409);
+      const updated = (await call(path, 'GET', null, teacher.token)).data;
+      assert.equal(updated.status, 'pending');
+      assert.equal(updated.student_class, 'XII');
+      assert.notEqual(updated.review_event_id, before.review_event_id);
+      assert.equal((await approve(updated.review_event_id)).status, 200);
+    });
+
     await t.test('JWT claims cannot override database role and inactive access takes effect immediately', async () => {
       const forgedRole = jwt.sign({ role: 'admin' }, process.env.JWT_SECRET, { subject: String(student.user.id), algorithm: 'HS256', audience: 'finetern-app', issuer: 'finetern-api', expiresIn: '1h' });
       assert.equal((await call('/verification/queue', 'GET', null, forgedRole)).status, 403);

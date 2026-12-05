@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 5 Desember 2026. Fokus saat ini adalah pemeriksaan karya oleh guru. Tahap 6 menunggu perintah eksplisit pemilik.
+Diperbarui 5 Desember 2026. Fokus saat ini adalah verifikasi akun sekolah. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -67,7 +67,7 @@ Aturan yang dipertahankan: `can_withdraw`, `can_review`, dan `can_view_evidence`
 1. **Profil siswa sudah diterapkan.** Tab Profil mendahulukan identitas singkat dan tombol Edit profil. Biodata dan data terverifikasi memiliki bagian sendiri. Siswa aktif dapat mengubah biodata, memilih atau mengganti foto, dan menghapus foto. Foto JPG/PNG maksimal 2 MB tersimpan privat. Form menampilkan pratinjau, umpan balik simpan, dan konfirmasi saat meninggalkan perubahan. Foto juga tampil pada pintasan profil di Beranda. Lihat [migrasi database](../database/README.md).
 2. **Beranda siswa sudah diperbarui.** Satu tindakan utama mengikuti prioritas perbaikan karya, materi siap baca dengan latihan yang belum lulus, pengajuan karya pertama, lalu cari lowongan. Akses cepat membuka Karya saya, Lamaran saya di dalam Magang, serta riwayat Materi belajar. Keterampilan yang dinilai guru muncul sebagai ringkasan di bawahnya.
 3. **Lowongan, Karya siswa, dan Materi belajar sudah diperbarui.** Riwayat belajar lebih singkat, target lowongan dan pilihan membuat atau membuka materi tampil berdekatan, dan modul terbagi menjadi Materi, Latihan, serta Mini proyek.
-4. **Guru dan industri:** Beranda guru, antrean karya, dan proses penilaian sudah diperbarui. Berikutnya periksa alur verifikasi akun dan pemantauan lamaran guru, lalu alur industri.
+4. **Guru dan industri:** Beranda guru, antrean karya, penilaian, dan verifikasi akun sudah diperbarui. Berikutnya periksa pemantauan lamaran guru, lalu alur industri.
 5. **Pengaturan dan fitur pendukung:** kerjakan setelah perbaikan alur utama selesai, sesuai arahan pemilik. Rincian fungsi dan prioritasnya dibahas pada putaran Pengaturan.
 
 Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implementasikan lingkup kecil → pemeriksaan sesuai perubahan → commit dan push `develop`. Pengujian siklus penuh serta APK tetap ditunda.
@@ -110,3 +110,8 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 
 - 50 tes mobile, 9 tes backend portofolio, dan bundling Android lulus. Tes komponen mencakup perpindahan antara bukti dan penilaian, catatan yang tetap terisi, nilai hanya saat menyetujui, pengiriman ganda, konflik versi karya, serta akses siswa ke formulir pengajuan. Tes backend memakai database uji terpisah untuk memeriksa keputusan, riwayat bukti, dan nilai keterampilan.
 - Pada emulator Android dengan akun koordinator demo, pintasan Beranda membuka kembali filter Menunggu setelah melihat karya Disetujui. Karya demo menampilkan bukti sebelum penilaian. Kolom nilai muncul saat memilih Setujui dan tersembunyi saat memilih Minta perbaikan. Setelah konfirmasi dibatalkan, karya tetap ada di antrean Menunggu.
+
+## Validasi verifikasi akun sekolah
+
+- 52 tes mobile, 12 tes backend autentikasi dan verifikasi, serta bundling Android lulus. Tes mencakup batas akses masing-masing peran, filter Siswa dan Guru, konflik ketika pengajuan diperbarui, pengiriman keputusan ganda, serta akses pengaju ke formulir perbaikannya.
+- Pada emulator Android dengan akun koordinator demo, filter Siswa menampilkan pengajuan Raka beserta kelasnya, dan filter Guru menampilkan Pak Bima saat status Disetujui. Pengajuan yang selesai tampil dengan status dan catatan pemeriksa. Dialog Minta perbaikan menampilkan nama dan dampak keputusan. Pengajuan Raka tetap Menunggu setelah dialog dibatalkan, dan pintasan Beranda mengembalikan antrean ke Menunggu dan Semua. Penyimpanan diuji pada database uji.
