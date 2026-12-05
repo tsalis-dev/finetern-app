@@ -101,6 +101,7 @@ export default function SettingsScreen({ navigation }) {
       {user.canUseApp ? <PrimaryButton title={sharing.label} variant="outline"
         onPress={() => navigation.navigate(...sharing.destination)} /> : null}
     </View> : null}
+    <PrimaryButton title="Pusat Bantuan" variant="secondary" onPress={() => navigation.navigate('Help')} />
   </FormScreen>;
 }
 

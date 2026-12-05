@@ -35,6 +35,9 @@ export default function LoginScreen({ route, navigation }) {
     {error ? <View style={styles.errorBox}><Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text></View> : null}
     <PrimaryButton title="Masuk" onPress={submit} loading={busy} style={styles.button} />
     <View style={styles.register}><Text style={styles.note}>Belum punya akun?</Text><Pressable accessibilityRole="button" accessibilityLabel="Daftar akun" onPress={() => navigation.navigate('Register', { role })} disabled={busy} style={styles.registerLink}><Text style={styles.link}>Daftar sekarang</Text><AppIcon name="arrow" size={16} /></Pressable></View>
+    <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Help')} disabled={busy} style={styles.help}>
+      <Text style={styles.link}>Bantuan masuk</Text>
+    </Pressable>
   </AuthLayout>;
 }
 const styles = StyleSheet.create({
@@ -48,6 +51,7 @@ const styles = StyleSheet.create({
   note: typography.bodyMedium,
   register: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 5 },
   registerLink: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, paddingHorizontal: 4 },
+  help: { alignSelf: 'center', justifyContent: 'center', minHeight: 44, paddingHorizontal: spacing.sm },
   errorBox: { ...surfaces.tint, backgroundColor: colors.errorBg },
   error: { ...typography.bodyMedium, color: colors.dangerText },
 });

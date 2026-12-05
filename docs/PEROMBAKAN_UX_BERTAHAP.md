@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 5 Desember 2026. Putaran terbaru menambahkan Pengaturan untuk siswa, guru, dan industri. Tahap 6 menunggu perintah eksplisit pemilik.
+Diperbarui 5 Desember 2026. Putaran terbaru menambahkan Pusat Bantuan untuk siswa, guru, dan industri. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -137,3 +137,10 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 - Pengaturan dibuka dari Profil atau layar Status verifikasi. Konfirmasi kata sandi baru dilakukan setelah aplikasi memeriksa format dan server memeriksa sandi saat ini. Setelah tersimpan, versi sesi naik dan semua perangkat perlu masuk kembali.
 - Tanda belum dibaca di lonceng dapat diaktifkan atau dinonaktifkan per akun. Riwayat dan status baca tersedia melalui Aktivitas. Bagian Privasi menjelaskan akses data dan menyediakan pintasan ke lamaran bagi akun yang sudah terverifikasi.
 - 58 tes backend, 57 tes mobile, dan bundling Android lulus. Tes basis data terpisah mencakup penggantian sandi ketiga peran, percobaan perubahan bersamaan, penolakan token lama, hingga penyimpanan preferensi tanpa mengubah riwayat Aktivitas. Di emulator, sakelar siswa menyimpan kedua keadaan ke server dan formulir menampilkan pesan saat sandi lama kosong. Pintasan privasi dari profil industri membuka tab Pelamar.
+
+## Pusat Bantuan
+
+- Pusat Bantuan dibuka dari Pengaturan atau Status verifikasi. Bantuan masuk menyediakan panduan untuk pengguna sebelum masuk. Pencarian mencakup judul, isi jawaban, dan kata kunci yang tersimpan di aplikasi.
+- Topik mengikuti peran siswa, guru, atau industri. Pintasan membuka layar yang sudah tersedia, termasuk Magang, antrean karya, dan Pelamar. Akun yang sedang diperiksa dapat memakai pintasan terkait akun, seperti Status verifikasi dan Aktivitas.
+- 61 tes mobile dan bundling Android lulus. Di emulator, Bantuan masuk tampil sebelum login. Pencarian siswa menemukan topik kecocokan dan membuka tab Magang. Pintasan guru membuka antrean Bukti karya dengan filter Menunggu, sedangkan pintasan industri membuka tab Pelamar.
+- Di emulator, akun yang menunggu bisa membaca jawaban tanpa pintasan ke alur yang masih terkunci. Tombol Hapus pencarian memulihkan daftar setelah hasil kosong dan pintasan verifikasi kembali ke halaman Status verifikasi.

@@ -29,6 +29,7 @@ export default function VerificationStatusScreen({ navigation }) {
     {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}
     <PrimaryButton title="Periksa status terbaru" onPress={reload} loading={busy} />
     {!user?.canUseApp ? <PrimaryButton title="Pengaturan" variant="secondary" onPress={() => navigation.navigate('AccountSettings')} /> : null}
+    {!user?.canUseApp ? <PrimaryButton title="Pusat Bantuan" variant="secondary" onPress={() => navigation.navigate('Help')} /> : null}
     <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => logout().catch(failure => setError(failure.message))} />
   </FormScreen>;
 }

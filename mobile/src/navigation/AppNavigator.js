@@ -28,6 +28,7 @@ import LearningModuleScreen from '../screens/learning/LearningModuleScreen';
 import ActivityScreen from '../screens/activity/ActivityScreen';
 import SettingsScreen from '../screens/settings/SettingsScreen';
 import ChangePasswordScreen from '../screens/settings/ChangePasswordScreen';
+import HelpScreen from '../screens/help/HelpScreen';
 
 const Stack = createNativeStackNavigator();
 const navigationTheme = {
@@ -65,6 +66,7 @@ export default function AppNavigator() {
           : user.role === 'sekolah' ? <Stack.Screen name="SchoolRoot" component={SchoolTabs} />
             : user.role === 'industri' ? <Stack.Screen name="IndustryRoot" component={IndustryTabs} />
               : <Stack.Screen name="StudentRoot" component={StudentTabs} />}
+      {!isAuthenticated || user.role !== 'admin' ? <Stack.Screen name="Help" component={HelpScreen} /> : null}
       {isAuthenticated ? <>
         {user.role !== 'admin' ? <>
           <Stack.Screen name="Activity" component={ActivityScreen} />
