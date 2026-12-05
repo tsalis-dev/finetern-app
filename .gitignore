@@ -23,6 +23,8 @@ backend/.env
 mobile/.expo/
 dist/
 web-build/
+.playwright-cli/
+output/playwright/
 *.orig.*
 
 # Android / Native Artifacts
@@ -34,6 +36,12 @@ web-build/
 # Uploaded media (keep folder structure, exclude files)
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Local database snapshots may contain account and student data
+database/backups/
+backend/private-verifications/
+backend/private-portfolios/
+backend/.local/
 
 # Local AI Skills & Internal Documentations (Do not push to GitHub)
 .agents/

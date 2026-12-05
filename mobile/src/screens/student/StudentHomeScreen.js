@@ -1,247 +1,163 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing, borderRadius, shadows } from '../../utils/theme';
-import ScreenHeader from '../../components/common/ScreenHeader';
+import { useFocusEffect } from '@react-navigation/native';
+import AppIcon from '../../components/common/AppIcon';
+import BrandLogo from '../../components/common/BrandLogo';
+import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
+import api from '../../api/axiosClient';
+import { getStudentNextStep } from '../../utils/studentHome';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
+
+function Shortcut({ icon, title, detail, onPress }) {
+  return <Pressable accessibilityRole="button" onPress={onPress}
+    style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}>
+    <View style={styles.shortcutIcon}><AppIcon name={icon} size={21} /></View>
+    <View style={styles.shortcutCopy}>
+      <Text style={styles.shortcutTitle}>{title}</Text>
+      <Text style={styles.caption}>{detail}</Text>
+    </View>
+    <AppIcon name="next" size={18} color={colors.textMuted} />
+  </Pressable>;
+}
 
 export default function StudentHomeScreen({ navigation }) {
-  const { user } = useAuthStore();
+  const name = useAuthStore(state => state.user?.nama);
+  const firstName = name?.trim().split(/\s+/)[0] || 'Siswa';
+  const [activity, setActivity] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const request = useRef(null);
 
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScreenHeader
-        title={`Halo, ${user?.nama?.split(' ')[0] || 'Siswa'}! 👋`}
-        subtitle={`${user?.sekolah || 'SMKN 1 Bandung'} • ${user?.jurusan || 'RPL'}`}
-      />
+  const load = useCallback(async () => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    const options = { signal: controller.signal };
+    const [works, lessons] = await Promise.allSettled([
+      api.get('/portfolios/mine', options),
+      api.get('/ai/modules', options),
+    ]);
+    if (controller.signal.aborted) return;
+    setActivity({
+      portfolio: works.status === 'fulfilled' ? works.value.data : null,
+      modules: lessons.status === 'fulfilled' ? lessons.value.data.items : null,
+    });
+    setLoading(false);
+  }, []);
+  useFocusEffect(useCallback(() => {
+    load();
+    return () => request.current?.abort();
+  }, [load]));
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Banner Status Portofolio */}
-        <View style={styles.portfolioBanner}>
-          <View style={styles.bannerInfo}>
-            <Text style={styles.bannerBadge}>SIAP MAGANG</Text>
-            <Text style={styles.bannerTitle}>Portofolio & Bukti Karya</Text>
-            <Text style={styles.bannerSubtitle}>
-              3 dari 5 keahlian mikro Anda telah divalidasi oleh Guru Pembimbing.
-            </Text>
+  const portfolio = activity?.portfolio;
+  const summary = portfolio?.summary;
+  const worksDetail = summary?.revision > 0 ? summary.revision + ' perlu perbaikan'
+    : summary?.pending > 0 ? summary.pending + ' menunggu penilaian'
+      : summary?.approved > 0 ? summary.approved + ' disetujui guru' : 'Lihat pengajuan dan penilaian';
+  const step = getStudentNextStep(portfolio, activity?.modules);
+  const hasLoadError = activity && (!portfolio || !activity.modules);
+
+  return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <ScrollView contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={loading && activity !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
+      <View style={styles.topbar}>
+        <BrandLogo size={30} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Buka profil" onPress={() => navigation.navigate('Profil')}>
+          <StudentAvatar size={44} />
+        </Pressable>
+      </View>
+
+      <Text accessibilityRole="header" style={styles.greeting}>Halo, {firstName}.</Text>
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Langkah berikutnya</Text>
+        {loading ? <View style={styles.loading}>
+          <Text accessibilityLiveRegion="polite" style={styles.body}>Memeriksa aktivitasmu…</Text>
+        </View> : <Pressable accessibilityRole="button" onPress={() => navigation.navigate(...step.destination)}
+          style={({ pressed }) => [styles.feature, pressed && styles.featurePressed]}>
+          <View style={styles.featureMain}>
+            <View style={styles.featureIcon}><AppIcon name={step.icon} size={23} color={colors.white} /></View>
+            <View style={styles.featureCopy}>
+              <Text style={styles.featureTitle}>{step.title}</Text>
+              <Text style={styles.featureDetail}>{step.detail}</Text>
+            </View>
           </View>
-          <View style={styles.gaugeContainer}>
-            <Text style={styles.gaugeValue}>85%</Text>
-            <Text style={styles.gaugeLabel}>Valid</Text>
+          <View style={styles.featureAction}>
+            <Text style={styles.featureLabel}>{step.action}</Text>
+            <AppIcon name="arrow" size={19} />
           </View>
+        </Pressable>}
+        {!loading && hasLoadError ? <View style={styles.loadError}>
+          <Text accessibilityLiveRegion="polite" style={styles.body}>Sebagian aktivitas belum dapat dimuat.</Text>
+          <Pressable accessibilityRole="button" style={styles.textAction} onPress={load}>
+            <Text style={styles.link}>Coba lagi</Text>
+          </Pressable>
+        </View> : null}
+      </View>
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Akses cepat</Text>
+        <View style={styles.rows}>
+          <Shortcut icon="folder" title="Karya saya" detail={worksDetail}
+            onPress={() => navigation.navigate('PortofolioTab', { view: 'projects', workStatus: '' })} />
+          <Shortcut icon="briefcase" title="Lamaran saya" detail="Cek status dan catatan seleksi"
+            onPress={() => navigation.navigate('Eksplorasi', { view: 'applications' })} />
+          <Shortcut icon="book" title="Materi belajar" detail="Buka riwayat materi dan latihan"
+            onPress={() => navigation.navigate('AIMentor')} />
         </View>
+      </View>
 
-        {/* Section: Keahlian Tervalidasi */}
+      {portfolio ? <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Micro-Skills Tervalidasi</Text>
-          <Pressable onPress={() => navigation.navigate('PortofolioTab')}>
-            <Text style={styles.sectionLink}>Lihat Semua</Text>
+          <Text accessibilityRole="header" style={[styles.heading, styles.flex]}>Keterampilan yang dinilai guru</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Lihat semua keterampilan" style={styles.textAction}
+            onPress={() => navigation.navigate('PortofolioTab', { view: 'skills' })}>
+            <Text style={styles.link}>Lihat semua</Text>
           </Pressable>
         </View>
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.skillScroll}>
-          {[
-            { name: 'React Native UI Slicing', score: '85%', valid: true },
-            { name: 'RESTful API Integration', score: '80%', valid: true },
-            { name: 'Git Collaboration', score: '75%', valid: true },
-            { name: 'Zustand State', score: '60%', valid: false },
-          ].map((skill, index) => (
-            <View key={index} style={[styles.skillChip, !skill.valid && styles.skillChipPending]}>
-              <Text style={styles.skillName}>{skill.name}</Text>
-              <View style={styles.skillScoreRow}>
-                <Text style={styles.skillScore}>{skill.score}</Text>
-                <Text style={[styles.skillStatus, { color: skill.valid ? colors.success : colors.warning }]}>
-                  {skill.valid ? '✓ Tervalidasi' : '⏳ Pending'}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </ScrollView>
-
-        {/* Section: Rekomendasi Lowongan Teratas */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Rekomendasi Magang Presisi</Text>
-          <Pressable onPress={() => navigation.navigate('LowonganTab')}>
-            <Text style={styles.sectionLink}>Eksplorasi</Text>
-          </Pressable>
-        </View>
-
-        {/* Vacancy Card 1 */}
-        <View style={styles.vacancyCard}>
-          <View style={styles.cardTopRow}>
-            <View style={styles.companyInfo}>
-              <Text style={styles.vacancyTitle}>Junior Mobile React Native Intern</Text>
-              <Text style={styles.companyName}>PT Digital Kreatif Nusantara • Bandung</Text>
-            </View>
-            <View style={styles.matchRateBadge}>
-              <Text style={styles.matchRateNumber}>94%</Text>
-              <Text style={styles.matchRateLabel}>MATCH</Text>
-            </View>
-          </View>
-
-          <Text style={styles.vacancyDesc} numberOfLines={2}>
-            Slicing layout Figma ke React Native dan integrasi REST API backend. Kuota: 2 siswa.
-          </Text>
-
-          <View style={styles.tagRow}>
-            <View style={styles.matchedTag}><Text style={styles.matchedTagText}>✓ React Native</Text></View>
-            <View style={styles.matchedTag}><Text style={styles.matchedTagText}>✓ REST API</Text></View>
-            <View style={styles.optionalTag}><Text style={styles.optionalTagText}>Zustand (Nilai Tambah)</Text></View>
-          </View>
-
-          <Pressable
-            onPress={() => navigation.navigate('LowonganTab')}
-            style={({ pressed }) => [styles.applyButton, pressed && { opacity: 0.8 }]}
-          >
-            <Text style={styles.applyButtonText}>Lihat Detail & Ajukan Lamaran</Text>
-          </Pressable>
-        </View>
-
-        {/* AI Mentor Callout */}
-        <View style={styles.aiCalloutCard}>
-          <View style={styles.aiBadge}><Text style={styles.aiBadgeText}>AI LEARNING RECOMMENDER</Text></View>
-          <Text style={styles.aiTitle}>Tutup Kesenjangan Skill dengan AI</Text>
-          <Text style={styles.aiDesc}>
-            Dapatkan modul belajar adaptif & kuis 15 menit dari Google Gemini untuk meningkatkan skor Match Rate Anda.
-          </Text>
-          <Pressable
-            onPress={() => navigation.navigate('AIMentorTab')}
-            style={styles.aiButton}
-          >
-            <Text style={styles.aiButtonText}>Buka AI Mentor</Text>
-          </Pressable>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
+        {portfolio.skills.length ? <View style={styles.rows}>
+          {portfolio.skills.slice(0, 3).map(skill => <View key={skill.id} style={styles.skill}>
+            <Text style={[styles.body, styles.flex]}>{skill.nama_skill}</Text>
+            <Text style={styles.score}>{skill.proficiency}<Text style={styles.caption}>/100</Text></Text>
+          </View>)}
+        </View> : <Text style={styles.body}>Belum ada keterampilan yang dinilai.</Text>}
+      </View> : null}
+    </ScrollView>
+  </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.background },
-  scrollContent: { padding: spacing.md },
-  portfolioBanner: {
-    backgroundColor: colors.primary,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md + 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.lg,
-    ...shadows.card,
-  },
-  bannerInfo: { flex: 1, paddingRight: spacing.sm },
-  bannerBadge: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignSelf: 'flex-start',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: borderRadius.full,
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: '800',
-    marginBottom: spacing.xs,
-  },
-  bannerTitle: { fontSize: 18, fontWeight: '700', color: colors.white },
-  bannerSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.85)', marginTop: 4, lineHeight: 16 },
-  gaugeContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gaugeValue: { fontSize: 18, fontWeight: '800', color: colors.primary },
-  gaugeLabel: { fontSize: 10, fontWeight: '600', color: colors.textSecondary },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm + 2,
-  },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
-  sectionLink: { fontSize: 13, fontWeight: '600', color: colors.primary },
-  skillScroll: { marginBottom: spacing.lg },
-  skillChip: {
-    backgroundColor: colors.white,
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginRight: spacing.sm,
-    width: 170,
-    ...shadows.subtle,
-  },
-  skillChipPending: { backgroundColor: colors.surfaceElevated },
-  skillName: { fontSize: 13, fontWeight: '600', color: colors.textPrimary, height: 36 },
-  skillScoreRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
-  skillScore: { fontSize: 14, fontWeight: '700', color: colors.textPrimary },
-  skillStatus: { fontSize: 11, fontWeight: '600' },
-  vacancyCard: {
-    backgroundColor: colors.white,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.md,
-    ...shadows.card,
-  },
-  cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  companyInfo: { flex: 1, paddingRight: spacing.sm },
-  vacancyTitle: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
-  companyName: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
-  matchRateBadge: {
-    backgroundColor: colors.roleSchoolBg,
-    borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-  },
-  matchRateNumber: { fontSize: 16, fontWeight: '800', color: colors.success },
-  matchRateLabel: { fontSize: 9, fontWeight: '800', color: colors.success },
-  vacancyDesc: { fontSize: 13, color: colors.textSecondary, marginVertical: spacing.sm, lineHeight: 18 },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: spacing.md },
-  matchedTag: { backgroundColor: colors.roleStudentBg, paddingHorizontal: 8, paddingVertical: 4, borderRadius: borderRadius.sm },
-  matchedTagText: { fontSize: 11, color: colors.primary, fontWeight: '600' },
-  optionalTag: { backgroundColor: colors.surfaceElevated, paddingHorizontal: 8, paddingVertical: 4, borderRadius: borderRadius.sm },
-  optionalTagText: { fontSize: 11, color: colors.textSecondary, fontWeight: '500' },
-  applyButton: {
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: borderRadius.md,
-    paddingVertical: spacing.sm + 2,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  applyButtonText: { fontSize: 13, fontWeight: '600', color: colors.primary },
-  aiCalloutCard: {
-    backgroundColor: '#FAF5FF',
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: '#E9D5FF',
-    marginTop: spacing.sm,
-    marginBottom: spacing.xl,
-  },
-  aiBadge: {
-    backgroundColor: '#7C3AED',
-    alignSelf: 'flex-start',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: borderRadius.full,
-    marginBottom: spacing.xs,
-  },
-  aiBadgeText: { color: colors.white, fontSize: 9, fontWeight: '800' },
-  aiTitle: { fontSize: 15, fontWeight: '700', color: '#581C87' },
-  aiDesc: { fontSize: 12, color: '#6B21A8', marginVertical: spacing.xs, lineHeight: 17 },
-  aiButton: {
-    backgroundColor: '#7C3AED',
-    borderRadius: borderRadius.md,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  aiButtonText: { color: colors.white, fontSize: 13, fontWeight: '600' },
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.lg },
+  topbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  greeting: typography.display,
+  section: { gap: spacing.sm },
+  heading: { ...typography.titleSmall, fontWeight: '700' },
+  body: typography.bodyMedium,
+  caption: typography.bodySmall,
+  feature: { ...surfaces.feature, gap: spacing.md },
+  featurePressed: { backgroundColor: colors.primaryDark },
+  featureMain: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  featureIcon: { width: 42, height: 42, borderRadius: borderRadius.md, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
+  featureCopy: { flex: 1, gap: spacing.xs },
+  featureTitle: { ...typography.titleMedium, color: colors.white },
+  featureDetail: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
+  featureAction: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: 44, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  featureLabel: { ...typography.control, color: colors.primaryDark, flex: 1 },
+  loading: { ...surfaces.card, minHeight: 104, justifyContent: 'center' },
+  loadError: { alignItems: 'flex-start' },
+  rows: { ...surfaces.card, paddingVertical: spacing.xs },
+  shortcut: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 65, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  shortcutIcon: { ...surfaces.icon, width: 36, height: 36 },
+  shortcutCopy: { flex: 1, gap: 2 },
+  shortcutTitle: typography.titleSmall,
+  pressed: { opacity: 0.65 },
+  sectionHeader: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
+  flex: { flex: 1, flexBasis: 115 },
+  textAction: { minHeight: 44, justifyContent: 'center' },
+  link: { ...typography.control, color: colors.primary },
+  skill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  score: { ...typography.titleSmall, color: colors.primary, fontWeight: '700' },
 });

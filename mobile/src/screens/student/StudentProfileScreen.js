@@ -1,114 +1,99 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing, borderRadius, shadows } from '../../utils/theme';
-import ScreenHeader from '../../components/common/ScreenHeader';
+import AppIcon from '../../components/common/AppIcon';
 import PrimaryButton from '../../components/common/PrimaryButton';
+import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
-export default function StudentProfileScreen() {
-  const { user, logout } = useAuthStore();
+function ProfileAction({ label, icon, onPress, disabled, tone = colors.textPrimary }) {
+  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: Boolean(disabled) }}
+    onPress={onPress} disabled={disabled} style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
+    {icon ? <AppIcon name={icon} size={20} color={tone} /> : null}
+    <Text style={[styles.actionLabel, { color: tone }]}>{label}</Text>
+    <AppIcon name="next" size={17} color={colors.textMuted} />
+  </Pressable>;
+}
 
-  const profileItems = [
-    { label: 'Nama Lengkap', value: user?.nama || 'Ahmad Pratama' },
-    { label: 'Asal Sekolah', value: user?.sekolah || 'SMKN 1 Bandung' },
-    { label: 'Kompetensi Keahlian', value: user?.jurusan || 'Rekayasa Perangkat Lunak' },
-    { label: 'Tingkat / Kelas', value: user?.kelas || 'XII RPL 1' },
-    { label: 'Nomor Induk Siswa (NISN)', value: '0061234561' },
-    { label: 'Email Terdaftar', value: user?.email || 'siswa1@finetern.id' },
-  ];
+export default function StudentProfileScreen({ navigation }) {
+  const user = useAuthStore(state => state.user);
+  const refresh = useAuthStore(state => state.refreshProfile);
+  const logout = useAuthStore(state => state.logout);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const profile = user?.profile || {};
+  const reload = async () => {
+    setRefreshing(true);
+    setError('');
+    try { await refresh(); }
+    catch (failure) { setError(failure.message); }
+    finally { setRefreshing(false); }
+  };
+  const confirmLogout = () => Alert.alert('Keluar dari akun?', 'Kamu perlu masuk kembali untuk membuka Finetern.', [
+    { text: 'Batal', style: 'cancel' },
+    { text: 'Keluar', style: 'destructive', onPress: () => logout().catch(failure => setError(failure.message)) },
+  ]);
 
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScreenHeader
-        title="Profil Siswa"
-        subtitle="Identitas akademik talenta vokasi"
-      />
-
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Profile Card Header */}
-        <View style={styles.avatarCard}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {(user?.nama || 'S').slice(0, 2).toUpperCase()}
-            </Text>
-          </View>
-          <Text style={styles.profileName}>{user?.nama || 'Ahmad Pratama'}</Text>
-          <Text style={styles.profileSchool}>{user?.sekolah || 'SMKN 1 Bandung'}</Text>
-          <View style={styles.statusPill}>
-            <Text style={styles.statusPillText}>Status: Aktif Magang (Prakerin)</Text>
-          </View>
+  return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <ScrollView contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={styles.title}>Profil</Text>
+      <View style={styles.identity}>
+        <StudentAvatar size={72} />
+        <View style={styles.identityText}>
+          <Text style={styles.name}>{profile.nama_lengkap || user?.nama}</Text>
+          <Text style={styles.body}>{profile.sekolah}</Text>
+          {user?.canUseApp ? <View style={styles.verification}>
+            <AppIcon name="check" size={16} color={colors.successText} />
+            <Text style={styles.verified}>Siswa terverifikasi</Text>
+          </View> : null}
         </View>
-
-        {/* Info List Card */}
-        <View style={styles.infoCard}>
-          <Text style={styles.cardHeading}>Informasi Akademik</Text>
-          {profileItems.map((item, index) => (
-            <View key={index} style={[styles.infoRow, index !== profileItems.length - 1 && styles.rowBorder]}>
-              <Text style={styles.infoLabel}>{item.label}</Text>
-              <Text style={styles.infoValue}>{item.value}</Text>
-            </View>
-          ))}
+      </View>
+      <PrimaryButton title="Edit profil" onPress={() => navigation.navigate('StudentProfileEdit')} />
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Biodata</Text>
+        <Text style={styles.body}>{profile.biodata || 'Kamu belum menambahkan biodata.'}</Text>
+      </View>
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Identitas terverifikasi</Text>
+        {[['NISN', profile.nisn], ['Jurusan', profile.jurusan], ['Kelas', profile.kelas]].map(([label, value]) =>
+          <View key={label} style={styles.field}>
+            <Text style={styles.fieldLabel}>{label}</Text>
+            <Text style={styles.fieldValue}>{value || 'Belum diisi'}</Text>
+          </View>)}
+        <ProfileAction label="Lihat status verifikasi" icon="school" onPress={() => navigation.navigate('VerificationStatus')} />
+      </View>
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Akun</Text>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Email</Text>
+          <Text selectable style={styles.fieldValue}>{user?.email || 'Belum diisi'}</Text>
         </View>
-
-        {/* Action Button */}
-        <PrimaryButton
-          title="Keluar dari Akun"
-          variant="danger"
-          onPress={logout}
-          style={{ marginTop: spacing.md }}
-        />
-      </ScrollView>
-    </SafeAreaView>
-  );
+        <ProfileAction label={refreshing ? 'Memuat profil…' : 'Muat ulang profil'} disabled={refreshing} onPress={reload} />
+        <ProfileAction label="Keluar dari akun" tone={colors.primary} onPress={confirmLogout} />
+        {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
+      </View>
+    </ScrollView>
+  </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.background },
-  scrollContent: { padding: spacing.md },
-  avatarCard: {
-    backgroundColor: colors.white,
-    borderRadius: borderRadius.lg,
-    padding: spacing.lg,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.md,
-    ...shadows.card,
-  },
-  avatar: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: colors.primaryLight,
-    borderWidth: 2,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
-  avatarText: { fontSize: 22, fontWeight: '800', color: colors.primary },
-  profileName: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
-  profileSchool: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-  statusPill: {
-    backgroundColor: colors.roleSchoolBg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 4,
-    borderRadius: borderRadius.full,
-    marginTop: spacing.sm,
-  },
-  statusPillText: { fontSize: 11, fontWeight: '700', color: colors.success },
-  infoCard: {
-    backgroundColor: colors.white,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.card,
-  },
-  cardHeading: { fontSize: 14, fontWeight: '700', color: colors.textPrimary, marginBottom: spacing.sm },
-  infoRow: { paddingVertical: spacing.sm + 2 },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  infoLabel: { fontSize: 12, color: colors.textMuted },
-  infoValue: { fontSize: 14, fontWeight: '600', color: colors.textPrimary, marginTop: 2 },
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, gap: spacing.lg },
+  title: typography.display,
+  identity: { ...surfaces.tint, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  identityText: { flex: 1, gap: spacing.xs },
+  name: typography.titleMedium,
+  body: typography.bodyMedium,
+  verification: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  verified: { ...typography.bodySmall, color: colors.successText, flex: 1, fontWeight: '700' },
+  section: { ...surfaces.card, gap: spacing.sm },
+  heading: { ...typography.titleSmall, fontWeight: '700' },
+  field: { paddingVertical: 6, gap: 3 },
+  fieldLabel: typography.bodySmall,
+  fieldValue: { ...typography.bodyMedium, color: colors.textPrimary },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingVertical: 8 },
+  actionLabel: { ...typography.control, flex: 1 },
+  pressed: { opacity: 0.6 },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
 });

@@ -1,6 +1,7 @@
 -- ===================================================================
 -- FINETERN SEED DATA
--- Akun Dummy 3 Peran (Password semua akun: password123)
+-- DATA DEMO LOKAL, bukan data produksi. Password semua akun: password123.
+-- Semua pengajuan dimulai pending; seed tidak memberikan persetujuan admin palsu.
 -- 10 Kamus Micro-Skills, Student Skills, Portofolio, dan Lowongan
 -- ===================================================================
 
@@ -14,13 +15,24 @@ INSERT INTO users (id, email, password, role) VALUES
 (3, 'talent@studionusantara.id', '$2b$10$3JtrpvLRzAi2F7AhhQ/O3.LwfwAEpIpn8JWLGY5LlM45iPLg7yqAW', 'industri'),
 (4, 'siswa1@finetern.id', '$2b$10$3JtrpvLRzAi2F7AhhQ/O3.LwfwAEpIpn8JWLGY5LlM45iPLg7yqAW', 'siswa'),
 (5, 'siswa2@finetern.id', '$2b$10$3JtrpvLRzAi2F7AhhQ/O3.LwfwAEpIpn8JWLGY5LlM45iPLg7yqAW', 'siswa'),
-(6, 'siswa3@finetern.id', '$2b$10$3JtrpvLRzAi2F7AhhQ/O3.LwfwAEpIpn8JWLGY5LlM45iPLg7yqAW', 'siswa')
+(6, 'siswa3@finetern.id', '$2b$10$3JtrpvLRzAi2F7AhhQ/O3.LwfwAEpIpn8JWLGY5LlM45iPLg7yqAW', 'siswa'),
+(7, 'guru2@smkn1bandung.sch.id', '$2b$10$3JtrpvLRzAi2F7AhhQ/O3.LwfwAEpIpn8JWLGY5LlM45iPLg7yqAW', 'sekolah')
 ON DUPLICATE KEY UPDATE email=VALUES(email);
 
 -- 2. Insert Profil Sekolah
-INSERT INTO schools (id, user_id, nama_sekolah, akreditasi, alamat) VALUES
+INSERT INTO schools (id, submitted_by, nama_sekolah, akreditasi, alamat) VALUES
 (1, 1, 'SMKN 1 Bandung', 'A', 'Jl. Wastukancana No.3, Babakan Ciamis, Kec. Sumur Bandung, Kota Bandung, Jawa Barat')
 ON DUPLICATE KEY UPDATE nama_sekolah=VALUES(nama_sekolah);
+
+INSERT INTO teachers (id, user_id, nama_lengkap) VALUES
+(1, 1, 'H. Mulyana'),
+(2, 7, 'Budi Setiawan')
+ON DUPLICATE KEY UPDATE nama_lengkap=VALUES(nama_lengkap);
+
+INSERT INTO school_memberships (id, teacher_id, sekolah_id) VALUES
+(1, 1, 1),
+(2, 2, 1)
+ON DUPLICATE KEY UPDATE id=id;
 
 -- 3. Insert Profil Siswa SMK
 INSERT INTO students (id, user_id, sekolah_id, nisn, nama_lengkap, jurusan, kelas, biodata) VALUES
@@ -60,19 +72,27 @@ INSERT INTO student_skills (siswa_id, skill_id, proficiency, is_validated, valid
 (2, 1, 70, TRUE, NOW()),
 (3, 6, 80, TRUE, NOW()),
 (3, 5, 65, FALSE, NULL)
-ON DUPLICATE KEY UPDATE proficiency=VALUES(proficiency);
+ON DUPLICATE KEY UPDATE id=student_skills.id;
 
 -- 7. Insert Portofolio Siswa
 INSERT INTO portfolios (id, siswa_id, skill_id, title, deskripsi, project_url, status_verifikasi, catatan_guru) VALUES
 (1, 1, 1, 'Aplikasi Katalog Produk SMKN 1', 'Membangun aplikasi mobile katalog produk praktikum siswa berbasis React Native dengan navigasi bersih dan komponen kartu reusable.', 'https://github.com/siswa-smk/katalog-produk', 'approved', 'Hasil karya sangat rapi, struktur kode memenuhi standar praktikum semester ganjil.'),
 (2, 1, 3, 'Integrasi REST API Presensi Siswa', 'Menghubungkan klien seluler ke endpoint backend Express.js menggunakan Axios dan Bearer Token JWT.', 'https://github.com/siswa-smk/presensi-mobile', 'approved', 'Validasi token dan penanganan status error HTTP sudah tepat.')
-ON DUPLICATE KEY UPDATE title=VALUES(title);
+ON DUPLICATE KEY UPDATE id=portfolios.id;
+
+-- Contoh lama tidak dianggap penilaian keterampilan Tahap 3; harus diajukan ulang.
+INSERT INTO portfolio_events (portfolio_id,revision_number,actor_user_id,action,note,submission_snapshot)
+SELECT p.id,0,s.user_id,'legacy_imported','Portofolio contoh sebelum penilaian terstruktur.',
+    JSON_OBJECT('title',p.title,'deskripsi',p.deskripsi,'project_url',p.project_url,
+    'skill_id',p.skill_id,'image_path',p.image_path,'status_verifikasi',p.status_verifikasi,'catatan_guru',p.catatan_guru)
+FROM portfolios p JOIN students s ON s.id=p.siswa_id
+WHERE p.revision_number=0 AND NOT EXISTS (SELECT 1 FROM portfolio_events e WHERE e.portfolio_id=p.id);
 
 -- 8. Insert Lowongan Magang
 INSERT INTO internship_vacancies (id, industri_id, title, deskripsi, kuota, status_aktif, tenggat_waktu) VALUES
 (1, 1, 'Junior Mobile React Native Intern', 'Kesempatan magang bagi siswa SMK jurusan RPL untuk berkontribusi langsung pada proyek aplikasi mobile klien. Tanggung jawab meliputi slicing layout Figma ke React Native dan mengintegrasikan REST API backend.', 2, TRUE, '2026-12-31'),
 (2, 2, 'UI/UX Design & Prototyping Apprentice', 'Program magang desain interaktif untuk merancang alur pengguna, membuat komponen design tokens di Figma, dan menyiapkan panduan desain mobile.', 1, TRUE, '2026-12-15')
-ON DUPLICATE KEY UPDATE title=VALUES(title);
+ON DUPLICATE KEY UPDATE id=internship_vacancies.id;
 
 -- 9. Insert Kebutuhan Keahlian Lowongan (Vacancy Skills)
 INSERT INTO vacancy_skills (lowongan_id, skill_id, importance, weight, min_proficiency) VALUES
@@ -83,4 +103,25 @@ INSERT INTO vacancy_skills (lowongan_id, skill_id, importance, weight, min_profi
 -- Lowongan 2 (UI/UX Apprentice):
 (2, 4, 'wajib', 10, 75),       -- UI/UX Slicing Figma
 (2, 1, 'nilai_tambah', 5, 60)  -- React Native UI Slicing
-ON DUPLICATE KEY UPDATE min_proficiency=VALUES(min_proficiency);
+ON DUPLICATE KEY UPDATE id=vacancy_skills.id;
+
+-- Pengajuan demo tidak mereset status jika seed dijalankan ulang.
+INSERT INTO verification_requests (applicant_user_id, sekolah_id)
+SELECT submitted_by, id FROM schools
+ON DUPLICATE KEY UPDATE id=verification_requests.id;
+INSERT INTO verification_requests (applicant_user_id, industri_id)
+SELECT user_id, id FROM industries
+ON DUPLICATE KEY UPDATE id=verification_requests.id;
+INSERT INTO verification_requests (applicant_user_id, membership_id)
+SELECT t.user_id, m.id FROM school_memberships m JOIN teachers t ON t.id=m.teacher_id
+ON DUPLICATE KEY UPDATE id=verification_requests.id;
+INSERT INTO verification_requests (applicant_user_id, siswa_id)
+SELECT user_id, id FROM students
+ON DUPLICATE KEY UPDATE id=verification_requests.id;
+
+INSERT INTO verification_events (request_id, actor_user_id, action, note)
+SELECT r.id, r.applicant_user_id, 'submitted', 'Pengajuan contoh untuk pengembangan lokal.'
+FROM verification_requests r
+WHERE NOT EXISTS (
+    SELECT 1 FROM verification_events e WHERE e.request_id=r.id AND e.action='submitted'
+);

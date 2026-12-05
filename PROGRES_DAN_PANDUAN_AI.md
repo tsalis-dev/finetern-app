@@ -1,155 +1,116 @@
-# DOKUMEN HANDOVER & PANDUAN PENGEMBANGAN AI: FINETERN
+# Handover pengembangan Finetern
 
-Dokumen ini disusun sebagai ringkasan teknis menyeluruh (*context & technical handover*) agar AI asisten berikutnya dapat langsung melanjutkan proyek **Finetern** tanpa kehilangan konteks, aturan arsitektur, maupun standar kode yang telah disepakati.
+Diperbarui 5 Desember 2026. Branch pengembangan `develop` dan branch rilis `main`. [Repository Finetern](https://github.com/tsalis-dev/finetern-app)
 
----
+Finetern adalah platform rekrutmen magang siswa SMK berdasarkan bukti karya, pencocokan keahlian mikro, dan rekomendasi belajar adaptif melalui Gemini. Proyek IK300 Mobile Programming, Universitas Pendidikan Indonesia. Nama aplikasi yang dipakai kode dan dokumentasi adalah Finetern.
 
-## 1. Identitas Proyek & Tim
+## Status saat ini
 
-- **Nama Proyek:** **Finetern** (Digital Internship Recruitment Platform for Vocational High Schools)
-- **Fokus Utama:** Platform rekrutmen magang siswa SMK berbasis bukti portofolio proyek riil, pencocokan keahlian mikro (*Micro-Skills Matching Engine*), dan rekomendasi belajar kurikulum adaptif dengan **Google Gemini AI**.
-- **Mata Kuliah:** IK300 Mobile Programming (Universitas Pendidikan Indonesia / UPI)
-- **Dosen Pengampu:** Erlangga, S.Kom., M.T.
-- **Repositori Git:** `https://github.com/tsalis-dev/finetern-app.git`
-  - Cabang Aktif: `develop` (pengembangan harian) & `main` (rilis stabil)
-  - Struktur Proyek: Monorepo (`/backend` dan `/mobile`)
+**Arahan pemilik 18 November 2026: Tahap 6 ditunda sampai ada perintah eksplisit dari pemilik untuk menjalankannya.** Prioritas saat ini adalah perombakan UI/UX. Arahan terbaru menyerahkan riset referensi profesional (termasuk Mobbin) kepada pengembang, dengan adaptasi pada identitas Finetern dan pekerjaan bertahap; tidak perlu menunggu pemilik memilih satu template. Instruksi melanjutkan desain tidak memberi izin memulai pengujian siklus penuh atau build APK pada Tahap 6. Pemeriksaan yang diperlukan untuk perubahan UI/UX tetap mengikuti lingkup perubahan tersebut.
 
----
+Masalah UX yang disampaikan pemilik: terlalu banyak informasi dan tindakan bercampur dalam satu halaman sehingga alur membingungkan, termasuk bagi pemilik yang sudah memahami aplikasi. Peta tugas, tujuan halaman siswa, referensi, kekurangan fitur, dan urutan pengerjaan dicatat di [perombakan UX bertahap](docs/PEROMBAKAN_UX_BERTAHAP.md). Putaran pertama merapikan daftar/detail lamaran: status dan tombol penarikan didahulukan, catatan seleksi jelas, kecocokan/profil/bukti/riwayat bisa dibuka, serta konfirmasi menjelaskan akibat penarikan. Fitur penarikan sebenarnya sudah ada tetapi sebelumnya tersembunyi jauh di bawah rincian. Izin server, versi, kuota, bukti, dan riwayat tetap dipertahankan. Pengamanan pemuatan ulang setelah keputusan berhasil mencegah kontrol dengan izin lama tetap tampil. 38 tes mobile, sembilan tes backend lamaran pada database uji terpisah, dan export Android/Hermes lulus. Daftar/detail status Ditarik, rincian, riwayat, dan refresh diperiksa pada emulator; kedua lamaran demo sudah Ditarik sebelum pemeriksaan. Konfirmasi tindakan aktif diperiksa pada tes komponen, tanpa mengubah lamaran demo. Batas pemeriksaan ada di dokumen tersebut.
 
-## 2. Aturan Teknis & Tech Stack (DIKUNCI / GUARDRAILS)
+Putaran kedua menambahkan **Edit profil siswa**. Biodata dan foto berada di formulir tersendiri. Identitas terverifikasi, akses status verifikasi, dan tindakan akun tersedia di tab Profil. Foto tersimpan privat dan tampil di Profil serta pintasan Beranda. Database demo sudah memakai schema v6 setelah backup dan uji pemulihan. Untuk database lain yang masih v5, jalankan `npm run db:migrate` dari folder backend.
 
-Setiap AI yang melanjutkan proyek ini **WAJIB** mematuhi batasan teknis berikut:
+Putaran ketiga memperjelas **Beranda siswa** dengan satu tindakan utama berdasarkan aktivitas tersimpan serta pintasan langsung ke Karya saya, Lamaran saya, dan Materi belajar. Prioritas dimulai dari perbaikan karya, lalu materi dengan latihan yang belum lulus, pengajuan karya pertama, dan pencarian lowongan. [Peta perombakan UX](docs/PEROMBAKAN_UX_BERTAHAP.md)
 
-| Komponen | Pilihan Teknologi | Versi / Spesifikasi | Catatan Kritis untuk AI |
-| :--- | :--- | :--- | :--- |
-| **Mobile Framework** | React Native Expo | **Expo SDK 57** (`react-native` 0.86.3, `react` 19.2.3) | **DILARANG memakai `expo-router`**. Gunakan standar `@react-navigation` (*Native Stack* & *Bottom Tabs*). |
-| **Mobile Navigation** | `@react-navigation` | `^7.x` | Struktur 4 grup: `AuthStack`, `StudentTabs` (5 tab), `SchoolTabs` (3 tab), `IndustryTabs` (4 tab). |
-| **Mobile State** | `zustand` + `async-storage` | `zustand@^5.0.3` | Menyimpan sesi `user`, `token`, `role`, dan fungsi simulator peran `switchRole`. |
-| **HTTP Client** | `axios` | `^1.7.9` | Interceptor Bearer JWT otomatis terpasang di `mobile/src/api/axiosClient.js`. |
-| **Design System** | Toss-Style Tokens | `mobile/src/utils/theme.js` | Jarak konsisten (4, 8, 16, 24, 32, 48pt), warna primer `#2563EB`, grayscale slate high-trust, tanpa gradasi liar. Desain fleksibel untuk diselaraskan dengan rancangan Figma pemilik proyek. |
-| **Backend Runtime** | Node.js + Express.js | `express@^5.x` | Arsitektur modular MVC (`config/`, `controllers/`, `middlewares/`, `routes/`). |
-| **Basis Data** | MySQL 8.x (Laragon) | Port `3306`, DB: `finetern_db` | Akses via `mysql2/promise` dengan *connection pool* di `backend/src/config/db.js`. |
-| **Keamanan Auth** | `jsonwebtoken` & `bcryptjs` | JWT Bearer Token | Kata sandi di-*hash* dengan bcrypt salt rounds 10. |
-| **Upload Berkas** | `multer` | Penyimpanan lokal `/backend/uploads` | Untuk upload foto bukti karya portofolio siswa. |
-| **AI Integration** | Google Gemini API | **SDK: `@google/genai`** | **DILARANG memakai `@google/generative-ai` yang sudah deprecated**. |
-| **Format Respon API** | JSON Seragam | Wajib selalu: `{ success: boolean, message: string, data: object/array }` |
+Putaran keempat memperbarui **pencarian dan detail lowongan**. Siswa dapat menghapus pencarian, mengenali kuota penuh dan riwayat lamaran, serta membuka persyaratan keterampilan. Persetujuan berbagi tersedia setelah memilih Lamar lowongan.
 
----
+Putaran kelima memperbarui **Karya siswa**. Daftar karya memiliki filter status, sedangkan detail menampilkan tindakan perbaikan dekat catatan guru. Form pengajuan memisahkan isi proyek dari bukti, menampilkan berkas yang dipilih, dan meminta konfirmasi sebelum membuang isian.
 
-## 3. Status Progres Terkini (Tahap 1: SELESAI 100%)
+Pembaruan **Materi belajar** membagi modul menjadi Materi, Latihan, dan Mini proyek. Latihan tampil satu soal per layar serta menampilkan hasil dan pembahasan setelah jawaban tersimpan. Mini proyek membuka formulir Karya dengan judul dan keterampilan terisi.
 
-Tahap 1 (*Fondasi Sistem, Skema Data & Kerangka Navigasi 3 Role*) telah tuntas diimplementasikan, diuji bundling Android, dan di-push ke GitHub:
+Alur **pemeriksaan karya guru** dimulai dari antrean Menunggu di Beranda. Rincian pengajuan memisahkan Bukti karya dan Penilaian. Guru memilih keputusan sebelum mengisi catatan, lalu mengisi nilai 1–100 jika menyetujui karya.
 
-### A. Basis Data (MySQL Laragon: `finetern_db`)
-- Berkas skema: `database/schema.sql` (12 tabel InnoDB relasional terhubung *foreign key*):
-  1. `users` (id, email, password, role, is_active)
-  2. `schools` (id, user_id, npsn, nama_sekolah, alamat, kota)
-  3. `students` (id, user_id, school_id, nisn, nama_lengkap, jurusan, kelas)
-  4. `industries` (id, user_id, nama_industri, sektor_bidang, penanggung_jawab)
-  5. `skills` (id, nama_skill, kategori, deskripsi)
-  6. `student_skills` (id, student_id, skill_id, proficiency_level, is_validated)
-  7. `portfolios` (id, student_id, skill_id, judul_proyek, deskripsi, tautan_proyek, file_lampiran)
-  8. `internship_vacancies` (id, industry_id, judul_posisi, deskripsi, kuota, uang_saku, batas_lamaran, status)
-  9. `vacancy_skills` (id, vacancy_id, skill_id, min_proficiency, bobot)
-  10. `applications` (id, vacancy_id, student_id, match_rate, status)
-  11. `learning_modules` (id, skill_id, judul_modul, konten, prompt_gemini_snapshot)
-  12. `assessment_records` (id, student_id, module_id, skor_evaluasi, tanggal_tes)
-- Berkas seeder: `database/seed.sql` (6 dummy user aktif terenkripsi, 10 micro-skills, portofolio, dan lowongan).
+Alur **verifikasi akun** membuka pengajuan Menunggu dari Beranda. Koordinator dapat menyaring pengajuan Siswa dan Guru, sementara guru memeriksa siswa di sekolahnya. Rincian memisahkan identitas dan keputusan, dengan status serta catatan pemeriksa di bagian atas. Konfirmasi mencantumkan nama pengaju dan akibat keputusan. Jika data berubah selama pemeriksaan, aplikasi meminta pemeriksa membuka rincian terbaru.
 
-### B. Backend (`/backend`)
-- `src/config/db.js`: Pool koneksi MySQL aman dengan pesan logging informatif.
-- `src/config/gemini.js`: Inisialisasi klien `@google/genai` membaca `GEMINI_API_KEY`.
-- `src/middlewares/authMiddleware.js`: Verifikasi JWT Bearer dan pembatasan peran (*Role-Based Access Control*).
-- `src/middlewares/errorHandler.js`: Penanganan error terpusat sesuai standar respon JSON.
-- `src/middlewares/uploadMiddleware.js`: Filter upload gambar portofolio (JPG/PNG max 5MB).
-- `src/controllers/healthController.js` & `src/routes/healthRoutes.js`: Endpoint `GET /api/health` teruji `200 OK` (database `CONNECTED`).
-- `server.js`: Menjalankan server pada port `5000`.
+Layar **Pantau lamaran siswa** kini memakai panel ringkasan burgundy, filter pil, dan kartu yang mendahulukan nama serta kelas siswa. Pemeriksaan di emulator mencakup filter, keadaan kosong, rincian, riwayat, dan pilihan filter saat kembali dari rincian. Pola visualnya tercatat di [panduan desain visual](docs/DESAIN_VISUAL_BURGUNDY.md). Urutan berikutnya adalah alur industri dan Pengaturan.
 
-### C. Frontend Mobile (`/mobile`)
-- **Navigasi Multi-Peran:**
-  - `src/navigation/AppNavigator.js`: Conditional routing (Login Screen vs Role Tabs).
-  - `src/navigation/StudentTabs.js`: 5 tab Siswa (Beranda, Lowongan, Portofolio, AI Mentor, Profil).
-  - `src/navigation/SchoolTabs.js`: 3 tab Guru (Dashboard, Validasi Portofolio, Profil Guru).
-  - `src/navigation/IndustryTabs.js`: 4 tab Industri (Dashboard Rekomendasi, Lowongan, Pelamar AI, Profil Industri).
-- **Layar Siap Pakai:**
-  - `src/screens/auth/LoginScreen.js`: Tab switch peran (Siswa/Guru/Industri) + tombol Masuk Cepat Demo.
-  - `src/screens/student/*`: `StudentHomeScreen.js`, `StudentExploreScreen.js`, `StudentPortfolioScreen.js`, `StudentAIMentorScreen.js`, `StudentProfileScreen.js`.
-  - `src/screens/school/*`: `SchoolDashboardScreen.js`, `SchoolValidationScreen.js`, `SchoolProfileScreen.js`.
-  - `src/screens/industry/*`: `IndustryDashboardScreen.js`, `IndustryVacancyScreen.js`, `IndustryApplicantsScreen.js`, `IndustryProfileScreen.js`.
-- **Komponen & State:**
-  - Komponen umum di `src/components/common/` (`PrimaryButton.js`, `CustomInput.js`, `RoleBadge.js`, `ScreenHeader.js`).
-  - State store di `src/store/useAuthStore.js` (dengan fitur *Simulator Uji Role* instan di menu profil).
-  - Uji Bundling: Berhasil di-bundle untuk Android Expo SDK 57 (866 modul, Hermes bytecode 2.0 MB, 0 error).
+Pola visual Lamaran Siswa sudah diperluas ke seluruh aplikasi mobile. Beranda, daftar, formulir, rincian, profil, autentikasi, dan materi belajar berbagi token tipografi, bentuk kontainer, dan kontrol. Panel burgundy memberi penekanan pada ringkasan dan fokus utama. Alur peran serta kontrak data mengikuti implementasi yang sudah ada.
 
----
+Layar pembuka terbaru selesai pada 18 November mengikuti rekaman referensi pemilik: ilustrasi isometrik buku karya, perisai penilaian, dan koper magang tersusun secara bertahap, disusul teks singkat serta tombol Masuk/Buat akun baru. `WelcomeScene` memakai SVG dan `useWelcomeMotion` memakai Animated native driver dengan siklus 6,4 detik. Animasi berhenti ketika layar tidak aktif dan mengikuti Reduce motion. Tombol Masuk membuka pilihan peran, sedangkan tautan Masuk dari formulir pendaftaran juga menuju pilihan peran. Versi foto sebelumnya menjadi arsip aset. Seluruh 28 tes mobile dan export Android/Hermes final lulus. Gerakan dan Reduce motion diperiksa melalui perbandingan frame native, serta kedua jalur navigasi diperiksa pada emulator. Rincian ada pada [panduan branding](docs/branding/README.md).
 
-## 4. Kredensial Akun Pengujian (Hasil Seeder)
+Perapian susunan 5 November mengganti pengulangan kartu besar pada Beranda siswa, daftar lowongan, karya, lamaran, serta Detail Materi dengan baris berpemisah tipis dan isi seperti artikel. Mini proyek dan kontrol kuis tetap memiliki penekanan; burgundy, logo, serta navbar mengambang dipertahankan. Referensi terbaru yang disetujui: Things, Linear Mobile, dan Readwise Reader. Filter status mendatar, catatan panjang tersedia di detail, dan pintasan Bekal keterampilan → Lihat semua langsung membuka tab Keterampilan. Komponen daftar bersama juga dipakai antrean guru dan lowongan/pelamar industri. Seluruh 24 tes mobile dan bundling Android/Hermes final lulus; pintasan, filter, akses detail/catatan, formulir mini proyek, radio kuis, antrean guru, kuota industri, serta batas akses pelamar ditarik diperiksa di emulator. Tidak ada pengiriman kuis/karya/keputusan atau permintaan Gemini baru. Rincian dan batas pemeriksaan ada pada [panduan desain visual](docs/DESAIN_VISUAL_BURGUNDY.md).
 
-Semua akun dummy menggunakan kata sandi standar: **`password123`** (hash bcrypt: `$2b$10$3JtrpvLRzAi2F7AhhQ/O3.LwfwAEpIpn8JWLGY5LlM45iPLg7yqAW`).
+Logo F lipatan halaman yang disetujui pemilik diterapkan sebagai vektor `BrandLogo`, dengan sumber `mobile/assets/brand/mark.json` dan master SVG. Pembuka, pemilihan peran, dan login memakai identitas burgundy baru; logo juga tampil pada Beranda siswa, header form utama, serta loading sesi. Login menyediakan penanda peran/Ganti dan toggle sandi; autentikasi serta pemetaan role server tetap sama. Ikon umum, adaptive Android (termasuk monochrome), serta favicon diekspor dari geometri yang sama. Seluruh 24 tes mobile dan bundling Android/Hermes lulus. Pembuka/pilih peran/login, toggle sandi dengan teks dan keyboard, validasi kosong, tautan daftar, serta login tiga peran diperiksa di emulator. [Panduan aset dan referensi login](docs/branding/README.md). Perubahan ikon launcher perlu build native berikutnya; iOS serta build APK belum diperiksa pada perubahan ini.
 
-1. **Siswa SMK 1:** `siswa1@finetern.id` (Ahmad Pratama - SMKN 1 Bandung, RPL)
-2. **Siswa SMK 2:** `siswa2@finetern.id` (Siti Aisyah - SMKN 1 Bandung, RPL)
-3. **Siswa SMK 3:** `siswa3@finetern.id` (Rian Hidayat - SMKN 1 Bandung, TKJ)
-4. **Guru / Sekolah:** `guru@smkn1bandung.sch.id` (Drs. H. Mulyana - Hubin PKL)
-5. **Mitra Industri 1:** `hrd@digitalkreatif.com` (PT Digital Kreatif Nusantara - Bandung)
-6. **Mitra Industri 2:** `recruitment@studionusantara.id` (Studio Solusi Nusantara - Jakarta)
+Versi visual 4 November memakai referensi Task Management dan Ajheryuk pada Beranda, daftar Magang, serta Detail Materi. Susunan kartu versi itu telah digantikan perapian 5 November di atas. Pencarian ringkas, status kelayakan terpisah dari skor, hierarki tujuan/materi/mini proyek/kuis, dan navbar mengambang tetap menjadi dasar alur. Tidak ada dependensi baru atau perubahan API/aturan penilaian.
 
----
+Perapian UI/UX sesuai wireframe yang disetujui sudah diterapkan. Pengguna tanpa sesi membuka perkenalan → pilih Siswa/Guru/Industri → login sesuai peran; peran respons server diperiksa sebelum token disimpan. Siswa memiliki empat tab mengambang Beranda/Magang/Karya/Profil, dengan Cari lowongan dan Lamaran saya di tab Magang. Riwayat belajar dibuka dari Beranda atau kebutuhan lowongan. Ikon SVG garis menggantikan emoji pada navigasi semua peran. Detail lowongan mengutamakan kelayakan melamar dan kekurangan syarat wajib, diikuti tindakan belajar, kemudian skor total. Halaman detail/form memakai tombol kembali di atas. Burgundy tetap #842D3E dengan permukaan netral hangat. Dependensi react-native-svg mengikuti Expo SDK 57. Seluruh 20 tes mobile serta bundling Android/Hermes lulus; alur perkenalan, login tiga peran, navbar, tab lamaran, jalur materi ke lowongan, dan detail kekurangan diperiksa pada emulator. Tampilan iOS belum diperiksa.
 
-## 5. Cara Menjalankan Proyek Secara Lokal
+Tahap 1 selesai. Implementasi Tahap 2 tersedia: migrasi identitas guru pribadi, autentikasi nyata, profil, pendaftaran, dan verifikasi bertingkat melalui backend/mobile serta halaman admin. Database lokal sudah dimigrasi setelah backup berhasil dipulihkan dan diuji pada salinan; data lama dipertahankan. Admin lokal disiapkan sesuai pilihan pemilik; kredensial tidak disimpan di repository.
 
-### Terminal 1: Backend Express.js
-```powershell
-cd "d:\Kuliah\Semester 5\Mobile Programming\Finetern\backend"
-npm run dev
-# Server berjalan di: http://localhost:5000
-# Cek kesehatan API: http://localhost:5000/api/health
-```
+Tahap 3 tersedia: siswa mengajukan karya dengan foto/PDF atau tautan untuk satu keterampilan, guru sekolahnya memberi catatan dan penilaian, siswa dapat memperbaiki pengajuan, dan bukti/keputusan tersimpan per versi. Keterampilan tervalidasi hanya berasal dari penilaian karya terstruktur.
 
-### Terminal 2: Mobile React Native Expo
-```powershell
-cd "d:\Kuliah\Semester 5\Mobile Programming\Finetern\mobile"
-npx expo start -c
-# Scan QR code via aplikasi Expo Go (SDK 57) di Android HP fisik
-```
+Tahap 4 tersedia: industri terverifikasi mengelola lowongan, siswa melihat kecocokan dari bukti karya dan melamar dengan persetujuan berbagi, industri mencatat seleksi, dan sekolah memantau status siswa sendiri. Database lokal sekarang v5 setelah backup dipulihkan serta migrasi diperiksa pada salinan. Syarat lamaran yang ditegaskan pengguna: skor minimal 80% **dan seluruh keterampilan wajib memenuhi nilai minimum**.
 
----
+Pengujian backend/database dan mobile lulus, bundling Android/Hermes berhasil. **Pengguna meminta crosscheck langsung di HP dilakukan pada akhir pengembangan; jangan menjadikannya prasyarat untuk melanjutkan tahap berikutnya.** Revisi desain lengkap di Figma masih draft; warna primer kode burgundy `#842D3E` dengan permukaan putih/netral.
 
-## 6. Roadmap Lengkap Proyek (Total 6 Tahap)
+Untuk presentasi 5 November, data demo terpisah sudah disiapkan melalui API pada `finetern_demo_class`, backend port 5001, dengan akun siswa/guru/industri dan satu modul Gemini nyata tersimpan. Perintah `npm run demo:start` dari backend; akun/password hanya pada `backend/.local/finetern_demo_class/credentials.json`. Seluruh 51 tes backend lulus. Pemilik memilih emulator untuk proyektor dan mengizinkan persiapan serta restart. Aktivasi administrator 4 November berhasil: HypervisorPlatform dari Disabled menjadi Enabled, virtualisasi firmware aktif, konfigurasi boot default tidak diubah, RestartNeeded=true. **Restart dan verifikasi emulator selesai 4 November:** WHPX usable (kode 0), hypervisor berjalan, AVD berhasil boot, Expo Go SDK 57 terpasang, dan Finetern memakai API demo port 5001/Metro 8082. Login/logout siswa, guru, industri; lowongan/matching; modul; kuis beserta pembahasan; formulir mini proyek; antrean/form penilaian guru; dan detail bukti/form seleksi industri diperiksa langsung. Satu kuis tersimpan 100/100; matching tetap 91,42% dan nilai guru 55. Karya pending dan lamaran contoh dipertahankan. Catatan pemeriksaan lokal: `backend/.local/finetern_demo_class/native-demo-check.json`. Pemilih berkas, pengiriman keputusan final lewat UI, serta build APK belum dicrosscheck pada sesi ini. Status lokal ada di `backend/.local/finetern_demo_class/emulator-acceleration-status.json`. Jangan mengubah BIOS, menonaktifkan fitur keamanan, atau mengulang seed demo. Tunggu boot Android selesai sebelum menjalankan Expo. Tombol Tools Expo Go dapat menutupi tombol Keluar header; untuk presentasi gunakan Profil → Keluar dari akun.
 
-- [x] **Tahap 1: Fondasi, Skema Data & Kerangka Navigasi** *(SELESAI)*
-- [ ] **Tahap 2: Sprint 1 - Autentikasi Multi-Peran & Profil Dasar** *(BERIKUTNYA)*
-  - Buat controller & route: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/profile/me`.
-  - Validasi input, JWT token signing, bcrypt compare.
-  - Sambungkan `mobile/src/screens/auth/LoginScreen.js` ke backend via `axiosClient.js`.
-  - Simpan token JWT dan user object di `AsyncStorage` + `useAuthStore`.
-- [ ] **Tahap 3: Sprint 2 - Portofolio Berbasis Bukti & Validasi Guru**
-  - Endpoint upload karya siswa `POST /api/portfolios` (foto proyek via Multer + skill claim).
-  - Endpoint antrean sekolah `GET /api/school/validation-queue`.
-  - Guru validasi `PATCH /api/school/validate/:id` (`approved` -> `is_validated = true`).
-  - Slicing foto picker di mobile (`expo-image-picker`).
-- [ ] **Tahap 4: Sprint 3 - Katalog Lowongan & Mesin Micro-Skills Matching**
-  - Industri pasang lowongan `POST /api/vacancies` + syarat skill.
-  - Implementasi rumus algoritma:
-    $$\text{Match Rate} = \left( \frac{\sum_{i=1}^{n} \min\left(1, \frac{p_i}{m_i}\right) \times w_i}{\sum_{i=1}^{n} w_i} \right) \times 100\%$$
-  - Skenario lamaran `POST /api/applications` (hanya aktif jika Match Rate $\ge 80\%$).
-- [ ] **Tahap 5: Sprint 4 - AI Adaptive Learning Recommender (Google Gemini)**
-  - Endpoint `POST /api/ai/generate-sprint` membaca *skill-gap* siswa dari lowongan target.
-  - Gemini AI (`@google/genai`) membuat modul ringkas + 3 soal kuis pilihan ganda terstruktur JSON.
-  - Submit kuis `POST /api/assessments/submit` (lulus -> menaikkan level keahlian siswa).
-- [ ] **Tahap 6: Finalisasi, Closed-Loop Testing & Build APK**
-  - Skenario uji siklus tertutup: Siswa Match Rate 60% -> belajar AI -> kuis lulus -> upload bukti -> guru setujui -> Match Rate naik 90% -> diterima industri.
-  - Build file instalasi Android APK via EAS Build (`eas build -p android --profile preview`).
+Tahap 5 tersedia: AI Mentor membuat materi Gemini dari kekurangan keterampilan pada lowongan, menyediakan mini proyek dan tiga soal latihan, serta menyimpan progres pribadi. Pembuatan materi nyata dengan key lokal berhasil diuji. Kuis tidak mengubah nilai guru atau matching. Seluruh fitur tersebut memakai data nyata. Guru mempunyai antrean “Verifikasi Akun”, “Bukti Karya”, serta pemantauan lamaran siswa yang terpisah. Akun pending hanya dapat membuka status/perbaikan pengajuan akun.
 
----
+## Keputusan produk dan arsitektur
 
-## 7. Instruksi Kerja untuk AI Berikutnya
+- Sekolah/industri diperiksa admin platform secara manual.
+- Guru mempunyai akun pribadi; koordinator sekolah menyetujui guru lain di sekolahnya.
+- Guru approved memeriksa siswa sekolahnya sendiri.
+- Pendaftar pertama tidak otomatis menjadi koordinator. Admin menyetujui institusi dan menunjuk perwakilan awal dalam satu transaksi.
+- Persetujuan akun, konfirmasi email, dan validasi keterampilan proyek adalah hal berbeda.
+- `needs_revision` dapat diperbaiki, `rejected` final dan diarahkan menghubungi pengelola.
+- Satu guru/satu sekolah dan satu perwakilan/satu industri untuk MVP.
+- Industri hanya melihat rincian profil dan karya relevan melalui lamaran dengan persetujuan siswa; akses tersebut berhenti setelah penolakan atau penarikan. Status, catatan, dan skor ringkas tetap menjadi riwayat.
+- Semua perubahan yang selesai diuji harus di-commit dan di-push ke `develop` sesuai instruksi pemilik.
 
-Saat melanjutkan sesi berikutnya:
-1. Mulailah dari **Tahap 2 (Sprint 1: Autentikasi Real & Profil Dasar)**.
-2. Jangan merusak struktur styling token di `mobile/src/utils/theme.js` dan jangan menginstal library navigasi alternatif.
-3. Selalu uji bahwa kode backend mengembalikan standar response `{ success, message, data }` dan kode mobile bebas dari broken imports sebelum membuat commit Git.
-4. Setiap fitur baru yang selesai diuji disarankan untuk di-commit dan di-push ke branch `develop`.
+## Teknologi dan batasan
 
----
-*Dokumen ini dibuat otomatis pada 2026-11-03 untuk keperluan handover pengembangan Finetern.*
+| Bagian | Pilihan |
+| --- | --- |
+| Mobile | Expo SDK 57, React Native 0.86.3, React 19.2.3 |
+| Navigasi | React Navigation 7 Native Stack dan Bottom Tabs; jangan memakai expo-router |
+| Sesi | Zustand 5, token native di Expo SecureStore; AsyncStorage hanya untuk membersihkan sesi demo lama |
+| HTTP | Axios; `EXPO_PUBLIC_API_URL` untuk alamat backend di HP |
+| Desain | Token `mobile/src/utils/theme.js`; burgundy, hierarki netral, jarak konsisten |
+| Backend | Node.js, Express 5, controller/service/routes/middleware |
+| Database | MySQL 8, mysql2/promise pool, schema v6 |
+| Auth | bcrypt 10, JWT HS256 issuer/audience, pemeriksaan identitas terbaru per permintaan |
+| Bukti institusi | Multer, privat di `backend/private-verifications/`, PDF/JPG/PNG maksimal 5 MB |
+| Portofolio | Berkas privat `backend/private-portfolios/`, versi/riwayat penilaian; ImagePicker, DocumentPicker, FileSystem, Sharing di mobile |
+| AI | `@google/genai`; jangan mengganti dengan SDK `@google/generative-ai` lama |
+| Respons | `{success,message,data}`, kecuali unduhan attachment |
+
+Role SQL `sekolah` digunakan untuk akun guru pribadi. Koordinator adalah posisi pada `school_memberships`. Terdapat 20 tabel aplikasi dan satu tabel metadata migrasi. Siswa menggunakan `sekolah_id` dan industri menggunakan `sektor_industri` serta `kota_domisili`.
+
+## Panduan utama
+
+- [Autentikasi, menjalankan aplikasi, admin, kontrak API, dan pengujian](docs/TAHAP_2_AUTENTIKASI_DAN_PROFIL.md)
+- [Aturan verifikasi dan cara pemeriksaan manual](docs/VERIFIKASI_AKUN_DAN_INSTITUSI.md)
+- [Alur karya, aturan nilai keterampilan, bukti privat, dan API Tahap 3](docs/TAHAP_3_PORTOFOLIO_DAN_VALIDASI.md)
+- [Lowongan, matching, persetujuan berbagi bukti, dan seleksi Tahap 4](docs/TAHAP_4_LOWONGAN_MATCHING_DAN_LAMARAN.md)
+- [Materi Gemini, kuis, konfigurasi key, dan batas permintaan Tahap 5](docs/TAHAP_5_GEMINI_DAN_KUIS.md)
+- [Data terpisah dan urutan demo kelas 5 November 2026](docs/DEMO_KELAS.md)
+- [Riset desain, tujuan halaman, kekurangan fitur, dan perombakan UX bertahap](docs/PEROMBAKAN_UX_BERTAHAP.md)
+- [Model database, migrasi, backup, dan seed](database/README.md)
+
+Backend: `cd backend`, `npm ci`, konfigurasi `.env`, `npm start`. Admin lokal: [http://localhost:5000/admin/](http://localhost:5000/admin/). Jangan membagikan password di chat/Git; buat/reset melalui `npm run admin:create -- --email <alamat> [--reset-password]` pada terminal interaktif.
+
+Mobile: `cd mobile`, `npm ci`, isi `.env` mengikuti `.env.example` bila memakai HP, `npx expo start`. Backend dan HP harus saling terjangkau. `10.0.2.2` hanya untuk emulator Android.
+
+Seed khusus pengembangan mempunyai tujuh akun pending dengan password contoh `password123`; bukan akun institusi yang sudah disahkan. Data lama tidak otomatis dibuat approved. Jangan menjalankan seed pada data pengguna nyata.
+
+## Roadmap
+
+- [x] Tahap 1: fondasi, schema awal, dan kerangka navigasi.
+- [x] Tahap 2: implementasi akun nyata, profil, pendaftaran/verifikasi, dan pemeriksaan otomatis; uji HP fisik masih terbuka.
+- [x] Tahap 3: unggah bukti karya, klaim keterampilan, revisi/riwayat, penilaian guru, dan integrasi mobile; crosscheck HP ditunda sampai akhir.
+- [x] Tahap 4: lowongan, persyaratan, matching, persetujuan berbagi bukti, lamaran/seleksi, kuota, dan pemantauan sekolah; crosscheck HP ditunda sampai akhir.
+- [x] Tahap 5: modul Gemini, mini proyek, kuis formatif, progres pribadi, cache/kuota, dan pengujian koneksi nyata; crosscheck HP ditunda sampai akhir.
+- [ ] Tahap 6: pengujian siklus penuh dan build APK. **Ditunda atas instruksi pemilik; mulai hanya setelah perintah eksplisit darinya.**
+
+Rumus matching: `sum(min(1, p_i / m_i) * w_i) / sum(w_i) * 100%`. Batas lamaran 80% dan semua keterampilan wajib harus memenuhi minimum. Nilai berasal dari karya approved yang dinilai guru; syarat kosong tidak membuat siswa otomatis cocok. Hasil kuis tidak otomatis memvalidasi bukti proyek.
+
+## Melanjutkan pekerjaan
+
+Baca arahan pemilik terbaru dan kode terkait sebelum mengubah fitur. Pekerjaan aktif adalah perombakan UI/UX berdasarkan referensi dan alur yang dibahas bersama pemilik, dengan perhatian pada kejelasan halaman siswa dan pengelolaan profil. Tahap 6 tetap ditunda sampai pemilik memerintahkannya secara eksplisit. Hasil kuis adalah progres belajar, bukan validasi proyek; jangan mengubah sumber matching menjadi cache/kuis. Pertahankan izin bukti melalui lamaran, versi lowongan/lamaran, kuota, serta pemeriksaan `canUseApp` di server. Penyembunyian tombol bukan otorisasi.
+
+Jalankan pemeriksaan sesuai perubahan. Jangan commit `.env`, password awal, backup database, berkas privat, artefak build/browser, atau token. Audit Expo SDK 57 masih mempunyai temuan transitif; tindak lanjut upgrade SDK memerlukan pengujian tersendiri, bukan `npm audit fix --force`.

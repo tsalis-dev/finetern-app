@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { colors, borderRadius, spacing } from '../../utils/theme';
+import { colors, borderRadius, spacing, typography } from '../../utils/theme';
 
 export default function PrimaryButton({
   title,
@@ -15,7 +15,7 @@ export default function PrimaryButton({
     if (disabled) return colors.border;
     if (variant === 'secondary') return pressed ? colors.border : colors.surfaceElevated;
     if (variant === 'outline') return pressed ? colors.primaryLight : 'transparent';
-    if (variant === 'danger') return pressed ? '#DC2626' : colors.error;
+    if (variant === 'danger') return pressed ? colors.primaryDark : colors.dangerText;
     return pressed ? colors.primaryDark : colors.primary;
   };
 
@@ -37,6 +37,7 @@ export default function PrimaryButton({
         style,
       ]}
       accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
     >
       {loading ? (
         <ActivityIndicator color={getTextColor()} size="small" />
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
     minHeight: 48, // Standar aksesibilitas WCAG touch-target
     paddingVertical: spacing.sm + 4,
     paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -64,8 +65,8 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   text: {
-    fontSize: 15,
-    fontWeight: '600',
+    ...typography.control,
+    flexShrink: 1,
     textAlign: 'center',
   },
 });

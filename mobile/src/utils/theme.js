@@ -1,20 +1,19 @@
 /**
  * Finetern Design Tokens
- * Mengadopsi prinsip Toss-Style Design System (Disiplin Spacing, Hirarki Grayscale, dan Warna Semantik)
+ * Burgundy dan permukaan netral hangat untuk alur akademik Finetern.
  */
 
 export const colors = {
   // Grayscale Hierarchy (High-trust, clean)
   white: '#FFFFFF',
-  background: '#F8FAFC',
+  background: '#FAF8F5',
   surface: '#FFFFFF',
-  surfaceElevated: '#F1F5F9',
-  border: '#E2E8F0',
-  borderFocus: '#94A3B8',
+  surfaceElevated: '#F1ECE8',
+  border: '#E4DDDA',
 
-  textPrimary: '#0F172A',   // Slate 900
-  textSecondary: '#475569', // Slate 600
-  textMuted: '#94A3B8',     // Slate 400
+  textPrimary: '#30262A',
+  textSecondary: '#665C60',
+  textMuted: '#786D71',
 
   // Neutral scale
   neutral: {
@@ -32,23 +31,28 @@ export const colors = {
   },
 
   // Brand Accent
-  primary: '#2563EB',       // Blue 600
-  primaryDark: '#1D4ED8',   // Blue 700
-  primaryLight: '#EFF6FF',  // Blue 50
-  primaryBorder: '#BFDBFE', // Blue 200
+  primary: '#842D3E',
+  primaryDark: '#63202D',
+  primaryLight: '#F8EDF0',
+  primaryBorder: '#E4BCC5',
+  onPrimaryMuted: '#F3DDE3',
+  accentWarm: '#F0E3CF',
+  accentWarmText: '#775321',
+  successText: '#276349',
+  dangerText: '#A7263D',
 
   // Role Identifiers
   role: {
-    siswa: { text: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-    guru: { text: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    industri: { text: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
+    siswa: { text: '#842D3E', bg: '#F8EDF0', border: '#E4BCC5' },
+    guru: { text: '#842D3E', bg: '#F8EDF0', border: '#E4BCC5' },
+    industri: { text: '#842D3E', bg: '#F8EDF0', border: '#E4BCC5' },
   },
-  roleStudent: '#2563EB',
-  roleStudentBg: '#EFF6FF',
-  roleSchool: '#059669',
-  roleSchoolBg: '#ECFDF5',
-  roleIndustry: '#7C3AED',
-  roleIndustryBg: '#F5F3FF',
+  roleStudent: '#842D3E',
+  roleStudentBg: '#F8EDF0',
+  roleSchool: '#842D3E',
+  roleSchoolBg: '#F8EDF0',
+  roleIndustry: '#842D3E',
+  roleIndustryBg: '#F8EDF0',
 
   // Status Colors
   status: {
@@ -92,6 +96,13 @@ export const borderRadius = {
 };
 
 export const typography = {
+  display: {
+    fontSize: 30,
+    fontWeight: '700',
+    lineHeight: 38,
+    letterSpacing: -0.6,
+    color: colors.textPrimary,
+  },
   titleLarge: {
     fontSize: 24,
     fontWeight: '700',
@@ -100,7 +111,7 @@ export const typography = {
   },
   titleMedium: {
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '700',
     lineHeight: 28,
     color: colors.textPrimary,
   },
@@ -113,13 +124,13 @@ export const typography = {
   bodyMedium: {
     fontSize: 14,
     fontWeight: '400',
-    lineHeight: 20,
+    lineHeight: 22,
     color: colors.textSecondary,
   },
   bodySmall: {
     fontSize: 12,
     fontWeight: '400',
-    lineHeight: 16,
+    lineHeight: 18,
     color: colors.textMuted,
   },
   labelBold: {
@@ -128,6 +139,32 @@ export const typography = {
     lineHeight: 16,
     textTransform: 'uppercase',
   },
+  control: {
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 20,
+    color: colors.textPrimary,
+  },
+};
+
+// Use cards for related content, tinted panels for context, and burgundy for the primary focus.
+const surfaceBorder = { borderWidth: 1, borderColor: colors.border };
+export const surfaces = {
+  card: { ...surfaceBorder, borderRadius: borderRadius.xl, backgroundColor: colors.surface, padding: spacing.md },
+  feature: { borderRadius: borderRadius['2xl'], backgroundColor: colors.primary, padding: spacing.md },
+  tint: { borderRadius: borderRadius.xl, backgroundColor: colors.primaryLight, padding: spacing.md },
+  control: { ...surfaceBorder, borderRadius: borderRadius.lg, backgroundColor: colors.surface },
+  pill: {
+    ...surfaceBorder,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.surface,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  selectedPill: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  icon: { borderRadius: borderRadius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
 };
 
 export const shadows = {
