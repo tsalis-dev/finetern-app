@@ -7,9 +7,11 @@ import BrandLogo from '../../components/common/BrandLogo';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import ActivityButton from '../../components/common/ActivityButton';
 import SkillMeter from '../../components/common/SkillMeter';
+import FadeInView from '../../components/common/FadeInView';
 import { SkeletonHeroCard } from '../../components/common/Skeleton';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
+import { formatPersonalGreeting } from '../../utils/greeting';
 import { getStudentNextStep } from '../../utils/studentHome';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -27,7 +29,7 @@ function Shortcut({ icon, title, detail, onPress, iconBg = colors.primaryLight, 
 
 export default function StudentHomeScreen({ navigation }) {
   const name = useAuthStore(state => state.user?.nama);
-  const firstName = name?.trim().split(/\s+/)[0] || 'Siswa';
+  const greeting = formatPersonalGreeting(name, 'Siswa');
   const [activity, setActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const request = useRef(null);
@@ -76,8 +78,8 @@ export default function StudentHomeScreen({ navigation }) {
       </View>
 
       <View style={styles.greetingBlock}>
-        <Text accessibilityRole="header" style={styles.greeting}>Halo, {firstName}.</Text>
-        {portfolio ? <View style={styles.statsStrip}>
+        <Text accessibilityRole="header" style={styles.greeting}>{greeting}</Text>
+        {portfolio ? <FadeInView style={styles.statsStrip}>
           <View style={[styles.statPill, { backgroundColor: colors.successBg }]}>
             <Text style={[styles.statText, { color: colors.successText }]}>{portfolio.skills.length} skill tervalidasi</Text>
           </View>
@@ -87,12 +89,12 @@ export default function StudentHomeScreen({ navigation }) {
           {activity?.modules ? <View style={[styles.statPill, { backgroundColor: colors.primaryLight }]}>
             <Text style={[styles.statText, { color: colors.primary }]}>{activity.modules.length} materi</Text>
           </View> : null}
-        </View> : null}
+        </FadeInView> : null}
       </View>
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>Langkah berikutnya</Text>
-        {loading && !activity ? <SkeletonHeroCard label="Memeriksa aktivitasmu" /> : <Pressable accessibilityRole="button" onPress={() => navigation.navigate(...step.destination)}
+        {loading && !activity ? <SkeletonHeroCard label="Memeriksa aktivitasmu" /> : <FadeInView><Pressable accessibilityRole="button" onPress={() => navigation.navigate(...step.destination)}
           style={({ pressed }) => [styles.feature, pressed && styles.featurePressed]}>
           <View pointerEvents="none" accessible={false} style={styles.watermark}>
             <BrandLogo size={118} color={colors.white} markOnly />
@@ -108,7 +110,7 @@ export default function StudentHomeScreen({ navigation }) {
             <Text style={styles.featureLabel}>{step.action}</Text>
             <AppIcon name="arrow" size={19} />
           </View>
-        </Pressable>}
+        </Pressable></FadeInView>}
         {!loading && hasLoadError ? <View style={styles.loadError}>
           <Text accessibilityLiveRegion="polite" style={styles.body}>Sebagian aktivitas belum dapat dimuat.</Text>
           <Pressable accessibilityRole="button" style={styles.textAction} onPress={load}>

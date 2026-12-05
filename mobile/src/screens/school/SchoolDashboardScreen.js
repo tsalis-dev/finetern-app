@@ -6,8 +6,10 @@ import AppIcon from '../../components/common/AppIcon';
 import BrandLogo from '../../components/common/BrandLogo';
 import ActivityButton from '../../components/common/ActivityButton';
 import FormScreen from '../../components/common/FormScreen';
+import FadeInView from '../../components/common/FadeInView';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
+import { formatPersonalGreeting } from '../../utils/greeting';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const shortcuts = [
@@ -51,11 +53,11 @@ export default function SchoolDashboardScreen({ navigation }) {
     ['Diterima magang', summary?.applications_accepted],
   ];
 
-  return <FormScreen title={'Halo, ' + (user?.nama?.split(' ')[0] || 'Guru') + '.'} subtitle={user?.sekolah}
+  return <FormScreen title={formatPersonalGreeting(user?.nama, 'Guru')} subtitle={user?.sekolah}
     headerAction={<ActivityButton navigation={navigation} />}
     refreshControl={<RefreshControl refreshing={loading && summary !== null} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}>
     {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
-    <View style={styles.feature}>
+    <FadeInView style={styles.feature}>
       <View pointerEvents="none" accessible={false} style={styles.watermark}>
         <BrandLogo size={126} color={colors.white} markOnly />
       </View>
@@ -67,7 +69,7 @@ export default function SchoolDashboardScreen({ navigation }) {
       </View>
       <PrimaryButton title={summary?.pending_portfolios > 0 ? `Periksa ${summary.pending_portfolios} karya menunggu` : 'Buka antrean karya'}
         variant="secondary" onPress={() => navigation.navigate('Karya', { reviewStatus: 'pending' })} />
-    </View>
+    </FadeInView>
     <View style={styles.links}>
       {shortcuts.map(([route, icon, label, params, iconBg, iconColor], index) => <Pressable key={route} accessibilityRole="button"
         style={({ pressed }) => [styles.row, index < shortcuts.length - 1 && styles.divider, pressed && styles.pressed]} onPress={() => navigation.navigate(route, params)}>
