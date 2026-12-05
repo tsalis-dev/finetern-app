@@ -42,6 +42,30 @@ function SchoolApplicationCard({item,onPress}) {
   );
 }
 
+function IndustryApplicationCard({ item, navigation }) {
+  const preview = item.can_view_evidence && item.profile;
+  return <View style={styles.schoolCard}>
+    <Pressable accessibilityRole="button" accessibilityHint="Buka rincian lamaran"
+      onPress={() => navigation.navigate('ApplicationDetail', { id: item.id })}
+      style={({ pressed }) => [styles.candidateDetail, pressed && styles.pressed]}>
+      <View style={styles.studentRow}>
+        <View style={styles.studentIcon}><AppIcon name="user" size={21} /></View>
+        <View style={styles.studentIdentity}>
+          <Text style={styles.studentName}>{preview ? item.profile.nama_lengkap : item.vacancy.title}</Text>
+          <Text style={styles.body}>{preview ? [item.profile.jurusan, item.profile.sekolah].filter(Boolean).join(' · ') : 'Profil pelamar tidak tersedia'}</Text>
+        </View>
+        <AppIcon name="next" size={18} color={colors.textMuted} />
+      </View>
+      {preview ? <Text style={styles.title}>{item.vacancy.title}</Text> : null}
+      <Text style={styles.status}>{applicationStatuses[item.status_lamaran]}{item.legacy ? ' · Data lama' : ''}</Text>
+      <Text style={styles.caption}>Dilamar {applicationDate.format(new Date(item.applied_at))} · Skor {item.match_rate.toFixed(2)}%</Text>
+      {item.selection_note ? <Text style={styles.caption}>Catatan seleksi tersedia di detail</Text> : null}
+    </Pressable>
+    {preview ? <PrimaryButton title="Lihat profil" variant="secondary"
+      onPress={() => navigation.navigate('CandidateProfile', { id: item.id })} /> : null}
+  </View>;
+}
+
 export default function ApplicationListScreen({navigation,route,mode='student',back=false,embedded=false}) {
   const [status,setStatus]=useState(''),[data,setData]=useState({items:[],summary:null}),[busy,setBusy]=useState(true),[error,setError]=useState(''),[hasMore,setHasMore]=useState(false);
   const school = mode === 'school';
@@ -82,15 +106,16 @@ export default function ApplicationListScreen({navigation,route,mode='student',b
           {busy?'Memuat lamaran…':!status?'Belum ada lamaran.':'Belum ada lamaran pada status ini.'}
         </Text>
       </View>}
-      renderItem={({item})=>school?<SchoolApplicationCard item={item} onPress={()=>navigation.navigate('ApplicationDetail',{id:item.id})}/>:<Pressable accessibilityRole="button" style={({pressed})=>[styles.row,pressed&&styles.pressed]} onPress={()=>navigation.navigate('ApplicationDetail',{id:item.id})}>
+      renderItem={({item})=>school?<SchoolApplicationCard item={item} onPress={()=>navigation.navigate('ApplicationDetail',{id:item.id})}/>
+        :mode==='industry'?<IndustryApplicationCard item={item} navigation={navigation}/>
+        :<Pressable accessibilityRole="button" style={({pressed})=>[styles.row,pressed&&styles.pressed]} onPress={()=>navigation.navigate('ApplicationDetail',{id:item.id})}>
         <View style={styles.mark}><AppIcon name="briefcase" size={21}/></View>
         <View style={styles.copy}>
           <Text style={styles.status}>{applicationStatuses[item.status_lamaran]}{item.legacy?' · Data lama':''}</Text>
           <Text numberOfLines={2} style={styles.title}>{item.vacancy.title}</Text><Text style={styles.body}>{item.vacancy.nama_industri}</Text>
-          {mode!=='student'?<Text style={styles.body}>{item.profile?item.profile.nama_lengkap+' · '+item.profile.kelas:'Profil pelamar tidak tersedia melalui lamaran ini.'}</Text>:null}
           <Text style={styles.caption}>Dilamar {new Date(item.applied_at).toLocaleDateString('id-ID')} · Skor {item.match_rate.toFixed(2)}%</Text>
           {item.selection_note?<Text style={styles.caption}>Catatan seleksi tersedia di detail</Text>:null}
-          {mode==='student'?<Text style={styles.manageLabel}>{item.can_withdraw?'Lihat detail atau tarik lamaran':'Lihat rincian dan riwayat'}</Text>:null}
+          <Text style={styles.manageLabel}>{item.can_withdraw?'Lihat detail atau tarik lamaran':'Lihat rincian dan riwayat'}</Text>
         </View><AppIcon name="next" size={18} color={colors.textMuted}/>
       </Pressable>}
       ListFooterComponent={hasMore&&data.items.length>0?<PrimaryButton title="Muat berikutnya" onPress={()=>load(data.items.length)} loading={busy}/>:null}/>
@@ -118,6 +143,7 @@ const styles=StyleSheet.create({
   metricValue:{...typography.titleLarge,color:colors.white,fontVariant:['tabular-nums']},
   metricLabel:{...typography.bodyMedium,color:colors.onPrimaryMuted},
   schoolCard:{...surfaces.card,gap:spacing.sm,marginBottom:spacing.sm},
+  candidateDetail:{gap:spacing.xs},
   studentRow:{flexDirection:'row',alignItems:'center',gap:spacing.sm},
   studentIcon:{...surfaces.icon,width:42,height:42},
   studentIdentity:{flex:1},

@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { File, Directory, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import api, { API_BASE_URL } from '../api/axiosClient';
@@ -36,4 +36,10 @@ export async function openPortfolioEvidence(id, type, eventId) {
 }
 export async function openApplicationEvidence(id, proofId, type) {
   return openEvidence('/applications/'+id,`/applications/${id}/evidence/${proofId}`,`lamaran-${id}-${proofId}`,type);
+}
+
+export async function openProjectLink(url) {
+  const parsed = new URL(url);
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('Tautan proyek tidak dapat dibuka.');
+  await Linking.openURL(url);
 }

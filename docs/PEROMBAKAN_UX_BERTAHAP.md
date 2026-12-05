@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 5 Desember 2026. Putaran terbaru menambahkan Simpan lowongan untuk siswa. Tahap 6 menunggu perintah eksplisit pemilik.
+Diperbarui 5 Desember 2026. Putaran terbaru merapikan profil portofolio siswa dan menambah ringkasan pelamar untuk industri. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -150,3 +150,9 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 - Siswa dapat menyimpan atau menghapus simpanan dari daftar lowongan dan halaman rincian. Magang → Disimpan menampilkan simpanan terbaru lebih dulu. Tab ini mengikuti status lowongan yang diperbarui oleh industri, termasuk penutupan dan tenggat.
 - `GET /vacancies/saved` menampilkan simpanan akun siswa yang aktif dan terverifikasi. `PUT` dan `DELETE /vacancies/:id/bookmark` menyimpan atau menghapus penanda pribadi. Tindakan ini berada di luar alur melamar dan persetujuan berbagi profil.
 - 63 tes mobile, 59 tes backend, dan bundling Android lulus. Pada API demo schema v9, penyimpanan tetap terbaca setelah login ulang dan penanda pengujian sudah dihapus. Emulator menampilkan tab dan ikon simpan. Expo yang sedang berjalan masih terhubung ke backend lama, sehingga penyimpanan diuji melalui API demo terpisah dan tes komponen.
+
+## Profil portofolio dan ringkasan pelamar
+
+- Profil siswa menyorot foto dan identitas, keahlian terverifikasi, dan hingga tiga karya yang sudah dinilai guru. Kartu mengarah ke detail karya. Siswa bisa membuka semua karya dan mengubah biodata atau foto dari profil.
+- Dari Pelamar atau rincian lamaran, industri dapat membuka ringkasan profil saat melamar dan bukti yang relevan dengan lowongan selama izin berbagi masih aktif. Halaman dimuat kembali dari API lamaran ketika dibuka. Tautan serta berkas tetap terkait dengan karya yang dibagikan melalui lamaran itu.
+- 66 tes mobile, 59 tes backend, dan bundling Android lulus. Di emulator Android, siswa dapat membuka rincian karya, tab Karya, dan Edit profil. Dari daftar Pelamar, industri membuka ringkasan yang memuat identitas serta karya terkait. Pada skenario uji terpisah, penarikan lamaran menghilangkan pintasan profil dari daftar industri.

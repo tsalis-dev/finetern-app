@@ -22,6 +22,7 @@ import PortfolioFormScreen from '../screens/portfolio/PortfolioFormScreen';
 import VacancyDetailScreen from '../screens/recruitment/VacancyDetailScreen';
 import VacancyFormScreen from '../screens/recruitment/VacancyFormScreen';
 import ApplicationDetailScreen from '../screens/recruitment/ApplicationDetailScreen';
+import CandidateProfileScreen from '../screens/industry/CandidateProfileScreen';
 import ApplicationListScreen from '../components/common/ApplicationListScreen';
 import LearningTargetScreen from '../screens/learning/LearningTargetScreen';
 import LearningModuleScreen from '../screens/learning/LearningModuleScreen';
@@ -81,6 +82,7 @@ export default function AppNavigator() {
       {isAuthenticated && user.canUseApp && ['siswa','industri'].includes(user.role)?<Stack.Screen name="VacancyDetail" component={VacancyDetailScreen}/>:null}
       {isAuthenticated && user.canUseApp && user.role==='industri'?<>
         <Stack.Screen name="VacancyForm" component={VacancyFormScreen}/>
+        <Stack.Screen name="CandidateProfile" component={CandidateProfileScreen}/>
         <Stack.Screen name="VacancyApplications">{props=><ApplicationListScreen {...props} mode="industry" back/>}</Stack.Screen>
       </>:null}
       {isAuthenticated && user.canUseApp && user.role==='siswa'?<Stack.Screen name="MyApplications">{props=><ApplicationListScreen {...props} back/>}</Stack.Screen>:null}

@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
+import api from '../../api/axiosClient';
 import AppIcon from '../../components/common/AppIcon';
+import { PortfolioProfileHero, ProfileWorkCard } from '../../components/common/PortfolioProfile';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import SettingsButton from '../../components/common/SettingsButton';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
-import { colors, spacing, surfaces, typography } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 function ProfileAction({ label, icon, onPress, disabled, tone = colors.textPrimary }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: Boolean(disabled) }}
@@ -23,10 +26,29 @@ export default function StudentProfileScreen({ navigation }) {
   const logout = useAuthStore(state => state.logout);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [portfolio, setPortfolio] = useState({ data: null, error: '', loading: true });
   const profile = user?.profile || {};
+  const refreshPortfolio = () => setRevision(value => value + 1);
+  useFocusEffect(useCallback(() => {
+    const controller = new AbortController();
+    setPortfolio(previous => ({ ...previous, error: '', loading: true }));
+    api.get('/portfolios/mine', { params: { workStatus: 'approved' }, signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setPortfolio({ data, error: '', loading: false });
+      }).catch(failure => {
+        if (!controller.signal.aborted) setPortfolio({ data: null, error: failure.message, loading: false });
+      });
+    return () => controller.abort();
+  }, [revision]));
+  const works = (portfolio.data?.items || []).filter(item => item.status_verifikasi === 'approved' && !item.legacy
+    && item.reviewed_by != null && item.assessed_proficiency != null).slice(0, 3);
+  const skills = [...(portfolio.data?.skills || [])].sort((a, b) => b.proficiency - a.proficiency).slice(0, 4);
+  const browse = () => navigation.navigate('PortofolioTab', { view: 'projects', workStatus: '' });
   const reload = async () => {
     setRefreshing(true);
     setError('');
+    refreshPortfolio();
     try { await refresh(); }
     catch (failure) { setError(failure.message); }
     finally { setRefreshing(false); }
@@ -42,18 +64,34 @@ export default function StudentProfileScreen({ navigation }) {
         <Text accessibilityRole="header" style={styles.title}>Profil</Text>
         <SettingsButton navigation={navigation} />
       </View>
-      <View style={styles.identity}>
-        <StudentAvatar size={72} />
-        <View style={styles.identityText}>
-          <Text style={styles.name}>{profile.nama_lengkap || user?.nama}</Text>
-          <Text style={styles.body}>{profile.sekolah}</Text>
-          {user?.canUseApp ? <View style={styles.verification}>
-            <AppIcon name="check" size={16} color={colors.successText} />
-            <Text style={styles.verified}>Siswa terverifikasi</Text>
-          </View> : null}
+      <PortfolioProfileHero profile={{ ...profile, nama_lengkap: profile.nama_lengkap || user?.nama }} avatar={<StudentAvatar size={66} />}>
+        <PrimaryButton title="Edit profil" variant="secondary" onPress={() => navigation.navigate('StudentProfileEdit')} />
+      </PortfolioProfileHero>
+      <View style={styles.portfolio}>
+        <View style={styles.portfolioHeader}>
+          <View style={styles.portfolioTitle}>
+            <Text accessibilityRole="header" style={typography.titleMedium}>Portofolio</Text>
+            {portfolio.data ? <Text style={typography.bodySmall}>{portfolio.data.summary.approved} karya terverifikasi</Text> : null}
+          </View>
+          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.browse, pressed && styles.pressed]} onPress={browse}>
+            <Text style={styles.browseText}>Semua karya</Text><AppIcon name="next" size={16} />
+          </Pressable>
         </View>
+        {skills.length ? <View style={styles.skills}>
+          <Text accessibilityRole="header" style={typography.control}>Keahlian terverifikasi</Text>
+          <View style={styles.chips}>{skills.map(skill => <Text style={styles.chip} key={skill.id}>{skill.nama_skill}</Text>)}</View>
+        </View> : null}
+        {works.map(work => <ProfileWorkCard key={work.id} work={work}
+          onPress={() => navigation.navigate('PortfolioDetail', { id: work.id })} />)}
+        {portfolio.loading && !portfolio.data ? <ActivityIndicator accessibilityLabel="Memuat portofolio" color={colors.primary} /> : null}
+        {portfolio.error ? <View style={styles.section}>
+          <Text accessibilityLiveRegion="polite" style={styles.error}>{portfolio.error}</Text>
+          <PrimaryButton title="Coba muat ulang karya" variant="secondary" onPress={refreshPortfolio} />
+        </View> : null}
+        {portfolio.data && !works.length ? <View style={styles.section}>
+          <Text style={styles.body}>Karya yang disetujui dan dinilai guru akan tampil di profilmu.</Text>
+        </View> : null}
       </View>
-      <PrimaryButton title="Edit profil" onPress={() => navigation.navigate('StudentProfileEdit')} />
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>Biodata</Text>
         <Text style={styles.body}>{profile.biodata || 'Kamu belum menambahkan biodata.'}</Text>
@@ -86,12 +124,16 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   title: typography.display,
-  identity: { ...surfaces.tint, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  identityText: { flex: 1, gap: spacing.xs },
-  name: typography.titleMedium,
   body: typography.bodyMedium,
-  verification: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  verified: { ...typography.bodySmall, color: colors.successText, flex: 1, fontWeight: '700' },
+  portfolio: { gap: spacing.sm },
+  portfolioHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
+  portfolioTitle: { flexShrink: 1, gap: spacing.xs },
+  browse: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.xs },
+  browseText: { ...typography.control, color: colors.primary },
+  skills: { ...surfaces.tint, gap: spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  chip: { ...typography.bodySmall, color: colors.primary, backgroundColor: colors.surface,
+    borderRadius: borderRadius.full, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   section: { ...surfaces.card, gap: spacing.sm },
   heading: { ...typography.titleSmall, fontWeight: '700' },
   field: { paddingVertical: 6, gap: 3 },

@@ -110,7 +110,7 @@ const roleTopics = {
       id: 'evidence',
       question: 'Kenapa profil atau bukti karya pelamar tidak bisa dibuka?',
       keywords: 'izin privasi berkas unduh pdf persetujuan ditarik ditolak lamaran',
-      answer: 'Akses mengikuti persetujuan berbagi siswa dan status lamarannya. Akses berakhir jika siswa menarik lamaran atau industri menolaknya. Riwayat seleksi dan catatan tetap dapat dilihat dari rincian lamaran.',
+      answer: 'Di Pelamar, ketuk Lihat profil untuk melihat ringkasan dan karya yang dibagikan. Akses mengikuti persetujuan siswa dan status lamarannya. Akses berakhir jika siswa menarik lamaran atau industri menolaknya. Riwayat seleksi tetap tersedia di rincian lamaran.',
       action: { label: 'Buka Pelamar', returnToRoot: true, destination: ['IndustryRoot', { screen: 'Pelamar' }] },
     },
     {

@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {Text,View,Pressable,Alert,Linking,StyleSheet} from 'react-native';
+import {Text,View,Pressable,Alert,StyleSheet} from 'react-native';
 import FormScreen from '../../components/common/FormScreen';
 import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
@@ -7,7 +7,7 @@ import AppIcon from '../../components/common/AppIcon';
 import {useAuthStore} from '../../store/useAuthStore';
 import useApplicationDetail from '../../hooks/useApplicationDetail';
 import {applicationStatuses,selectionPayload} from '../../utils/recruitment';
-import {openApplicationEvidence} from '../../utils/portfolioEvidence';
+import {openApplicationEvidence,openProjectLink} from '../../utils/portfolioEvidence';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const actions={submitted:'Lamaran diajukan',legacy_imported:'Data lamaran lama',...applicationStatuses};
@@ -53,11 +53,6 @@ export default function ApplicationDetailScreen({route,navigation}) {
         {text:'Tarik lamaran',style:'destructive',onPress:()=>mutate('withdraw',{version},'Lamaran ditarik. Akses berbagi melalui lamaran ini dihentikan.')},
       ]);
   };
-  const openProject=async url=>{
-    const parsed=new URL(url);
-    if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password)throw new Error('Tautan proyek tidak dapat dibuka.');
-    await Linking.openURL(url);
-  };
   return <FormScreen onBack={()=>navigation.goBack()} backDisabled={busy}
     header={<View style={styles.identity}>
       <Text style={styles.eyebrow}>{own?'LAMARAN SAYA':'RINCIAN LAMARAN'}</Text>
@@ -72,6 +67,9 @@ export default function ApplicationDetailScreen({route,navigation}) {
       {data?<Text style={styles.caption}>Diajukan {new Date(data.applied_at).toLocaleString('id-ID')}</Text>:null}
     </View>:null}
     {data?<>
+      {role==='industri' && data.can_view_evidence && data.profile ?
+        <PrimaryButton title="Lihat profil pelamar" variant="secondary" disabled={busy}
+          onPress={() => navigation.navigate('CandidateProfile', { id, fromApplication: true })} /> : null}
       {own&&data.can_withdraw?<View style={styles.manage}>
         <PrimaryButton title="Tarik lamaran" variant="outline" disabled={busy} onPress={withdraw}/>
         <Text style={styles.caption}>Berubah rencana? Penarikan tidak dapat dibatalkan.</Text>
@@ -93,7 +91,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
         </View>)}
       </DetailSection>:null}
 
-      <DetailSection title={own?'Profil dan bukti lamaran':'Profil dan bukti pelamar'} summary={data.profile?data.shared_portfolios.length+' bukti karya tersedia':'Rincian akses dan data pelamar'} initiallyOpen={!own}>
+      <DetailSection title={own?'Profil dan bukti lamaran':'Profil dan bukti pelamar'} summary={data.profile?data.shared_portfolios.length+' bukti karya tersedia':'Rincian akses dan data pelamar'} initiallyOpen={role==='sekolah'}>
         {own&&data.consent_revoked_at?<Text style={styles.body}>Akses industri ke profil dan bukti melalui lamaran ini sudah dihentikan. Salinan yang sebelumnya disimpan penerima berada di luar kendali aplikasi.</Text>:null}
         {data.profile?<View style={styles.detailRow}>
           <Text style={styles.itemTitle}>{data.profile.nama_lengkap}</Text>
@@ -103,7 +101,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
         </View>:role==='industri'?<Text style={styles.body}>Profil dan bukti tidak tersedia melalui lamaran ini. Akses memerlukan persetujuan berbagi yang aktif serta akun dan sekolah siswa yang aktif.</Text>:<Text style={styles.body}>Salinan profil tidak tersedia pada lamaran ini.</Text>}
         {data.shared_portfolios.map(item=><View key={item.id} style={styles.detailRow}>
           <Text style={styles.itemTitle}>{item.title}</Text><Text style={styles.caption}>{item.nama_skill} · Nilai guru {item.assessed_proficiency}/100</Text><Text style={styles.body}>{item.deskripsi}</Text>
-          {item.project_url?<PrimaryButton title="Buka tautan proyek" variant="secondary" disabled={busy} onPress={()=>run(()=>openProject(item.project_url))}/>:null}
+          {item.project_url?<PrimaryButton title="Buka tautan proyek" variant="secondary" disabled={busy} onPress={()=>run(()=>openProjectLink(item.project_url))}/>:null}
           {item.has_evidence?<PrimaryButton title="Buka bukti berkas" variant="secondary" disabled={busy} onPress={()=>run(()=>openApplicationEvidence(id,item.id,item.evidence_type))}/>:null}
         </View>)}
         {!data.shared_portfolios.length?<Text style={styles.caption}>Tidak ada rincian bukti karya yang tersedia melalui lamaran ini.</Text>:null}
