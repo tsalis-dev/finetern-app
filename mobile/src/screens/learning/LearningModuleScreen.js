@@ -8,9 +8,10 @@ import SectionTabs from '../../components/common/SectionTabs';
 import { SkeletonDetail } from '../../components/common/Skeleton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
+import { hapticSelection } from '../../utils/haptics';
 import { learningStatuses, quizRequest } from '../../utils/learning';
 import { loadCachedModule, saveCachedModule } from '../../utils/learningCache';
-import { colors, spacing, surfaces, typography } from '../../utils/theme';
+import { borderRadius, colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
 
 const sections = [['lesson', 'Materi'], ['quiz', 'Latihan'], ['project', 'Mini proyek']];
 
@@ -94,6 +95,7 @@ export default function LearningModuleScreen({ route, navigation }) {
 
   const selectAnswer = choice => {
     if (locked.current || answers[questionIndex] === choice) return;
+    hapticSelection();
     setAnswers(current => {
       const next = [...current];
       next[questionIndex] = choice;
@@ -156,25 +158,38 @@ export default function LearningModuleScreen({ route, navigation }) {
 
     {content && section === 'lesson' ? <>
       {source ? <View style={styles.panel}>
-        <Text style={styles.caption}>Tujuan magang</Text>
+        <Text style={styles.eyebrow}>TUJUAN MAGANG</Text>
         <Text style={styles.title}>{source.vacancy.title}</Text>
-        <Text style={styles.body}>Target {source.skill.target_proficiency}/100 · Nilai saat materi dibuat {source.skill.current_proficiency}/100</Text>
+        <Text style={styles.metaText}>Target {source.skill.target_proficiency}/100 · Nilai saat materi dibuat {source.skill.current_proficiency}/100</Text>
       </View> : null}
-      <View style={styles.section}>
+      <View style={styles.takeawayCard}>
+        <Text style={styles.takeawayEyebrow}>POIN KUNCI</Text>
         <Text accessibilityRole="header" style={styles.heading}>Yang akan kamu pelajari</Text>
-        {content.objectives.map((objective, index) => <Text key={index} style={styles.body}>• {objective}</Text>)}
+        {content.objectives.map((objective, index) => <View key={index} style={styles.bulletRow}>
+          <View style={styles.bulletIcon}><AppIcon name="check" size={12} color={colors.successText} /></View>
+          <Text style={[styles.readingBody, styles.copy]}>{objective}</Text>
+        </View>)}
         <Text style={styles.caption}>Materi dibuat dengan Gemini. Diskusikan dengan guru jika ada bagian yang meragukan.</Text>
       </View>
-      {content.sections.map((item, index) => <View key={index} style={styles.article}>
+      {content.sections.map((item, index) => <View key={index} style={styles.readingCard}>
+        <Text style={styles.sectionBadge}>BAGIAN {String(index + 1).padStart(2, '0')}</Text>
         <Text accessibilityRole="header" style={styles.heading}>{item.title}</Text>
-        <Text selectable style={styles.body}>{item.body}</Text>
+        <Text selectable style={styles.readingBody}>{item.body}</Text>
       </View>)}
-      {content.practice ? <View style={styles.panel}>
+      {content.practice ? <View style={styles.practiceCard}>
+        <Text style={styles.eyebrow}>PRAKTIK LANGSUNG</Text>
         <Text accessibilityRole="header" style={styles.heading}>Coba langsung</Text>
         <Text style={styles.title}>{content.practice.title}</Text>
-        {content.practice.steps.map((step, index) => <Text key={index} style={styles.body}>{index + 1}. {step}</Text>)}
-        <Text style={styles.title}>Hasil yang diharapkan</Text>
-        <Text style={styles.body}>{content.practice.expectedResult}</Text>
+        <View style={styles.stepList}>
+          {content.practice.steps.map((step, index) => <View key={index} style={styles.stepRow}>
+            <View style={styles.stepNum}><Text style={styles.stepNumText}>{index + 1}</Text></View>
+            <Text style={[styles.readingBody, styles.copy]}>{step}</Text>
+          </View>)}
+        </View>
+        <View style={styles.expectedBox}>
+          <Text style={styles.expectedLabel}>Hasil yang diharapkan</Text>
+          <Text style={styles.expectedBody}>{content.practice.expectedResult}</Text>
+        </View>
       </View> : null}
       {references.length || data.reference_search_url ? <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>Referensi belajar</Text>
@@ -203,30 +218,58 @@ export default function LearningModuleScreen({ route, navigation }) {
     {content && section === 'quiz' ? <>
       <Text style={styles.caption}>Nilai latihan mencatat progres belajar. Penilaian keterampilan berasal dari karya yang diperiksa guru.</Text>
       {showResult ? <>
-        <View style={styles.panel} accessibilityLiveRegion="polite">
+        <View style={[styles.resultCard, attempt.passed ? styles.resultPassed : styles.resultRetry]} accessibilityLiveRegion="polite">
+          <Text style={[styles.eyebrow, attempt.passed && { color: colors.successText }]}>
+            {attempt.passed ? 'LATIHAN LULUS' : 'PERLU LATIHAN LAGI'}
+          </Text>
           <Text accessibilityRole="header" style={styles.heading}>Hasil latihan terakhir</Text>
-          <Text style={styles.score}>{attempt.score}/100</Text>
-          <Text style={styles.body}>{attempt.passed ? 'Latihan lulus.' : 'Pelajari pembahasan, lalu coba lagi.'} Nilai terbaik {attempt.best_score}/100.</Text>
+          <Text style={[styles.score, attempt.passed && { color: colors.successText }]}>{attempt.score}/100</Text>
+          <Text style={styles.readingBody}>{attempt.passed ? 'Latihan lulus.' : 'Pelajari pembahasan, lalu coba lagi.'} Nilai terbaik {attempt.best_score}/100.</Text>
         </View>
         <PrimaryButton title="Ulangi latihan" variant="secondary" onPress={startAgain} />
         <PrimaryButton title="Lihat mini proyek" onPress={() => selectSection('project')} />
-        {attempt.feedback.map(item => <View key={item.questionId} style={styles.article}>
-          <Text style={styles.title}>Soal {item.questionId + 1} · {item.isCorrect ? 'Benar' : 'Belum tepat'}</Text>
-          <Text style={styles.body}>{quiz[item.questionId]?.question}</Text>
-          <Text style={styles.body}>Jawaban yang tepat: {quiz[item.questionId]?.options[item.correctIndex]}</Text>
-          <Text style={styles.body}>{item.explanation}</Text>
+        {attempt.feedback.map(item => <View key={item.questionId} style={styles.readingCard}>
+          <View style={styles.feedbackHeader}>
+            <Text style={styles.title}>Soal {item.questionId + 1} · {item.isCorrect ? 'Benar' : 'Belum tepat'}</Text>
+            <View style={[styles.statusBadge, item.isCorrect ? styles.badgeCorrect : styles.badgeWrong]}>
+              <AppIcon name={item.isCorrect ? 'check' : 'close'} size={13} color={item.isCorrect ? colors.successText : colors.dangerText} />
+            </View>
+          </View>
+          <Text style={styles.readingBody}>{quiz[item.questionId]?.question}</Text>
+          <Text style={styles.correctAnswer}>Jawaban yang tepat: {quiz[item.questionId]?.options[item.correctIndex]}</Text>
+          <Text style={styles.metaText}>{item.explanation}</Text>
         </View>)}
-      </> : question ? <View key={question.id} style={styles.section}>
-        <Text style={styles.caption}>Soal {questionIndex + 1} dari {quiz.length} · {answered} dijawab</Text>
-        {questionIndex === 0 ? <Text style={styles.caption}>Nilai lulus minimal 80/100.</Text> : null}
-        <Text accessibilityRole="header" style={styles.heading}>{question.question}</Text>
-        {question.options.map((option, index) => <Pressable key={index} accessibilityRole="radio"
-          accessibilityState={{ checked: answers[questionIndex] === index, disabled: saving }}
-          disabled={saving} onPress={() => selectAnswer(index)}
-          style={[styles.option, answers[questionIndex] === index && styles.selected]}>
-          <Text style={styles.optionLetter}>{String.fromCharCode(65 + index)}</Text>
-          <Text style={[styles.body, styles.copy]}>{option}</Text>
-        </Pressable>)}
+      </> : question ? <View key={question.id} style={styles.quizWrap}>
+        <View style={styles.quizProgressBlock}>
+          <View style={styles.quizProgressRow}>
+            <Text style={styles.quizStep}>Soal {questionIndex + 1} dari {quiz.length}</Text>
+            <Text style={styles.caption}>{answered}/{quiz.length} dijawab</Text>
+          </View>
+          <View style={styles.quizTrack}>
+            <View style={[styles.quizFill, { width: `${Math.round(((questionIndex + 1) / Math.max(1, quiz.length)) * 100)}%` }]} />
+          </View>
+          {questionIndex === 0 ? <Text style={styles.caption}>Nilai lulus minimal 80/100.</Text> : null}
+        </View>
+        <View style={styles.questionCard}>
+          <Text accessibilityRole="header" style={styles.questionTitle}>{question.question}</Text>
+        </View>
+        <View style={styles.optionList}>
+          {question.options.map((option, index) => {
+            const isSelected = answers[questionIndex] === index;
+            return <Pressable key={index} accessibilityRole="radio"
+              accessibilityState={{ checked: isSelected, disabled: saving }}
+              disabled={saving} onPress={() => selectAnswer(index)}
+              style={({ pressed }) => [styles.option, isSelected && styles.selected, pressed && styles.optionPressed]}>
+              <View style={[styles.letterBadge, isSelected && styles.letterBadgeSelected]}>
+                <Text style={[styles.optionLetter, isSelected && styles.optionLetterSelected]}>{String.fromCharCode(65 + index)}</Text>
+              </View>
+              <Text style={[styles.optionText, styles.copy, isSelected && styles.optionTextSelected]}>{option}</Text>
+              <View style={[styles.radioCircle, isSelected && styles.radioCircleSelected]}>
+                {isSelected ? <AppIcon name="check" size={12} color={colors.white} /> : null}
+              </View>
+            </Pressable>;
+          })}
+        </View>
         {quizError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{quizError}</Text> : null}
         {lastQuestion
           ? <PrimaryButton title="Periksa jawaban" onPress={submit} loading={saving} disabled={loading || offlineMode || answered !== quiz.length} />
@@ -236,11 +279,15 @@ export default function LearningModuleScreen({ route, navigation }) {
       </View> : null}
     </> : null}
 
-    {content && section === 'project' ? <View style={styles.section}>
+    {content && section === 'project' ? <View style={styles.readingCard}>
+      <Text style={styles.eyebrow}>MINI PROYEK</Text>
       <Text accessibilityRole="header" style={styles.heading}>{content.miniProject.title}</Text>
-      <Text selectable style={styles.body}>{content.miniProject.instructions}</Text>
+      <Text selectable style={styles.readingBody}>{content.miniProject.instructions}</Text>
       <Text style={styles.title}>Kriteria karya</Text>
-      {content.miniProject.criteria.map((criterion, index) => <Text key={index} style={styles.body}>• {criterion}</Text>)}
+      {content.miniProject.criteria.map((criterion, index) => <View key={index} style={styles.bulletRow}>
+        <View style={styles.bulletIcon}><AppIcon name="check" size={12} color={colors.successText} /></View>
+        <Text style={[styles.readingBody, styles.copy]}>{criterion}</Text>
+      </View>)}
       <Text style={styles.caption}>Siapkan bukti proyek untuk diperiksa guru.</Text>
       <PrimaryButton title="Ajukan bukti mini proyek" onPress={() => navigation.navigate('PortfolioForm', {
         skillId: data.skill_id, suggestedTitle: content.miniProject.title,
@@ -255,20 +302,96 @@ export default function LearningModuleScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   tabs: { marginHorizontal: -spacing.lg },
   section: { gap: spacing.sm },
-  panel: { ...surfaces.tint, gap: spacing.sm },
-  article: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingTop: spacing.md, gap: spacing.sm },
+  panel: { ...surfaces.tint, gap: spacing.xs },
+  eyebrow: { ...typography.labelBold, fontSize: 11, letterSpacing: 1.1, color: colors.primary },
+  takeawayCard: {
+    ...surfaces.card,
+    backgroundColor: '#FFFDFB',
+    borderLeftWidth: 4,
+    borderLeftColor: colors.primary,
+    padding: 18,
+    gap: spacing.sm,
+  },
+  takeawayEyebrow: { ...typography.labelBold, fontSize: 11, letterSpacing: 1.1, color: colors.accentWarmText },
+  readingCard: { ...surfaces.card, padding: 18, gap: spacing.sm },
+  sectionBadge: { ...typography.labelBold, fontSize: 11, letterSpacing: 1, color: colors.textMuted },
+  practiceCard: { ...surfaces.card, padding: 18, gap: spacing.sm },
+  stepList: { gap: spacing.sm, paddingTop: 2 },
+  stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  stepNum: { width: 24, height: 24, borderRadius: borderRadius.full, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  stepNumText: { fontFamily: fonts.bold, fontSize: 12, color: colors.primary },
+  expectedBox: { backgroundColor: colors.successBg, borderRadius: borderRadius.lg, padding: spacing.md, gap: 4, marginTop: 4 },
+  expectedLabel: { fontFamily: fonts.bold, fontSize: 12, color: colors.successText },
+  expectedBody: { ...typography.bodyMedium, color: colors.textPrimary, lineHeight: 22 },
+  bulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  bulletIcon: { width: 22, height: 22, borderRadius: borderRadius.full, backgroundColor: colors.successBg, alignItems: 'center', justifyContent: 'center', marginTop: 3 },
   heading: typography.titleMedium,
   title: typography.titleSmall,
-  body: { ...typography.bodyMedium, fontSize: 16, lineHeight: 26 },
+  body: { ...typography.bodyMedium, fontSize: 15, lineHeight: 24 },
+  readingBody: { fontFamily: fonts.regular, fontSize: 15.5, lineHeight: 26, color: colors.textPrimary },
+  metaText: { ...typography.bodyMedium, color: colors.textSecondary },
   caption: typography.bodySmall,
-  option: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, minHeight: 52 },
-  selected: surfaces.selectedPill,
-  optionLetter: { ...typography.control, color: colors.primaryDark, paddingHorizontal: spacing.xs },
+  quizWrap: { gap: spacing.md },
+  quizProgressBlock: { gap: 6 },
+  quizProgressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  quizStep: { fontFamily: fonts.bold, fontSize: 13, color: colors.primary },
+  quizTrack: { height: 6, borderRadius: borderRadius.full, backgroundColor: colors.surfaceElevated, overflow: 'hidden' },
+  quizFill: { height: '100%', borderRadius: borderRadius.full, backgroundColor: colors.primary },
+  questionCard: { ...surfaces.card, padding: 18 },
+  questionTitle: { ...typography.titleMedium, fontSize: 18, lineHeight: 26 },
+  optionList: { gap: spacing.sm },
+  option: {
+    ...surfaces.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    minHeight: 58,
+    borderWidth: 1.5,
+    borderColor: colors.borderSubtle,
+  },
+  selected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
+  },
+  optionPressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+  letterBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: borderRadius.md,
+    backgroundColor: colors.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  letterBadgeSelected: { backgroundColor: colors.primary },
+  optionLetter: { fontFamily: fonts.bold, fontSize: 13, color: colors.textSecondary },
+  optionLetterSelected: { color: colors.white },
+  optionText: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22, color: colors.textPrimary },
+  optionTextSelected: { fontFamily: fonts.semiBold, color: colors.primaryDark },
+  radioCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: borderRadius.full,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioCircleSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
+  resultCard: { ...surfaces.card, padding: 20, gap: spacing.xs },
+  resultPassed: { backgroundColor: colors.successBg, borderColor: '#A7F3D0' },
+  resultRetry: { backgroundColor: colors.primaryLight, borderColor: colors.primaryBorder },
+  feedbackHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  statusBadge: { width: 26, height: 26, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center' },
+  badgeCorrect: { backgroundColor: colors.successBg },
+  badgeWrong: { backgroundColor: colors.errorBg },
+  correctAnswer: { fontFamily: fonts.semiBold, fontSize: 14, color: colors.successText },
   copy: { flex: 1 },
   reference: { ...surfaces.card, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   referenceText: { flex: 1, gap: spacing.xs },
   referenceTitle: { ...typography.titleSmall, color: colors.primary },
   referencePressed: { opacity: 0.7 },
-  score: { ...typography.display, color: colors.primaryDark },
+  score: { ...typography.display, fontSize: 34, lineHeight: 42, color: colors.primaryDark, fontVariant: ['tabular-nums'] },
   error: { ...typography.bodyMedium, color: colors.dangerText },
 });

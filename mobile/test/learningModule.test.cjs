@@ -24,6 +24,7 @@ function fixture({ content = {}, references, reference_search_url } = {}) {
     FormScreen: 'FormScreen', SectionTabs: 'SectionTabs', PrimaryButton: 'PrimaryButton', AppIcon: 'AppIcon', SkeletonDetail: 'SkeletonDetail',
     URL, Linking: { openURL: async url => opened.push(url) },
     useAuthStore: selector => selector({ user: { id: 9 } }),
+    hapticSelection: () => {},
     saveCachedModule: async () => {},
     loadCachedModule: async () => null,
     StyleSheet: { create: styles => styles },
