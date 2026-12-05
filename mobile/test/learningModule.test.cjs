@@ -21,7 +21,7 @@ function fixture({ content = {}, references, reference_search_url } = {}) {
   const context = {
     React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },
     ActivityIndicator: 'ActivityIndicator', Pressable: 'Pressable', Text: 'Text', View: 'View',
-    FormScreen: 'FormScreen', SectionTabs: 'SectionTabs', PrimaryButton: 'PrimaryButton', AppIcon: 'AppIcon',
+    FormScreen: 'FormScreen', SectionTabs: 'SectionTabs', PrimaryButton: 'PrimaryButton', AppIcon: 'AppIcon', SkeletonDetail: 'SkeletonDetail',
     URL, Linking: { openURL: async url => opened.push(url) },
     useAuthStore: selector => selector({ user: { id: 9 } }),
     saveCachedModule: async () => {},

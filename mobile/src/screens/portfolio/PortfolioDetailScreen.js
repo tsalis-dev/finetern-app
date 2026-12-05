@@ -5,6 +5,7 @@ import api from '../../api/axiosClient';
 import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
 import EvidencePreviewModal from '../../components/common/EvidencePreviewModal';
+import { SkeletonDetail } from '../../components/common/Skeleton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import CustomInput from '../../components/common/CustomInput';
 import SectionTabs from '../../components/common/SectionTabs';
@@ -128,7 +129,7 @@ export default function PortfolioDetailScreen({ route, navigation }) {
       <Text numberOfLines={2} style={styles.choiceTitle}>{data.title}</Text>
       <Text style={styles.caption}>{data.nama_lengkap} · Versi {draft.version}</Text>
     </View> : undefined}>
-    {!data && loading ? <ActivityIndicator accessibilityLabel="Memuat karya" color={colors.primary} /> : null}
+    {!data && loading ? <SkeletonDetail label="Memuat karya" /> : null}
     {error && !reviewing ? <>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
       {!own ? <PrimaryButton title="Coba muat ulang" variant="secondary" onPress={load} loading={loading} disabled={busy} /> : null}

@@ -22,7 +22,7 @@ async function fixture({ conflict = false, role = 'sekolah' } = {}) {
   };
   const context = {
     React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },
-    ...Object.fromEntries(['ActivityIndicator', 'Pressable', 'Text', 'View', 'FormScreen', 'PrimaryButton', 'CustomInput', 'SectionTabs', 'AppIcon'].map(type => [type, type])),
+    ...Object.fromEntries(['ActivityIndicator', 'Pressable', 'Text', 'View', 'FormScreen', 'PrimaryButton', 'CustomInput', 'SectionTabs', 'AppIcon', 'SkeletonDetail'].map(type => [type, type])),
     Alert: { alert: (title, message, actions) => { alert = { title, message, actions }; } },
     StyleSheet: { create: styles => styles },
     useAuthStore: readRole => readRole({ role }),

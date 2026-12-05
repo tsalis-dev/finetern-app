@@ -6,6 +6,7 @@ import api from '../../api/axiosClient';
 import ScreenHeader from './ScreenHeader';
 import PrimaryButton from './PrimaryButton';
 import AppIcon from './AppIcon';
+import { SkeletonList } from './Skeleton';
 import {applicationStatuses} from '../../utils/recruitment';
 import {borderRadius,colors,spacing,surfaces,typography} from '../../utils/theme';
 
@@ -110,9 +111,9 @@ export default function ApplicationListScreen({navigation,route,mode='student',b
         </ScrollView>:null}
         {error?<><Text style={styles.error}>{error}</Text><PrimaryButton title="Coba lagi" variant="secondary" onPress={()=>load()} disabled={busy}/></>:null}
       </View>}
-      ListEmptyComponent={error?null:<View style={surfaces.card}>
+      ListEmptyComponent={error?null:busy?<SkeletonList count={3} label="Memuat lamaran"/>:<View style={surfaces.card}>
         <Text accessibilityLiveRegion="polite" style={typography.bodyMedium}>
-          {busy?'Memuat lamaran…':!status?'Belum ada lamaran.':'Belum ada lamaran pada status ini.'}
+          {!status?'Belum ada lamaran.':'Belum ada lamaran pada status ini.'}
         </Text>
       </View>}
       renderItem={({item})=>school?<SchoolApplicationCard item={item} onPress={()=>navigation.navigate('ApplicationDetail',{id:item.id})}/>

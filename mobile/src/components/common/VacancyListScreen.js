@@ -8,6 +8,7 @@ import ScreenHeader from './ScreenHeader';
 import AppIcon from './AppIcon';
 import PrimaryButton from './PrimaryButton';
 import VacancyBookmarkButton from './VacancyBookmarkButton';
+import { SkeletonList } from './Skeleton';
 import { formatAllowance, formatDeadline, workModes, vacancyStatus } from '../../utils/recruitment';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -110,14 +111,14 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
         </>}
         {error ? <><Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text><PrimaryButton title="Coba lagi" variant="secondary" onPress={() => load()} disabled={busy} /></> : null}
       </View>}
-      ListEmptyComponent={error ? null : <View style={styles.empty}>
+      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat lowongan" /> : <View style={styles.empty}>
         <Text accessibilityLiveRegion="polite" style={styles.body}>
-          {busy ? 'Memuat lowongan…' : own ? 'Belum ada lowongan. Terbitkan posisi magang pertamamu.'
+          {own ? 'Belum ada lowongan. Terbitkan posisi magang pertamamu.'
             : savedOnly ? 'Belum ada lowongan disimpan. Ketuk ikon simpan pada lowongan yang kamu minati.'
               : query || hasFilter ? 'Tidak ada lowongan yang cocok dengan pencarian atau filter ini.' : 'Belum ada lowongan aktif.'}
         </Text>
-        {!busy && savedOnly ? <PrimaryButton title="Cari lowongan" variant="secondary" onPress={onBrowse} /> : null}
-        {!busy && (query || hasFilter) ? <PrimaryButton title="Reset pencarian & filter" variant="secondary" onPress={() => { clearSearch(); clearFilters(); }} /> : null}
+        {savedOnly ? <PrimaryButton title="Cari lowongan" variant="secondary" onPress={onBrowse} /> : null}
+        {(query || hasFilter) ? <PrimaryButton title="Reset pencarian & filter" variant="secondary" onPress={() => { clearSearch(); clearFilters(); }} /> : null}
       </View>}
       renderItem={({ item }) => {
         const publication = savedOnly ? vacancyStatus({ ...item, matching: null }) : null;

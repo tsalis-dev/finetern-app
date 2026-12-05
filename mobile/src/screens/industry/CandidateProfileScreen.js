@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import api from '../../api/axiosClient';
 import FormScreen from '../../components/common/FormScreen';
 import EvidencePreviewModal from '../../components/common/EvidencePreviewModal';
+import { SkeletonDetail } from '../../components/common/Skeleton';
 import { PortfolioProfileHero, ProfileWorkCard } from '../../components/common/PortfolioProfile';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import useApplicationDetail from '../../hooks/useApplicationDetail';
@@ -45,7 +46,7 @@ export default function CandidateProfileScreen({ route, navigation }) {
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
       <PrimaryButton title="Muat ulang profil" variant="secondary" onPress={refresh} loading={busy} />
     </View> : null}
-    {!data && busy ? <ActivityIndicator accessibilityLabel="Memuat profil pelamar" color={colors.primary} /> : null}
+    {!data && busy ? <SkeletonDetail label="Memuat profil pelamar" /> : null}
     {data && !profile ? <View style={styles.section}>
       <Text style={typography.bodyMedium}>Profil dan karya pelamar tersedia selama persetujuan berbagi untuk lamaran ini aktif.</Text>
     </View> : null}

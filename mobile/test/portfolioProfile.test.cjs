@@ -19,7 +19,7 @@ function fixture(file, component, options = {}) {
   const slots = [], destinations = [];
   let index, focus;
   const names = ['ActivityIndicator', 'Alert', 'Image', 'Pressable', 'ScrollView', 'FlatList', 'SafeAreaView', 'View', 'Text', 'AppIcon',
-    'PrimaryButton', 'FormScreen', 'PortfolioProfileHero', 'ProfileWorkCard', 'ScreenHeader', 'StudentAvatar', 'SettingsButton'];
+    'PrimaryButton', 'FormScreen', 'PortfolioProfileHero', 'ProfileWorkCard', 'ScreenHeader', 'StudentAvatar', 'SettingsButton', 'SkeletonList', 'SkeletonDetail'];
   const context = {
     AbortController, StyleSheet: { create: styles => styles },
     React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },

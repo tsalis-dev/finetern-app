@@ -8,6 +8,7 @@ import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
 import VacancyBookmarkButton from '../../components/common/VacancyBookmarkButton';
+import { SkeletonDetail } from '../../components/common/Skeleton';
 import { applicationPayload, firstSkillGap, formatAllowance, formatDeadline, vacancyStatus, workModes } from '../../utils/recruitment';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -119,7 +120,7 @@ export default function VacancyDetailScreen({ route, navigation }) {
     onBack={() => navigation.goBack()} backDisabled={busy}
     headerAction={data && role === 'siswa' ? <VacancyBookmarkButton title={data.title} bookmarked={data.bookmarked ?? false}
       busy={savingBookmark} disabled={busy || loading || needsRefresh} onPress={bookmark} showLabel /> : undefined}>
-    {!data && loading ? <ActivityIndicator accessibilityLabel="Memuat rincian lowongan" color={colors.primary} /> : null}
+    {!data && loading ? <SkeletonDetail label="Memuat rincian lowongan" /> : null}
     {error ? <View style={styles.section}>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
       {(!data || needsRefresh) ? <PrimaryButton title="Muat ulang rincian" variant="secondary" onPress={load} loading={loading} /> : null}

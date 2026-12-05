@@ -6,6 +6,7 @@ import AppIcon from '../../components/common/AppIcon';
 import BrandLogo from '../../components/common/BrandLogo';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import ActivityButton from '../../components/common/ActivityButton';
+import { SkeletonHeroCard } from '../../components/common/Skeleton';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
 import { getStudentNextStep } from '../../utils/studentHome';
@@ -77,9 +78,7 @@ export default function StudentHomeScreen({ navigation }) {
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>Langkah berikutnya</Text>
-        {loading ? <View style={styles.loading}>
-          <Text accessibilityLiveRegion="polite" style={styles.body}>Memeriksa aktivitasmu…</Text>
-        </View> : <Pressable accessibilityRole="button" onPress={() => navigation.navigate(...step.destination)}
+        {loading && !activity ? <SkeletonHeroCard label="Memeriksa aktivitasmu" /> : <Pressable accessibilityRole="button" onPress={() => navigation.navigate(...step.destination)}
           style={({ pressed }) => [styles.feature, pressed && styles.featurePressed]}>
           <View style={styles.featureMain}>
             <View style={styles.featureIcon}><AppIcon name={step.icon} size={23} color={colors.white} /></View>

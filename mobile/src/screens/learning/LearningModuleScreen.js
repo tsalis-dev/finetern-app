@@ -5,6 +5,7 @@ import api from '../../api/axiosClient';
 import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
 import SectionTabs from '../../components/common/SectionTabs';
+import { SkeletonDetail } from '../../components/common/Skeleton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { learningStatuses, quizRequest } from '../../utils/learning';
@@ -136,7 +137,7 @@ export default function LearningModuleScreen({ route, navigation }) {
   return <FormScreen key={screenKey} onBack={() => navigation.goBack()} backDisabled={saving}
     title={data?.title || 'Modul belajar'}
     subtitle={data ? data.nama_skill + ' · ' + (content ? data.estimated_minutes + ' menit' : learningStatuses[data.generation_status]) : undefined}>
-    {loading && !data ? <ActivityIndicator accessibilityLabel="Memuat materi" color={colors.primary} /> : null}
+    {loading && !data ? <SkeletonDetail label="Memuat materi" /> : null}
     {offlineMode ? <View style={styles.panel}>
       <Text accessibilityLiveRegion="polite" style={styles.title}>Mode baca luring</Text>
       <Text style={styles.caption}>Menampilkan salinan materi tersimpan di perangkat. Sambungkan internet untuk memuat pembaruan atau mengirim jawaban latihan.</Text>

@@ -6,6 +6,7 @@ import api from '../../api/axiosClient';
 import AppIcon from '../../components/common/AppIcon';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const categories = {
@@ -135,8 +136,8 @@ export default function ActivityScreen({ navigation }) {
           <PrimaryButton title="Muat ulang" variant="secondary" onPress={() => load()} disabled={Boolean(loading)} />
         </> : null}
       </View> : null}
-      ListEmptyComponent={error ? null : <View style={styles.empty}>
-        <Text style={typography.bodyMedium}>{loading ? 'Memuat aktivitas…' : 'Belum ada aktivitas.'}</Text>
+      ListEmptyComponent={error ? null : loading ? <SkeletonList count={4} lines={2} label="Memuat aktivitas" /> : <View style={styles.empty}>
+        <Text style={typography.bodyMedium}>Belum ada aktivitas.</Text>
       </View>}
       renderItem={({ item }) => {
         const category = categories[item.source];

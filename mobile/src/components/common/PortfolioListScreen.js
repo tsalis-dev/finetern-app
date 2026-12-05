@@ -7,6 +7,7 @@ import ScreenHeader from './ScreenHeader';
 import SectionTabs from './SectionTabs';
 import PrimaryButton from './PrimaryButton';
 import AppIcon from './AppIcon';
+import { SkeletonList } from './Skeleton';
 import { portfolioStatuses } from '../../utils/portfolio';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -88,8 +89,8 @@ export default function PortfolioListScreen({ navigation, route, review = false 
           <PrimaryButton title="Coba lagi" variant="secondary" onPress={() => load()} disabled={busy} />
         </> : null}
       </View>}
-      ListEmptyComponent={error ? null : <Text accessibilityLiveRegion="polite" style={styles.empty}>
-        {busy ? 'Memuat karya…' : emptyMessage}
+      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat karya" /> : <Text accessibilityLiveRegion="polite" style={styles.empty}>
+        {emptyMessage}
       </Text>}
       renderItem={({ item }) => showSkills ? <View style={styles.row}>
         <AppIcon name="code" size={22} />

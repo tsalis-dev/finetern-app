@@ -7,6 +7,7 @@ import ScreenHeader from '../../components/common/ScreenHeader';
 import SectionTabs from '../../components/common/SectionTabs';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -65,7 +66,7 @@ export default function VerificationQueueScreen({ navigation, route }) {
         <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
         <PrimaryButton title="Coba lagi" variant="secondary" onPress={() => load()} disabled={busy} />
       </View> : null}
-      ListEmptyComponent={error ? null : <Text accessibilityLiveRegion="polite" style={styles.empty}>{busy ? 'Memuat pengajuan…' : empty}</Text>}
+      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat pengajuan" /> : <Text accessibilityLiveRegion="polite" style={styles.empty}>{empty}</Text>}
       renderItem={({ item }) => <Pressable accessibilityRole="button" onPress={() => navigation.navigate('VerificationDetail', { id: item.id })}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
         <View style={styles.mark}><AppIcon name={item.kind === 'teacher' ? 'book' : 'user'} size={20} /></View>
