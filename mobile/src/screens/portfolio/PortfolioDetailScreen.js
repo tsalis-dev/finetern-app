@@ -10,7 +10,7 @@ import SectionTabs from '../../components/common/SectionTabs';
 import { useAuthStore } from '../../store/useAuthStore';
 import { canEditPortfolio, portfolioStatuses, reviewPayload } from '../../utils/portfolio';
 import { openPortfolioEvidence } from '../../utils/portfolioEvidence';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const actions = { submitted: 'Diajukan', resubmitted: 'Diajukan ulang', legacy_imported: 'Data lama', ...portfolioStatuses };
 const studentGuidance = {
@@ -217,29 +217,29 @@ export default function PortfolioDetailScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  status: { padding: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.primaryLight, gap: spacing.sm },
-  teacherStatus: { gap: spacing.xs, paddingLeft: spacing.sm, borderLeftWidth: 3, borderColor: colors.primary },
-  skill: { color: colors.primaryDark, fontSize: 14, lineHeight: 20, fontWeight: '600' },
-  statusTitle: { color: colors.textPrimary, fontSize: 20, lineHeight: 27, fontWeight: '700' },
-  grade: { color: colors.successText, fontSize: 16, lineHeight: 23, fontWeight: '700' },
-  feedback: { padding: spacing.md, borderRadius: borderRadius.md, backgroundColor: colors.surfaceElevated, gap: spacing.sm },
+  status: { ...surfaces.tint, gap: spacing.sm },
+  teacherStatus: { ...surfaces.tint, gap: spacing.xs },
+  skill: { ...typography.control, color: colors.primaryDark },
+  statusTitle: typography.titleMedium,
+  grade: { ...typography.titleSmall, color: colors.successText, fontWeight: '700' },
+  feedback: { ...surfaces.card, gap: spacing.sm },
   tabs: { marginHorizontal: -spacing.lg },
   review: { gap: spacing.md },
-  reviewTitle: { color: colors.textPrimary, fontSize: 27, lineHeight: 35, fontWeight: '700' },
-  choices: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  choice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 54, padding: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  choiceActive: { backgroundColor: colors.primaryLight },
-  choiceTitle: { color: colors.textPrimary, fontSize: 15, lineHeight: 22, fontWeight: '600' },
+  reviewTitle: typography.titleLarge,
+  choices: { gap: spacing.sm },
+  choice: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 54, padding: spacing.sm },
+  choiceActive: surfaces.selectedPill,
+  choiceTitle: typography.control,
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
   radioActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 22 },
-  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 21 },
-  heading: { color: colors.textPrimary, fontSize: 17, fontWeight: '700', lineHeight: 25 },
-  history: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  body: typography.bodyMedium,
+  caption: typography.bodySmall,
+  heading: { ...typography.titleSmall, fontWeight: '700' },
+  history: { ...surfaces.card, paddingVertical: spacing.xs },
   historyToggle: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingVertical: 10, gap: spacing.sm },
   copy: { flex: 1, gap: spacing.xs },
   expandedArrow: { transform: [{ rotate: '90deg' }] },
   event: { gap: spacing.sm, paddingVertical: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  error: { color: colors.primaryDark, lineHeight: 22 },
-  success: { color: colors.successText, lineHeight: 22 },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
+  success: { ...typography.bodyMedium, color: colors.successText },
 });

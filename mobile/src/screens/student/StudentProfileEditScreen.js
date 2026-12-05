@@ -7,7 +7,7 @@ import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
-import { colors, spacing } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const bioLimit = 500;
 const photoLimit = 2 * 1024 * 1024;
@@ -121,11 +121,11 @@ export default function StudentProfileEditScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  photoSection: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  photoSection: { ...surfaces.tint, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   photoCopy: { flex: 1, gap: spacing.sm },
-  caption: { color: colors.textSecondary, fontSize: 12, lineHeight: 20 },
-  photoAction: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center', marginTop: -spacing.md },
-  link: { color: colors.primary, fontSize: 14, fontWeight: '600' },
-  error: { color: colors.primaryDark, fontSize: 14, lineHeight: 22 },
-  success: { color: colors.successText, fontSize: 14, lineHeight: 22 },
+  caption: typography.bodySmall,
+  photoAction: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },
+  link: { ...typography.control, color: colors.primary },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
+  success: { ...typography.bodyMedium, color: colors.successText },
 });

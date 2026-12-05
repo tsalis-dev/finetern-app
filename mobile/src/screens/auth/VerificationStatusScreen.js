@@ -3,7 +3,7 @@ import { Text, View, StyleSheet } from 'react-native';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export const statusLabels = { pending: 'Menunggu pemeriksaan', approved: 'Disetujui', needs_revision: 'Perlu perbaikan', rejected: 'Ditolak' };
 export const requestTitle = r => r.sekolah_id ? 'Institusi sekolah' : r.industri_id ? 'Institusi industri' : r.membership_id ? 'Keanggotaan guru' : 'Keanggotaan siswa';
@@ -28,4 +28,4 @@ export default function VerificationStatusScreen({ navigation }) {
     <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => logout().catch(failure => setError(failure.message))} />
   </FormScreen>;
 }
-const styles = StyleSheet.create({ card: { padding: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.white, gap: spacing.sm, borderWidth: 1, borderColor: colors.border }, name: { color: colors.textPrimary, fontWeight: '600', fontSize: 16 }, status: { color: colors.primary, fontWeight: '600' }, body: { color: colors.textSecondary, lineHeight: 22 } });
+const styles = StyleSheet.create({ card: { ...surfaces.tint, gap: spacing.sm }, name: typography.titleSmall, status: { ...typography.control, color: colors.primary }, body: typography.bodyMedium });

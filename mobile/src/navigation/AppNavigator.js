@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet, AppState } from 'react-native';
 import BrandLogo from '../components/common/BrandLogo';
-import { NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors } from '../utils/theme';
+import { colors, spacing } from '../utils/theme';
 import LoginScreen from '../screens/auth/LoginScreen';
 import WelcomeScreen from '../screens/auth/WelcomeScreen';
 import RoleSelectionScreen from '../screens/auth/RoleSelectionScreen';
@@ -27,6 +27,17 @@ import LearningTargetScreen from '../screens/learning/LearningTargetScreen';
 import LearningModuleScreen from '../screens/learning/LearningModuleScreen';
 
 const Stack = createNativeStackNavigator();
+const navigationTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: colors.primary,
+    background: colors.background,
+    card: colors.surface,
+    text: colors.textPrimary,
+    border: colors.border,
+  },
+};
 export default function AppNavigator() {
   const { user, isAuthenticated, isLoading, sessionError, restoreSession } = useAuthStore();
   useEffect(() => {
@@ -39,7 +50,7 @@ export default function AppNavigator() {
   }, [restoreSession]);
   if (isLoading) return <View style={styles.loading}><BrandLogo size={48} /><ActivityIndicator size="large" color={colors.primary} /></View>;
   if (sessionError) return <SessionRecoveryScreen />;
-  return <NavigationContainer key={isAuthenticated ? user.id + ':' + user.role + ':' + user.canUseApp : 'guest'}>
+  return <NavigationContainer theme={navigationTheme} key={isAuthenticated ? user.id + ':' + user.role + ':' + user.canUseApp : 'guest'}>
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       {!isAuthenticated ? <>
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
@@ -74,4 +85,4 @@ export default function AppNavigator() {
     </Stack.Navigator>
   </NavigationContainer>;
 }
-const styles = StyleSheet.create({ loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background, gap: 24 } });
+const styles = StyleSheet.create({ loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background, gap: spacing.lg } });

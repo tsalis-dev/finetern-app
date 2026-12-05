@@ -5,7 +5,7 @@ import api from '../../api/axiosClient';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { learningRequest } from '../../utils/learning';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function LearningTargetScreen({ route, navigation }) {
   const { vacancyId, skillId } = route.params;
@@ -93,11 +93,11 @@ export default function LearningTargetScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  target: { padding: spacing.md, gap: spacing.sm, backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg },
-  section: { gap: spacing.sm },
-  heading: { fontSize: 18, lineHeight: 25, fontWeight: '700', color: colors.textPrimary },
-  gap: { color: colors.primaryDark, fontWeight: '700', lineHeight: 22 },
-  body: { color: colors.textSecondary, fontSize: 15, lineHeight: 23 },
-  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 21 },
-  error: { color: colors.primaryDark, lineHeight: 22 },
+  target: { ...surfaces.tint, gap: spacing.sm },
+  section: { ...surfaces.card, gap: spacing.sm },
+  heading: typography.titleSmall,
+  gap: { ...typography.control, color: colors.primaryDark },
+  body: typography.bodyMedium,
+  caption: typography.bodySmall,
+  error: { ...typography.bodyMedium, color: colors.dangerText },
 });

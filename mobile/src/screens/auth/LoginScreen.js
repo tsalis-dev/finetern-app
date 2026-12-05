@@ -6,7 +6,7 @@ import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { accountRoles } from '../../utils/accountRoles';
-import { colors } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function LoginScreen({ route, navigation }) {
   const role = route.params?.role;
@@ -39,15 +39,15 @@ export default function LoginScreen({ route, navigation }) {
 }
 const styles = StyleSheet.create({
   roleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
-  role: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, backgroundColor: colors.primaryLight },
-  roleLabel: { fontSize: 12, fontWeight: '600', color: colors.primary },
+  role: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.primaryLight },
+  roleLabel: { ...typography.control, color: colors.primary, flexShrink: 1 },
   changeRole: { flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 44, paddingHorizontal: 4 },
-  fields: { gap: 18 },
-  button: { borderRadius: 16, minHeight: 52 },
-  link: { color: colors.primary, fontSize: 13, fontWeight: '700' },
-  note: { color: colors.textSecondary, fontSize: 13 },
+  fields: { ...surfaces.card, gap: spacing.md },
+  button: { minHeight: 52 },
+  link: { ...typography.control, color: colors.primary },
+  note: typography.bodyMedium,
   register: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 5 },
   registerLink: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, paddingHorizontal: 4 },
-  errorBox: { backgroundColor: colors.errorBg, padding: 12, borderRadius: 12 },
-  error: { color: colors.primaryDark, fontSize: 13, lineHeight: 20 },
+  errorBox: { ...surfaces.tint, backgroundColor: colors.errorBg },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
 });

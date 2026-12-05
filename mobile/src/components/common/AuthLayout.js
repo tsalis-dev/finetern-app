@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppIcon from './AppIcon';
 import BrandLogo from './BrandLogo';
-import { colors } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function AuthLayout({ title, subtitle, onBack, backDisabled = false, children }) {
   return <SafeAreaView style={styles.safe}>
@@ -13,7 +13,7 @@ export default function AuthLayout({ title, subtitle, onBack, backDisabled = fal
         <View style={styles.hero}>
           <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.watermark}><BrandLogo markOnly size={176} color={colors.white} /></View>
           <BrandLogo size={30} color={colors.white} />
-          <View style={styles.message}><Text style={styles.title}>{title}</Text><Text style={styles.subtitle}>{subtitle}</Text></View>
+          <View style={styles.message}><Text accessibilityRole="header" style={styles.title}>{title}</Text><Text style={styles.subtitle}>{subtitle}</Text></View>
         </View>
         {children}
       </ScrollView>
@@ -22,12 +22,12 @@ export default function AuthLayout({ title, subtitle, onBack, backDisabled = fal
 }
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, padding: 24, paddingTop: 8, gap: 20 },
-  back: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 44 },
-  backLabel: { color: colors.primary, fontSize: 13, fontWeight: '500' },
-  hero: { backgroundColor: colors.primary, borderRadius: 26, borderCurve: 'continuous', padding: 22, gap: 22, overflow: 'hidden' },
+  content: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
+  back: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.sm, minHeight: 44, paddingHorizontal: spacing.sm },
+  backLabel: { ...typography.control, color: colors.primary },
+  hero: { ...surfaces.feature, padding: spacing.lg, gap: spacing.md, overflow: 'hidden' },
   watermark: { position: 'absolute', right: -24, bottom: -28, opacity: 0.07 },
-  message: { gap: 8 },
-  title: { fontSize: 28, lineHeight: 35, letterSpacing: -0.6, fontWeight: '700', color: colors.white },
-  subtitle: { color: colors.onPrimaryMuted, fontSize: 13, lineHeight: 20 },
+  message: { gap: spacing.sm },
+  title: { ...typography.display, color: colors.white },
+  subtitle: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
 });

@@ -7,7 +7,7 @@ import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
 import { applicationPayload, firstSkillGap, formatAllowance, formatDeadline, vacancyStatus, workModes } from '../../utils/recruitment';
-import { borderRadius, colors, spacing } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const explanations = {
   applied: 'Buka riwayat untuk melihat status lamaran dan catatan seleksi.',
@@ -201,20 +201,20 @@ export default function VacancyDetailScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  facts: { gap: spacing.sm },
+  facts: { ...surfaces.card, gap: spacing.sm },
   fact: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  allowance: { color: colors.primaryDark, fontSize: 14, lineHeight: 22, fontWeight: '600', marginLeft: 25 },
-  status: { padding: spacing.md, gap: spacing.sm, backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg },
+  allowance: { ...typography.control, color: colors.primaryDark, marginLeft: 25 },
+  status: { ...surfaces.tint, gap: spacing.sm },
   statusHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  statusTitle: { fontSize: 19, lineHeight: 26, fontWeight: '700', color: colors.textPrimary, flex: 1 },
-  heading: { fontSize: 18, lineHeight: 25, fontWeight: '700', color: colors.textPrimary },
-  rowTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: colors.textPrimary, flexShrink: 1 },
-  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 22, flexShrink: 1 },
-  caption: { color: colors.textSecondary, fontSize: 13, lineHeight: 20 },
-  met: { color: colors.successText, fontSize: 13, lineHeight: 20 },
+  statusTitle: { ...typography.titleMedium, flex: 1 },
+  heading: { ...typography.titleSmall, fontWeight: '700' },
+  rowTitle: { ...typography.control, flexShrink: 1 },
+  body: { ...typography.bodyMedium, flexShrink: 1 },
+  caption: typography.bodySmall,
+  met: { ...typography.bodySmall, color: colors.successText },
   gap: { gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.primaryBorder, paddingTop: spacing.md, marginTop: spacing.xs },
-  error: { color: colors.primaryDark, lineHeight: 22 },
-  requirements: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
+  requirements: { ...surfaces.card, paddingVertical: spacing.xs },
   requirementsToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 60, paddingVertical: 10 },
   copy: { flex: 1, gap: spacing.xs },
   expandedArrow: { transform: [{ rotate: '90deg' }] },

@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import BrandLogo from '../../components/common/BrandLogo';
 import WelcomeScene from '../../components/common/WelcomeScene';
-import { colors } from '../../utils/theme';
+import { borderRadius, colors, spacing, typography } from '../../utils/theme';
 
 export default function WelcomeScreen({ navigation }) {
   return <SafeAreaView style={styles.safe}>
@@ -24,10 +24,10 @@ export default function WelcomeScreen({ navigation }) {
 }
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', padding: 24, paddingTop: 16, gap: 24 },
+  content: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', padding: spacing.lg, paddingTop: spacing.md, gap: spacing.lg },
   intro: { flexGrow: 1, justifyContent: 'center', gap: 8, minHeight: 390 },
-  title: { fontSize: 27, lineHeight: 35, fontWeight: '500', color: colors.textPrimary, letterSpacing: -0.6, paddingHorizontal: 8 },
-  actions: { gap: 12 },
-  button: { borderRadius: 28, minHeight: 52 },
-  footer: { color: colors.textMuted, fontSize: 12, lineHeight: 18, textAlign: 'center', paddingTop: 8 },
+  title: { ...typography.display, paddingHorizontal: spacing.sm },
+  actions: { gap: spacing.sm },
+  button: { borderRadius: borderRadius.full, minHeight: 52 },
+  footer: { ...typography.bodySmall, textAlign: 'center', paddingTop: spacing.sm },
 });

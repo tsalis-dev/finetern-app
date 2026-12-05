@@ -8,7 +8,7 @@ import {useAuthStore} from '../../store/useAuthStore';
 import useApplicationDetail from '../../hooks/useApplicationDetail';
 import {applicationStatuses,selectionPayload} from '../../utils/recruitment';
 import {openApplicationEvidence} from '../../utils/portfolioEvidence';
-import {colors,spacing,borderRadius} from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const actions={submitted:'Lamaran diajukan',legacy_imported:'Data lamaran lama',...applicationStatuses};
 const guidance={
@@ -133,15 +133,15 @@ export default function ApplicationDetailScreen({route,navigation}) {
   </FormScreen>;
 }
 const styles=StyleSheet.create({
-  identity:{gap:8},eyebrow:{fontSize:11,lineHeight:17,letterSpacing:1.2,fontWeight:'700',color:colors.primary},
-  title:{fontSize:28,lineHeight:35,fontWeight:'700',color:colors.textPrimary},company:{fontSize:16,lineHeight:24,color:colors.textSecondary},
-  overview:{gap:10,paddingVertical:4},statusLine:{flexDirection:'row',alignItems:'center',gap:9},status:{fontSize:18,lineHeight:25,fontWeight:'600',color:colors.primary},
-  heading:{fontSize:16,lineHeight:23,fontWeight:'600',color:colors.textPrimary},itemTitle:{fontSize:15,lineHeight:23,fontWeight:'600',color:colors.textPrimary},
-  body:{fontSize:14,lineHeight:23,color:colors.textSecondary},caption:{fontSize:12,lineHeight:20,color:colors.textMuted},
-  feedback:{padding:spacing.md,gap:8,backgroundColor:colors.primaryLight,borderRadius:borderRadius.md},feedbackText:{fontSize:15,lineHeight:24,color:colors.textPrimary},
+  identity:{gap:8},eyebrow: { ...typography.labelBold, letterSpacing: 1.2, color: colors.primary },
+  title: typography.titleLarge,company: typography.bodyMedium,
+  overview: { ...surfaces.tint, gap: spacing.sm },statusLine:{flexDirection:'row',alignItems:'center',gap:9},status: { ...typography.titleSmall, color: colors.primary, flexShrink: 1 },
+  heading: { ...typography.titleSmall, fontWeight: '700' },itemTitle: typography.control,
+  body: typography.bodyMedium,caption: typography.bodySmall,
+  feedback: { ...surfaces.card, gap: spacing.sm },feedbackText: { ...typography.bodyMedium, color: colors.textPrimary },
   manage:{gap:9},privacy:{flexDirection:'row',alignItems:'flex-start',gap:10},flex:{flex:1},
-  section:{borderTopWidth:StyleSheet.hairlineWidth,borderColor:colors.border},sectionToggle:{minHeight:76,paddingVertical:16,flexDirection:'row',alignItems:'center',gap:12},
+  section: { ...surfaces.card, paddingVertical: spacing.xs },sectionToggle: { minHeight: 60, paddingVertical: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sectionBody:{gap:14,paddingBottom:8},detailRow:{gap:8,paddingVertical:14,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:colors.border},
-  review:{gap:16,paddingVertical:16},timelineRow:{flexDirection:'row',gap:14},timelineMark:{width:8,height:8,borderRadius:4,marginTop:7,backgroundColor:colors.primary},event:{gap:6,paddingBottom:16},
-  notice:{color:colors.successText,lineHeight:23},error:{color:colors.primaryDark,lineHeight:23},pressed:{opacity:0.65},
+  review: { ...surfaces.card, gap: spacing.md },timelineRow:{flexDirection:'row',gap:14},timelineMark:{width:8,height:8,borderRadius:4,marginTop:7,backgroundColor:colors.primary},event:{gap:6,paddingBottom:16},
+  notice: { ...typography.bodyMedium, color: colors.successText },error: { ...typography.bodyMedium, color: colors.dangerText },pressed:{opacity:0.65},
 });

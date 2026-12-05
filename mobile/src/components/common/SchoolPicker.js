@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../api/axiosClient';
 import CustomInput from './CustomInput';
 import PrimaryButton from './PrimaryButton';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function SchoolPicker({ value, onChange }) {
   const [open, setOpen] = useState(false);
@@ -33,5 +33,5 @@ export default function SchoolPicker({ value, onChange }) {
     </Modal>
   </View>;
 }
-const styles = StyleSheet.create({ screen: { flex: 1, padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background }, label: { color: colors.textPrimary, fontSize: 14, fontWeight: '600', marginBottom: spacing.sm },
-  title: { fontSize: 24, fontWeight: '700', color: colors.textPrimary }, option: { backgroundColor: colors.white, padding: spacing.md, marginTop: spacing.sm, borderRadius: borderRadius.md }, hint: { color: colors.textSecondary, paddingVertical: spacing.md, lineHeight: 22 }, error: { color: colors.error } });
+const styles = StyleSheet.create({ screen: { flex: 1, padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background }, label: { ...typography.control, marginBottom: spacing.sm },
+  title: typography.titleLarge, option: { ...surfaces.card, minHeight: 48, marginTop: spacing.sm }, hint: { ...typography.bodyMedium, paddingVertical: spacing.md }, error: { ...typography.bodyMedium, color: colors.dangerText } });

@@ -6,7 +6,7 @@ import FormScreen from '../../components/common/FormScreen';
 import SectionTabs from '../../components/common/SectionTabs';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { learningStatuses, quizRequest } from '../../utils/learning';
-import { colors, borderRadius, spacing } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const sections = [['lesson', 'Materi'], ['quiz', 'Latihan'], ['project', 'Mini proyek']];
 
@@ -102,7 +102,7 @@ export default function LearningModuleScreen({ route, navigation }) {
     subtitle={data ? data.nama_skill + ' · ' + (content ? data.estimated_minutes + ' menit' : learningStatuses[data.generation_status]) : undefined}>
     {loading && !data ? <ActivityIndicator accessibilityLabel="Memuat materi" color={colors.primary} /> : null}
     {loadError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{loadError}</Text> : null}
-    {content ? <SectionTabs choices={sections} value={section} onChange={selectSection} /> : null}
+    {content ? <View style={styles.tabs}><SectionTabs choices={sections} value={section} onChange={selectSection} /></View> : null}
 
     {data?.generation_status === 'generating' ? <Text style={styles.body}>Gemini sedang menyiapkan materi. Periksa statusnya beberapa saat lagi.</Text> : null}
     {data?.generation_status === 'failed' ? <View style={styles.section}>
@@ -183,17 +183,18 @@ export default function LearningModuleScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  tabs: { marginHorizontal: -spacing.lg },
   section: { gap: spacing.sm },
-  panel: { backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg, padding: spacing.md, gap: spacing.sm },
+  panel: { ...surfaces.tint, gap: spacing.sm },
   article: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingTop: spacing.md, gap: spacing.sm },
-  heading: { color: colors.textPrimary, fontSize: 19, lineHeight: 27, fontWeight: '700' },
-  title: { color: colors.textPrimary, fontSize: 16, lineHeight: 23, fontWeight: '600' },
-  body: { color: colors.textSecondary, fontSize: 15, lineHeight: 25 },
-  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 21 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 12, minHeight: 52, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, backgroundColor: colors.white },
-  selected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  optionLetter: { color: colors.primaryDark, fontWeight: '700', paddingHorizontal: spacing.xs },
+  heading: typography.titleMedium,
+  title: typography.titleSmall,
+  body: { ...typography.bodyMedium, fontSize: 16, lineHeight: 26 },
+  caption: typography.bodySmall,
+  option: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, minHeight: 52 },
+  selected: surfaces.selectedPill,
+  optionLetter: { ...typography.control, color: colors.primaryDark, paddingHorizontal: spacing.xs },
   copy: { flex: 1 },
-  score: { color: colors.primaryDark, fontSize: 32, fontWeight: '700' },
-  error: { color: colors.primaryDark, lineHeight: 22 },
+  score: { ...typography.display, color: colors.primaryDark },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
 });

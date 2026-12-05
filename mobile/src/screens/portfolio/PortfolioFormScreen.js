@@ -10,7 +10,7 @@ import FormScreen from '../../components/common/FormScreen';
 import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { canEditPortfolio, portfolioAttachment, validatePortfolio } from '../../utils/portfolio';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function PortfolioFormScreen({ route, navigation }) {
   const { id, suggestedTitle = '', skillId = null } = route.params || {};
@@ -148,7 +148,7 @@ export default function PortfolioFormScreen({ route, navigation }) {
         <Text selectable style={styles.body}>{original.catatan_guru}</Text>
       </View> : null}
 
-      <View style={styles.section}>
+      <View style={styles.fields}>
         <Text accessibilityRole="header" style={styles.heading}>Tentang karya</Text>
         <CustomInput label="Judul karya" placeholder="Misalnya, Katalog produk untuk koperasi" value={values.title}
           onChangeText={value => update('title', value)} maxLength={150} editable={!busy} />
@@ -160,7 +160,7 @@ export default function PortfolioFormScreen({ route, navigation }) {
           variant="outline" disabled={busy} onPress={() => { Keyboard.dismiss(); setQuery(''); setPicker(true); }} />
       </View>
 
-      <View style={styles.section}>
+      <View style={styles.fields}>
         <Text accessibilityRole="header" style={styles.heading}>Bukti karya</Text>
         <Text style={styles.body}>Sertakan foto, PDF, atau tautan yang bisa diperiksa guru. Ukuran berkas maksimal 5 MB.</Text>
         {asset ? <View style={styles.attachment}>
@@ -208,17 +208,18 @@ export default function PortfolioFormScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.md },
-  heading: { color: colors.textPrimary, fontWeight: '700', fontSize: 18, lineHeight: 25 },
-  fieldLabel: { color: colors.textPrimary, fontWeight: '600', fontSize: 14, lineHeight: 20 },
-  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 22 },
-  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 21 },
-  error: { color: colors.primaryDark, lineHeight: 22 },
-  note: { backgroundColor: colors.primaryLight, borderRadius: borderRadius.md, padding: spacing.md, gap: spacing.sm },
-  attachment: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center', paddingLeft: spacing.sm, backgroundColor: colors.surfaceElevated, borderRadius: borderRadius.sm },
+  fields: { ...surfaces.card, gap: spacing.md },
+  heading: { ...typography.titleSmall, fontWeight: '700' },
+  fieldLabel: typography.control,
+  body: typography.bodyMedium,
+  caption: typography.bodySmall,
+  error: { ...typography.bodyMedium, color: colors.dangerText },
+  note: { ...surfaces.tint, gap: spacing.sm },
+  attachment: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center', paddingLeft: spacing.sm, backgroundColor: colors.surfaceElevated, borderRadius: borderRadius.md },
   clear: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   copy: { flex: 1, minWidth: 0 },
   uploadButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   uploadButton: { flexGrow: 1, flexBasis: 120 },
   modal: { flex: 1, padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background },
-  option: { flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: spacing.sm, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  option: { ...surfaces.card, flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: spacing.sm, marginBottom: spacing.sm },
 });

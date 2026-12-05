@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppIcon from './AppIcon';
-import { colors, spacing } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function FloatingTabBar({ state, descriptors, navigation }) {
   const insets = useSafeAreaInsets();
@@ -36,11 +36,11 @@ export default function FloatingTabBar({ state, descriptors, navigation }) {
 }
 const styles = StyleSheet.create({
   space: { backgroundColor: colors.background, paddingHorizontal: spacing.md, paddingTop: 10 },
-  bar: { flexDirection: 'row', backgroundColor: colors.white, borderRadius: 24, padding: 6, borderWidth: 1, borderColor: colors.border, elevation: 5, shadowColor: '#30262A', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 3 } },
-  tab: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 18 },
-  icon: { paddingVertical: 4, paddingHorizontal: 14, borderRadius: 16 },
+  bar: { ...surfaces.card, flexDirection: 'row', borderRadius: borderRadius['2xl'], padding: 6, elevation: 3, shadowColor: colors.textPrimary, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 3 } },
+  tab: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: spacing.xs, paddingVertical: spacing.xs, borderRadius: borderRadius.lg },
+  icon: { paddingVertical: spacing.xs, paddingHorizontal: 14, borderRadius: borderRadius.lg, overflow: 'hidden' },
   active: { backgroundColor: colors.primaryLight },
-  label: { fontSize: 11, textAlign: 'center' },
+  label: { ...typography.bodySmall, textAlign: 'center' },
   selected: { fontWeight: '700' },
   pressed: { backgroundColor: colors.surfaceElevated },
 });

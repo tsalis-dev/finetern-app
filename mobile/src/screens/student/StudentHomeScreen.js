@@ -8,7 +8,7 @@ import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axiosClient';
 import { getStudentNextStep } from '../../utils/studentHome';
-import { borderRadius, colors, spacing } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 function Shortcut({ icon, title, detail, onPress }) {
   return <Pressable accessibilityRole="button" onPress={onPress}
@@ -132,32 +132,32 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.lg },
   topbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  greeting: { color: colors.textPrimary, fontSize: 32, lineHeight: 40, fontWeight: '700', letterSpacing: -0.8 },
+  greeting: typography.display,
   section: { gap: spacing.sm },
-  heading: { color: colors.textPrimary, fontSize: 17, lineHeight: 23, fontWeight: '700' },
-  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 22 },
-  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 20 },
-  feature: { backgroundColor: colors.primary, borderRadius: borderRadius.xl, padding: spacing.md, gap: spacing.md },
+  heading: { ...typography.titleSmall, fontWeight: '700' },
+  body: typography.bodyMedium,
+  caption: typography.bodySmall,
+  feature: { ...surfaces.feature, gap: spacing.md },
   featurePressed: { backgroundColor: colors.primaryDark },
   featureMain: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   featureIcon: { width: 42, height: 42, borderRadius: borderRadius.md, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
   featureCopy: { flex: 1, gap: spacing.xs },
-  featureTitle: { color: colors.white, fontSize: 20, lineHeight: 28, fontWeight: '700' },
-  featureDetail: { color: colors.onPrimaryMuted, fontSize: 14, lineHeight: 21 },
-  featureAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, borderRadius: borderRadius.sm, backgroundColor: colors.background },
-  featureLabel: { color: colors.primaryDark, fontSize: 14, lineHeight: 21, fontWeight: '700', flex: 1 },
-  loading: { padding: spacing.md, minHeight: 104, justifyContent: 'center', backgroundColor: colors.surfaceElevated, borderRadius: borderRadius.xl },
+  featureTitle: { ...typography.titleMedium, color: colors.white },
+  featureDetail: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
+  featureAction: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: 44, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  featureLabel: { ...typography.control, color: colors.primaryDark, flex: 1 },
+  loading: { ...surfaces.card, minHeight: 104, justifyContent: 'center' },
   loadError: { alignItems: 'flex-start' },
-  rows: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  rows: { ...surfaces.card, paddingVertical: spacing.xs },
   shortcut: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 65, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  shortcutIcon: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', borderRadius: borderRadius.sm, backgroundColor: colors.primaryLight },
+  shortcutIcon: { ...surfaces.icon, width: 36, height: 36 },
   shortcutCopy: { flex: 1, gap: 2 },
-  shortcutTitle: { color: colors.textPrimary, fontSize: 15, lineHeight: 21, fontWeight: '600' },
+  shortcutTitle: typography.titleSmall,
   pressed: { opacity: 0.65 },
   sectionHeader: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
   flex: { flex: 1, flexBasis: 115 },
   textAction: { minHeight: 44, justifyContent: 'center' },
-  link: { color: colors.primary, fontSize: 13, lineHeight: 20, fontWeight: '700' },
+  link: { ...typography.control, color: colors.primary },
   skill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  score: { color: colors.primary, fontSize: 16, lineHeight: 23, fontWeight: '700' },
+  score: { ...typography.titleSmall, color: colors.primary, fontWeight: '700' },
 });

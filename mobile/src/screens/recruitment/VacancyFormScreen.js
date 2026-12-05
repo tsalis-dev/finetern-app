@@ -6,7 +6,7 @@ import FormScreen from '../../components/common/FormScreen';
 import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import {vacancyPayload,workModes} from '../../utils/recruitment';
-import {colors,spacing,borderRadius} from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function VacancyFormScreen({route,navigation}) {
   const id=route.params?.id;
@@ -38,17 +38,22 @@ export default function VacancyFormScreen({route,navigation}) {
     {error?<Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>:null}
     {!ready?<PrimaryButton title="Muat formulir" variant="secondary" onPress={load}/>:<>
       {original?.can_edit===false?<Text style={styles.body}>Lowongan sudah menerima lamaran. Persyaratan terkunci; kamu masih dapat membuka atau menutupnya dari halaman rincian.</Text>:<>
-        <CustomInput label="Judul posisi magang" value={values.title} onChangeText={value=>change('title',value)} maxLength={150} editable={!busy}/>
-        <CustomInput label="Deskripsi pekerjaan dan bimbingan yang diberikan" value={values.deskripsi} onChangeText={value=>change('deskripsi',value)} multiline maxLength={5000} editable={!busy}/>
-        <CustomInput label="Lokasi magang" value={values.location} onChangeText={value=>change('location',value)} maxLength={150} editable={!busy}/>
-        <View style={styles.choices}>{Object.entries(workModes).map(([key,label])=><Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:values.workMode===key}} disabled={busy} onPress={()=>change('workMode',key)} style={[styles.choice,values.workMode===key&&styles.selected]}><Text style={styles.link}>{label}</Text></Pressable>)}</View>
-        <CustomInput label="Uang saku per bulan dalam rupiah (opsional)" helperText="Isi angka tanpa titik. Kosong berarti belum dicantumkan; 0 berarti tanpa uang saku." value={values.allowance} onChangeText={value=>change('allowance',value)} keyboardType="number-pad" maxLength={9} editable={!busy}/>
-        <CustomInput label="Kuota penerimaan" value={values.quota} onChangeText={value=>change('quota',value)} keyboardType="number-pad" maxLength={4} editable={!busy}/>
-        <CustomInput label="Batas lamaran (YYYY-MM-DD, sampai akhir hari WIB)" value={values.deadline} onChangeText={value=>change('deadline',value)} maxLength={10} editable={!busy}/>
-        <Text style={styles.heading}>Syarat keterampilan</Text><Text style={styles.body}>Siswa perlu skor kecocokan minimal 80% dan memenuhi nilai minimum seluruh syarat wajib. Bobot lebih besar berarti keterampilan itu lebih berpengaruh pada skor total.</Text>
+        <View style={styles.fields}>
+          <CustomInput label="Judul posisi magang" value={values.title} onChangeText={value=>change('title',value)} maxLength={150} editable={!busy}/>
+          <CustomInput label="Deskripsi pekerjaan dan bimbingan yang diberikan" value={values.deskripsi} onChangeText={value=>change('deskripsi',value)} multiline maxLength={5000} editable={!busy}/>
+          <CustomInput label="Lokasi magang" value={values.location} onChangeText={value=>change('location',value)} maxLength={150} editable={!busy}/>
+          <View style={styles.choices}>{Object.entries(workModes).map(([key,label])=><Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:values.workMode===key}} disabled={busy} onPress={()=>change('workMode',key)} style={[surfaces.pill,values.workMode===key&&surfaces.selectedPill]}><Text style={styles.link}>{label}</Text></Pressable>)}</View>
+          <CustomInput label="Uang saku per bulan dalam rupiah (opsional)" helperText="Isi angka tanpa titik. Kosong berarti belum dicantumkan; 0 berarti tanpa uang saku." value={values.allowance} onChangeText={value=>change('allowance',value)} keyboardType="number-pad" maxLength={9} editable={!busy}/>
+          <CustomInput label="Kuota penerimaan" value={values.quota} onChangeText={value=>change('quota',value)} keyboardType="number-pad" maxLength={4} editable={!busy}/>
+          <CustomInput label="Batas lamaran (YYYY-MM-DD, sampai akhir hari WIB)" value={values.deadline} onChangeText={value=>change('deadline',value)} maxLength={10} editable={!busy}/>
+        </View>
+        <View style={styles.hint}>
+          <Text accessibilityRole="header" style={styles.heading}>Syarat keterampilan</Text>
+          <Text style={styles.body}>Siswa perlu skor kecocokan minimal 80% dan memenuhi nilai minimum seluruh syarat wajib. Bobot lebih besar berarti keterampilan itu lebih berpengaruh pada skor total.</Text>
+        </View>
         {requirements.map(item=><View key={item.skillId} style={styles.card}>
           <Text style={styles.heading}>{skills.find(skill=>skill.id===item.skillId)?.nama_skill||'Keterampilan'}</Text>
-          <View style={styles.choices}>{[['wajib','Wajib'],['nilai_tambah','Nilai tambah']].map(([key,label])=><Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:item.importance===key}} disabled={busy} onPress={()=>updateRequirement(item.skillId,'importance',key)} style={[styles.choice,item.importance===key&&styles.selected]}><Text style={styles.link}>{label}</Text></Pressable>)}</View>
+          <View style={styles.choices}>{[['wajib','Wajib'],['nilai_tambah','Nilai tambah']].map(([key,label])=><Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:item.importance===key}} disabled={busy} onPress={()=>updateRequirement(item.skillId,'importance',key)} style={[surfaces.pill,item.importance===key&&surfaces.selectedPill]}><Text style={styles.link}>{label}</Text></Pressable>)}</View>
           <CustomInput label="Nilai minimum (1–100)" value={item.minProficiency} onChangeText={value=>updateRequirement(item.skillId,'minProficiency',value)} keyboardType="number-pad" maxLength={3} editable={!busy}/>
           <CustomInput label="Bobot (1–100)" value={item.weight} onChangeText={value=>updateRequirement(item.skillId,'weight',value)} keyboardType="number-pad" maxLength={3} editable={!busy}/>
           <PrimaryButton title="Hapus syarat ini" variant="outline" disabled={busy} onPress={()=>setRequirements(current=>current.filter(row=>row.skillId!==item.skillId))}/>
@@ -66,4 +71,14 @@ export default function VacancyFormScreen({route,navigation}) {
     </SafeAreaView></Modal>
   </FormScreen>;
 }
-const styles=StyleSheet.create({body:{color:colors.textSecondary,lineHeight:22},heading:{fontSize:17,fontWeight:'600',color:colors.textPrimary},error:{color:colors.error,lineHeight:22},choices:{flexDirection:'row',flexWrap:'wrap',gap:spacing.sm},choice:{minHeight:44,padding:spacing.sm,justifyContent:'center',borderWidth:1,borderColor:colors.border,borderRadius:borderRadius.sm},selected:{backgroundColor:colors.primaryLight,borderColor:colors.primary},link:{color:colors.primary},card:{padding:spacing.md,gap:spacing.sm,backgroundColor:colors.white,borderRadius:borderRadius.lg,marginBottom:spacing.sm},modal:{flex:1,padding:spacing.lg,gap:spacing.md,backgroundColor:colors.background}});
+const styles = StyleSheet.create({
+  body: typography.bodyMedium,
+  heading: typography.titleSmall,
+  error: { ...typography.bodyMedium, color: colors.dangerText },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  link: { ...typography.control, color: colors.primary },
+  fields: { ...surfaces.card, gap: spacing.md },
+  hint: { ...surfaces.tint, gap: spacing.sm },
+  card: { ...surfaces.card, gap: spacing.sm, marginBottom: spacing.sm },
+  modal: { flex: 1, padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background },
+});

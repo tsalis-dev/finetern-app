@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 import AppIcon from './AppIcon';
 
 export default function CustomInput({
@@ -77,19 +77,15 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    ...typography.control,
     marginBottom: spacing.xs + 2,
   },
   input: {
+    ...surfaces.control,
     minHeight: 48,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: borderRadius.md,
-    backgroundColor: colors.white,
     paddingHorizontal: spacing.md,
-    fontSize: 15,
+    paddingVertical: spacing.sm,
+    fontSize: typography.bodyMedium.fontSize,
     color: colors.textPrimary,
   },
   inputFocused: {
@@ -97,16 +93,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   inputError: {
-    borderColor: colors.error,
+    borderColor: colors.dangerText,
   },
   errorText: {
-    fontSize: 12,
-    color: colors.error,
+    ...typography.bodySmall,
+    color: colors.dangerText,
     marginTop: spacing.xs,
   },
   helperText: {
-    fontSize: 12,
-    color: colors.textMuted,
+    ...typography.bodySmall,
     marginTop: spacing.xs,
   },
 });

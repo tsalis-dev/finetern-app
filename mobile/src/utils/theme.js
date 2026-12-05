@@ -10,7 +10,6 @@ export const colors = {
   surface: '#FFFFFF',
   surfaceElevated: '#F1ECE8',
   border: '#E4DDDA',
-  borderFocus: '#94A3B8',
 
   textPrimary: '#30262A',
   textSecondary: '#665C60',
@@ -40,6 +39,7 @@ export const colors = {
   accentWarm: '#F0E3CF',
   accentWarmText: '#775321',
   successText: '#276349',
+  dangerText: '#A7263D',
 
   // Role Identifiers
   role: {
@@ -96,6 +96,13 @@ export const borderRadius = {
 };
 
 export const typography = {
+  display: {
+    fontSize: 30,
+    fontWeight: '700',
+    lineHeight: 38,
+    letterSpacing: -0.6,
+    color: colors.textPrimary,
+  },
   titleLarge: {
     fontSize: 24,
     fontWeight: '700',
@@ -104,7 +111,7 @@ export const typography = {
   },
   titleMedium: {
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '700',
     lineHeight: 28,
     color: colors.textPrimary,
   },
@@ -117,13 +124,13 @@ export const typography = {
   bodyMedium: {
     fontSize: 14,
     fontWeight: '400',
-    lineHeight: 20,
+    lineHeight: 22,
     color: colors.textSecondary,
   },
   bodySmall: {
     fontSize: 12,
     fontWeight: '400',
-    lineHeight: 16,
+    lineHeight: 18,
     color: colors.textMuted,
   },
   labelBold: {
@@ -132,6 +139,32 @@ export const typography = {
     lineHeight: 16,
     textTransform: 'uppercase',
   },
+  control: {
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 20,
+    color: colors.textPrimary,
+  },
+};
+
+// Use cards for related content, tinted panels for context, and burgundy for the primary focus.
+const surfaceBorder = { borderWidth: 1, borderColor: colors.border };
+export const surfaces = {
+  card: { ...surfaceBorder, borderRadius: borderRadius.xl, backgroundColor: colors.surface, padding: spacing.md },
+  feature: { borderRadius: borderRadius['2xl'], backgroundColor: colors.primary, padding: spacing.md },
+  tint: { borderRadius: borderRadius.xl, backgroundColor: colors.primaryLight, padding: spacing.md },
+  control: { ...surfaceBorder, borderRadius: borderRadius.lg, backgroundColor: colors.surface },
+  pill: {
+    ...surfaceBorder,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.surface,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  selectedPill: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  icon: { borderRadius: borderRadius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
 };
 
 export const shadows = {

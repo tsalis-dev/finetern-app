@@ -7,7 +7,7 @@ import ScreenHeader from '../../components/common/ScreenHeader';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
 import { learningStatuses } from '../../utils/learning';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function StudentAIMentorScreen({ navigation }) {
   const [data, setData] = useState(null);
@@ -63,13 +63,13 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
   header: { gap: spacing.md },
-  card: { backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg, padding: spacing.md, gap: spacing.sm },
-  row: { flexDirection: 'row', gap: 12, paddingVertical: 14, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  card: { ...surfaces.tint, gap: spacing.sm },
+  row: { ...surfaces.card, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
   copy: { flex: 1, gap: 4 },
-  itemTitle: { fontSize: 16, lineHeight: 23, fontWeight: '700', color: colors.textPrimary },
-  title: { fontSize: 18, fontWeight: '600', color: colors.textPrimary },
-  body: { color: colors.textSecondary, lineHeight: 22 },
-  status: { color: colors.primary, fontWeight: '600', lineHeight: 22 },
-  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 20 },
-  error: { color: colors.error, lineHeight: 22 },
+  itemTitle: { ...typography.titleSmall, fontWeight: '700' },
+  title: typography.titleMedium,
+  body: typography.bodyMedium,
+  status: { ...typography.control, color: colors.primary },
+  caption: typography.bodySmall,
+  error: { ...typography.bodyMedium, color: colors.dangerText },
 });

@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 5 Desember 2026. Putaran terbaru merapikan layar pemantauan lamaran untuk guru. Tahap 6 menunggu perintah eksplisit pemilik.
+Diperbarui 5 Desember 2026. Putaran terbaru memperluas pola visual Lamaran Siswa ke seluruh layar mobile. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -119,3 +119,8 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 ## Validasi pemantauan lamaran siswa
 
 - 52 tes mobile dan bundling Android lulus. Di emulator dengan akun koordinator demo, filter Menunggu menampilkan keadaan kosong, filter Ditarik menampilkan dua lamaran, dan riwayat terbuka dari rincian. Pilihan filter bertahan saat kembali ke daftar. Tampilan daftar juga diperiksa dengan ukuran teks Android 130%.
+
+## Penerapan desain ke seluruh layar mobile
+
+- Beranda, daftar, detail, formulir, autentikasi, dan profil memakai skala tipografi, kartu, kontrol, serta tombol yang sama. Materi belajar memakai jarak baris lebih lega untuk bacaan panjang. Rincian penerapan ada di [panduan desain visual](DESAIN_VISUAL_BURGUNDY.md).
+- 52 tes mobile dan bundling Android lulus. Pemeriksaan emulator memakai akun demo dan materi yang sudah tersimpan. Katalog siswa sedang kosong, sehingga tampilan daftar berisi dan rincian lowongan diperiksa melalui akun industri.

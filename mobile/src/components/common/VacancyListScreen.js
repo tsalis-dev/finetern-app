@@ -7,7 +7,7 @@ import ScreenHeader from './ScreenHeader';
 import AppIcon from './AppIcon';
 import PrimaryButton from './PrimaryButton';
 import { formatAllowance, formatDeadline, workModes, vacancyStatus } from '../../utils/recruitment';
-import { colors, spacing } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function VacancyListScreen({ navigation, own = false, embedded = false }) {
   const [input, setInput] = useState(''), [query, setQuery] = useState('');
@@ -87,28 +87,28 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl },
-  header: { gap: 20 },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 6, paddingVertical: 6, backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.border },
-  searchInput: { flex: 1, minWidth: 0, minHeight: 44, paddingVertical: 0, fontSize: 13, color: colors.textPrimary },
-  searchButton: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  header: { gap: spacing.md, paddingBottom: spacing.md },
+  searchBar: { ...surfaces.control, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.md, paddingRight: spacing.xs, paddingVertical: spacing.xs },
+  searchInput: { flex: 1, minWidth: 0, minHeight: 44, paddingVertical: spacing.xs, fontSize: typography.bodyMedium.fontSize, color: colors.textPrimary },
+  searchButton: { width: 44, height: 44, borderRadius: borderRadius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
   clearButton: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
-  empty: { paddingVertical: spacing.md, gap: spacing.md },
-  listTitle: { fontSize: 19, fontWeight: '700', color: colors.textPrimary, letterSpacing: -0.3 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 20, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border, gap: 12 },
-  rowCopy: { flex: 1, gap: 6 },
-  companyMark: { width: 40, height: 40, borderRadius: 11, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  company: { color: colors.textSecondary, fontSize: 12, fontWeight: '600', lineHeight: 18 },
-  title: { fontSize: 17, lineHeight: 24, fontWeight: '700', letterSpacing: -0.2, color: colors.textPrimary },
-  body: { color: colors.textSecondary, lineHeight: 22 },
-  note: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
+  empty: { ...surfaces.card, gap: spacing.sm },
+  listTitle: typography.titleMedium,
+  row: { ...surfaces.card, flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.sm, gap: spacing.sm },
+  rowCopy: { flex: 1, gap: spacing.xs },
+  companyMark: { ...surfaces.icon, width: 40, height: 40 },
+  company: { ...typography.bodySmall, color: colors.textSecondary, fontWeight: '600' },
+  title: { ...typography.titleSmall, fontWeight: '700' },
+  body: typography.bodyMedium,
+  note: typography.bodySmall,
   meta: { flexDirection: 'row', alignItems: 'center', columnGap: 12, rowGap: 5, flexWrap: 'wrap', paddingTop: 3 },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
-  statusLabel: { fontSize: 11, fontWeight: '600', lineHeight: 18 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexShrink: 1, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, backgroundColor: colors.surfaceElevated, borderRadius: borderRadius.full },
+  statusLabel: { ...typography.bodySmall, fontWeight: '700', flexShrink: 1 },
   successText: { color: colors.successText },
   warningText: { color: colors.accentWarmText },
   neutralText: { color: colors.textSecondary },
-  matchLabel: { color: colors.primary, fontSize: 12, fontWeight: '600' },
-  deadline: { color: colors.textMuted, fontSize: 11, lineHeight: 17 },
-  error: { color: colors.error, lineHeight: 22 },
+  matchLabel: { ...typography.bodySmall, color: colors.primary, fontWeight: '700' },
+  deadline: typography.bodySmall,
+  error: { ...typography.bodyMedium, color: colors.dangerText },
   pressed: { opacity: 0.75 },
 });

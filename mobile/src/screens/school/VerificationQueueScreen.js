@@ -8,7 +8,7 @@ import SectionTabs from '../../components/common/SectionTabs';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
 import { useAuthStore } from '../../store/useAuthStore';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const statuses = [['pending', 'Menunggu'], ['needs_revision', 'Perlu revisi'], ['approved', 'Disetujui'], ['rejected', 'Ditolak']];
 const kinds = [['', 'Semua'], ['student', 'Siswa'], ['teacher', 'Guru']];
@@ -82,19 +82,19 @@ export default function VerificationQueueScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, marginHorizontal: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  filter: { minHeight: 44, justifyContent: 'center', paddingVertical: spacing.sm, borderBottomWidth: 2, borderColor: 'transparent' },
-  active: { borderColor: colors.primary },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginHorizontal: spacing.lg, marginBottom: spacing.sm },
+  filter: surfaces.pill,
+  active: surfaces.selectedPill,
   selectedLabel: { color: colors.primary, fontWeight: '700' },
-  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  mark: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primaryLight },
+  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xl },
+  row: { ...surfaces.card, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  mark: { ...surfaces.icon, width: 38, height: 38 },
   copy: { flex: 1, gap: spacing.xs },
-  title: { fontSize: 16, color: colors.textPrimary, lineHeight: 22, fontWeight: '700' },
-  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
-  caption: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
-  empty: { color: colors.textSecondary, lineHeight: 22, paddingVertical: spacing.md },
+  title: { ...typography.titleSmall, fontWeight: '700' },
+  body: typography.bodyMedium,
+  caption: typography.bodySmall,
+  empty: { ...typography.bodyMedium, paddingVertical: spacing.md },
   feedback: { gap: spacing.sm, paddingVertical: spacing.md },
-  error: { color: colors.primaryDark, lineHeight: 22 },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
   pressed: { opacity: 0.65 },
 });

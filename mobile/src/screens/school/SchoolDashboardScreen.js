@@ -4,7 +4,7 @@ import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const shortcuts = [
   ['Validasi', 'check', 'Verifikasi akun', { reviewStatus: 'pending', kind: '' }],
@@ -19,11 +19,11 @@ export default function SchoolDashboardScreen({ navigation }) {
       <View style={styles.mark}><AppIcon name="folder" /></View>
       <Text accessibilityRole="header" style={styles.heading}>Pemeriksaan karya</Text>
       <Text style={styles.body}>Buka bukti proyek siswa, lalu beri nilai atau masukan untuk pengajuannya.</Text>
-      <PrimaryButton title="Buka antrean karya" onPress={() => navigation.navigate('Karya', { reviewStatus: 'pending' })} />
+      <PrimaryButton title="Buka antrean karya" variant="secondary" onPress={() => navigation.navigate('Karya', { reviewStatus: 'pending' })} />
     </View>
     <View style={styles.links}>
-      {shortcuts.map(([route, icon, label, params]) => <Pressable key={route} accessibilityRole="button"
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => navigation.navigate(route, params)}>
+      {shortcuts.map(([route, icon, label, params], index) => <Pressable key={route} accessibilityRole="button"
+        style={({ pressed }) => [styles.row, index < shortcuts.length - 1 && styles.divider, pressed && styles.pressed]} onPress={() => navigation.navigate(route, params)}>
         <AppIcon name={icon} size={21} />
         <Text style={styles.label}>{label}</Text>
         <AppIcon name="next" size={18} color={colors.textMuted} />
@@ -33,12 +33,13 @@ export default function SchoolDashboardScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  feature: { padding: spacing.md, backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg, gap: spacing.sm },
-  mark: { width: 42, height: 42, borderRadius: borderRadius.md, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  heading: { fontSize: 21, lineHeight: 28, fontWeight: '700', color: colors.textPrimary },
-  body: { color: colors.textSecondary, lineHeight: 22 },
-  links: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  label: { flex: 1, fontSize: 15, lineHeight: 22, fontWeight: '600', color: colors.textPrimary },
+  feature: { ...surfaces.feature, gap: spacing.md },
+  mark: { ...surfaces.icon, width: 42, height: 42 },
+  heading: { ...typography.titleMedium, color: colors.white },
+  body: { ...typography.bodyMedium, color: colors.onPrimaryMuted },
+  links: { ...surfaces.card, paddingVertical: spacing.xs },
+  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
+  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  label: { ...typography.titleSmall, flex: 1 },
   pressed: { opacity: 0.65 },
 });

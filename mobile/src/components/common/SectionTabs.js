@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function SectionTabs({ choices, value, onChange }) {
   return <View style={styles.row}>{choices.map(([key, label]) =>
@@ -11,9 +11,9 @@ export default function SectionTabs({ choices, value, onChange }) {
   )}</View>;
 }
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', marginHorizontal: spacing.lg, marginVertical: spacing.sm, padding: 4, gap: 4, borderRadius: 17, backgroundColor: colors.surfaceElevated },
-  tab: { flex: 1, minHeight: 44, padding: spacing.sm, justifyContent: 'center', borderRadius: 13 },
-  active: { backgroundColor: colors.primary },
-  label: { textAlign: 'center', color: colors.textSecondary, fontSize: 14 },
-  selected: { color: colors.white, fontWeight: '700' },
+  row: { ...surfaces.control, flexDirection: 'row', marginHorizontal: spacing.lg, marginVertical: spacing.sm, padding: spacing.xs, gap: spacing.xs, borderRadius: borderRadius.xl },
+  tab: { flex: 1, minHeight: 44, padding: spacing.xs, justifyContent: 'center', borderRadius: borderRadius.lg, borderWidth: 1, borderColor: 'transparent' },
+  active: surfaces.selectedPill,
+  label: { ...typography.control, textAlign: 'center', color: colors.textSecondary },
+  selected: { color: colors.primary, fontWeight: '700' },
 });

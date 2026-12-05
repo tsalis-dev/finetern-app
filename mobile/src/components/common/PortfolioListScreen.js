@@ -8,7 +8,7 @@ import SectionTabs from './SectionTabs';
 import PrimaryButton from './PrimaryButton';
 import AppIcon from './AppIcon';
 import { portfolioStatuses } from '../../utils/portfolio';
-import { colors, spacing } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const views = [['projects', 'Karya saya'], ['skills', 'Keterampilan']];
 const workFilters = [
@@ -124,24 +124,24 @@ export default function PortfolioListScreen({ navigation, route, review = false 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xl },
-  header: { gap: spacing.sm, paddingBottom: spacing.sm },
-  filters: { flexDirection: 'row', gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  filter: { minHeight: 46, paddingVertical: 10, justifyContent: 'center', borderBottomWidth: 2, borderColor: 'transparent' },
-  selected: { borderColor: colors.primary },
-  filterLabel: { fontSize: 13, lineHeight: 20, color: colors.textSecondary },
+  header: { gap: spacing.md, paddingBottom: spacing.md },
+  filters: { flexDirection: 'row', gap: spacing.sm },
+  filter: surfaces.pill,
+  selected: surfaces.selectedPill,
+  filterLabel: { ...typography.control, color: colors.textSecondary },
   activeLabel: { color: colors.primary, fontWeight: '700' },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  mark: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  row: { ...surfaces.card, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.sm },
+  mark: { ...surfaces.icon, width: 38, height: 38 },
   copy: { flex: 1, gap: spacing.xs },
   meta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 },
-  title: { fontSize: 16, lineHeight: 23, fontWeight: '700', color: colors.textPrimary },
-  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 21 },
-  caption: { fontSize: 12, color: colors.textMuted, lineHeight: 19 },
-  grade: { fontSize: 20, fontWeight: '700', color: colors.primary },
-  status: { color: colors.primaryDark, fontSize: 13, lineHeight: 20, fontWeight: '600' },
+  title: { ...typography.titleSmall, fontWeight: '700' },
+  body: typography.bodyMedium,
+  caption: typography.bodySmall,
+  grade: { ...typography.titleMedium, color: colors.primary },
+  status: { ...typography.bodySmall, color: colors.primaryDark, fontWeight: '700' },
   approved: { color: colors.successText },
-  link: { color: colors.primary, fontSize: 13, lineHeight: 21, fontWeight: '600' },
-  empty: { color: colors.textSecondary, lineHeight: 22, paddingVertical: spacing.md },
-  error: { color: colors.primaryDark, lineHeight: 22 },
+  link: { ...typography.control, color: colors.primary },
+  empty: { ...typography.bodyMedium, paddingVertical: spacing.md },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
   pressed: { opacity: 0.65 },
 });

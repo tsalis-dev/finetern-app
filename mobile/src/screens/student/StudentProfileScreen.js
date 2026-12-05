@@ -5,7 +5,7 @@ import AppIcon from '../../components/common/AppIcon';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
-import { colors, spacing } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 function ProfileAction({ label, icon, onPress, disabled, tone = colors.textPrimary }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: Boolean(disabled) }}
@@ -80,20 +80,20 @@ export default function StudentProfileScreen({ navigation }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
-  title: { color: colors.textPrimary, fontSize: 30, lineHeight: 38, fontWeight: '700', letterSpacing: -0.6 },
-  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  title: typography.display,
+  identity: { ...surfaces.tint, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   identityText: { flex: 1, gap: spacing.xs },
-  name: { color: colors.textPrimary, fontSize: 21, lineHeight: 28, fontWeight: '700' },
-  body: { color: colors.textSecondary, fontSize: 15, lineHeight: 23 },
+  name: typography.titleMedium,
+  body: typography.bodyMedium,
   verification: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  verified: { color: colors.successText, fontSize: 13, flex: 1, fontWeight: '600' },
-  section: { gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingTop: spacing.md },
-  heading: { color: colors.textPrimary, fontSize: 17, lineHeight: 24, fontWeight: '700' },
+  verified: { ...typography.bodySmall, color: colors.successText, flex: 1, fontWeight: '700' },
+  section: { ...surfaces.card, gap: spacing.sm },
+  heading: { ...typography.titleSmall, fontWeight: '700' },
   field: { paddingVertical: 6, gap: 3 },
-  fieldLabel: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
-  fieldValue: { color: colors.textPrimary, fontSize: 15, lineHeight: 22 },
+  fieldLabel: typography.bodySmall,
+  fieldValue: { ...typography.bodyMedium, color: colors.textPrimary },
   action: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingVertical: 8 },
-  actionLabel: { flex: 1, fontSize: 15, lineHeight: 22, fontWeight: '600' },
+  actionLabel: { ...typography.control, flex: 1 },
   pressed: { opacity: 0.6 },
-  error: { color: colors.primaryDark, fontSize: 14, lineHeight: 21 },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
 });

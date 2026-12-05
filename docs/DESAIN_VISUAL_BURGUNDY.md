@@ -1,6 +1,6 @@
 # Arah visual Finetern
 
-Pembaruan 5 November 2026: pemilik menyetujui susunan yang lebih ringan karena pengulangan kartu besar membuat aplikasi monoton. Beranda, daftar Magang, Karya, Lamaran, dan Detail Materi sekarang mengutamakan baris, tipografi, jarak, serta pemisah tipis. Warna burgundy, logo Finetern, dan navbar mengambang dipertahankan.
+Pembaruan 5 Desember 2026: pola dari Lamaran Siswa diterapkan ke seluruh aplikasi mobile. Panel burgundy menonjolkan fokus atau ringkasan halaman. Daftar menggunakan kartu putih dengan garis batas tipis dan sudut konsisten. Informasi yang terkait dikelompokkan dalam satu kartu, termasuk pintasan Beranda dan data profil. Materi belajar tetap disusun seperti artikel. Warna burgundy, logo Finetern, dan navbar mengambang tetap menjadi identitas aplikasi.
 
 ## Referensi
 
@@ -21,17 +21,19 @@ Referensi sebelumnya, [Task Management](https://www.figma.com/community/file/114
 | Krem `#F0E3CF` | Karya dan mini proyek |
 | Teks `#30262A`, pendukung `#665C60`, keterangan `#786D71` | Hierarki informasi tanpa bergantung pada warna saja |
 
-Judul halaman dan materi tegas, isi mudah dibaca, informasi pendukung lebih kecil. Daftar diletakkan langsung pada latar dengan pemisah tipis; seluruh baris dapat diketuk dan memiliki chevron menuju detail. Judul daftar dibatasi dua baris, judul lengkap tetap tersedia di detail. Permukaan berwarna dipakai selektif pada ikon dan mini proyek. Filter status menjadi satu baris yang dapat digeser mendatar, dengan garis bawah pada pilihan aktif. Ikon memakai garis konsisten; navigasi tetap empat tab mengambang. Tombol dan kolom pencarian memiliki sasaran sentuh minimal 44 dp.
+Tipografi memakai font bawaan perangkat dengan ukuran 30 untuk judul pembuka atau sapaan, 24 untuk judul layar, 20 dan 16 untuk subjudul, 14 untuk isi dan kontrol, serta 12 untuk keterangan. Untuk teks materi yang panjang, ukuran 16 dan jarak antarbaris 26 membantu keterbacaan. Kartu beradius 20 dp dan panel utama 24 dp. Kontrol formulir memakai radius 16 dp, sedangkan filter status berbentuk pil dengan isian rose dan batas burgundy pada pilihan aktif. Ikon memakai garis yang konsisten. Navigasi tetap empat tab mengambang, dan kontrol utama memiliki target sentuh minimal 44 dp.
 
-## Penerapan
+## Penerapan pada daftar dan alur utama
 
-- **Beranda:** fokus langkah berikutnya berupa baris belajar beraksen garis burgundy; dua pintasan perjalanan tanpa kotak berwarna; bar nilai keterampilan langsung pada latar. Ringkasan karya dan materi berasal dari API. “Lihat semua” di Bekal keterampilan langsung membuka tab Keterampilan; pintasan karya membuka Karya saya. Pilihan tersimpan sebagai parameter navigasi seperti tab Magang.
+- **Beranda:** langkah berikutnya atau hitungan utama ditempatkan di panel burgundy. Pintasan dan keterampilan dikelompokkan dalam kartu. Ringkasan karya dan materi berasal dari API. “Lihat semua” langsung membuka tab Keterampilan, dan pintasan karya membuka Karya saya.
 - **Magang:** Cari lowongan/Lamaran saya tetap tersedia. Pencarian, paginasi, tarik untuk memuat ulang, dan pembatalan hasil permintaan lama dipertahankan. Baris lowongan memuat industri, posisi, lokasi/sistem kerja, uang saku, status, matching, dan tenggat. Status mengikuti `can_apply` server; skor 91,42% tetap bisa berstatus syarat belum terpenuhi. Cabang industri menampilkan kuota tanpa mengakses matching siswa.
-- **Karya:** baris ikon/judul/keterampilan/status/nilai; catatan panjang tersedia di detail. Tab Keterampilan menampilkan nilai guru dan jumlah bukti yang disetujui, dengan penjelasan sumber nilai sekali di atas daftar. Antrean guru tetap menampilkan nama/kelas siswa dan filter status.
-- **Lamaran:** status, posisi, industri, tanggal serta skor saat melamar ditampilkan dalam baris. Catatan seleksi dan riwayat dibuka di detail. Cabang guru/industri tetap memuat identitas pelamar hanya jika API mengizinkan.
+- **Karya:** kartu berisi ikon, judul, keterampilan, status, dan nilai. Catatan panjang tersedia di detail. Tab Keterampilan menampilkan nilai guru dan jumlah bukti yang disetujui. Antrean guru menampilkan nama dan kelas siswa serta filter status.
+- **Lamaran:** panel ringkasan menampilkan hitungan setelah dimuat. Kartu memuat status, posisi, industri, dan tanggal. Daftar guru mendahulukan nama dan kelas siswa. Catatan seleksi serta riwayat dibuka di detail. Akses identitas tetap mengikuti API.
 - **Detail Materi:** header dan bagian isi mengalir tanpa latar kartu; teks isi 15/26; konteks lowongan dipisah garis tipis. Mini proyek tetap mendapat penekanan krem, sementara pilihan kuis memakai kontrol berbingkai dan state radio. Tujuan, isi, pembahasan, estimasi waktu serta jumlah bagian/soal tetap dari API. Tidak ada progres membaca yang dibuat-buat. Kuis tetap formatif; pengajuan bukti membuka formulir dengan judul proyek dan keterampilan yang sesuai.
 
-Sumber data, aturan matching, persetujuan berbagi, validasi guru, dan endpoint Gemini mengikuti implementasi yang sudah ada. Dashboard guru/industri serta halaman detail/form lainnya belum dirombak menyeluruh; komponen daftar bersama mengikuti perubahan ini. Pembuka/login tetap memakai desain branding yang sudah disetujui.
+- **Akun dan formulir:** pemilihan peran dan login memakai panel merek. Pendaftaran, pengajuan karya, dan pengisian lowongan mengelompokkan isian terkait. Profil dan rincian verifikasi menampilkan identitas dan status dalam bagian masing-masing.
+
+Aturan tampilan dibagikan melalui `typography` dan `surfaces` di `mobile/src/utils/theme.js`. Sumber data, aturan matching, persetujuan berbagi, validasi guru, dan endpoint Gemini mengikuti implementasi yang sudah ada.
 
 ## Lamaran siswa untuk guru
 

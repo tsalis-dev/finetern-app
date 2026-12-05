@@ -5,7 +5,7 @@ import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import SchoolPicker from '../../components/common/SchoolPicker';
 import { useAuthStore } from '../../store/useAuthStore';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const choices = [['siswa', 'Siswa'], ['guru', 'Guru'], ['school', 'Sekolah baru'], ['industri', 'Industri']];
 export default function RegisterScreen({ route, navigation }) {
@@ -29,13 +29,20 @@ export default function RegisterScreen({ route, navigation }) {
     finally { setBusy(false); }
   };
   return <FormScreen title="Buat akun Finetern" subtitle="Lengkapi identitasmu untuk mengajukan verifikasi." onBack={() => navigation.goBack()} backDisabled={busy}>
-    <View style={styles.choices}>{choices.map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: kind === key }} disabled={busy} onPress={() => { setKind(key); setError(''); }} style={[styles.choice, kind === key && styles.active]}><Text style={{ color: kind === key ? colors.primary : colors.textSecondary }}>{label}</Text></Pressable>)}</View>
-    {kind === 'siswa' || kind === 'guru' ? <SchoolPicker value={school} onChange={setSchool} /> : null}
-    {kind === 'school' ? <Text style={styles.hint}>Perwakilan sekolah membuat akun guru pribadi. Admin Finetern memeriksa institusi dan menunjuk perwakilan yang sah sebagai koordinator.</Text> : null}
-    {fields.map(([key, label]) => <CustomInput key={key} label={label} value={values[key] || ''} onChangeText={value => setValues(current => ({ ...current, [key]: value }))} secureTextEntry={key.startsWith('password')} keyboardType={key === 'email' ? 'email-address' : ['npsn', 'nisn', 'contactPhone'].includes(key) ? 'phone-pad' : 'default'} autoCapitalize={['nama', 'schoolName', 'companyName', 'alamat'].includes(key) ? 'words' : 'none'} />)}
-    {error ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>{error}</Text> : null}
+    <View style={styles.choices}>{choices.map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: kind === key }} disabled={busy} onPress={() => { setKind(key); setError(''); }} style={[surfaces.pill, kind === key && surfaces.selectedPill]}><Text style={[typography.control, kind === key && styles.activeLabel]}>{label}</Text></Pressable>)}</View>
+    <View style={styles.fields}>
+      {kind === 'siswa' || kind === 'guru' ? <SchoolPicker value={school} onChange={setSchool} /> : null}
+      {kind === 'school' ? <Text style={typography.bodyMedium}>Perwakilan sekolah membuat akun guru pribadi. Admin Finetern memeriksa institusi dan menunjuk perwakilan yang sah sebagai koordinator.</Text> : null}
+      {fields.map(([key, label]) => <CustomInput key={key} label={label} value={values[key] || ''} onChangeText={value => setValues(current => ({ ...current, [key]: value }))} secureTextEntry={key.startsWith('password')} keyboardType={key === 'email' ? 'email-address' : ['npsn', 'nisn', 'contactPhone'].includes(key) ? 'phone-pad' : 'default'} autoCapitalize={['nama', 'schoolName', 'companyName', 'alamat'].includes(key) ? 'words' : 'none'} />)}
+    </View>
+    {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
     <PrimaryButton title="Daftar dan ajukan verifikasi" onPress={submit} loading={busy} />
     <PrimaryButton title="Sudah punya akun? Masuk" onPress={() => navigation.navigate('RoleSelection')} variant="secondary" disabled={busy} />
   </FormScreen>;
 }
-const styles = StyleSheet.create({ choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, choice: { minHeight: 44, padding: spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.sm, justifyContent: 'center' }, active: { backgroundColor: colors.primaryLight, borderColor: colors.primary }, hint: { color: colors.textSecondary, lineHeight: 22 } });
+const styles = StyleSheet.create({
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  activeLabel: { color: colors.primary },
+  fields: { ...surfaces.card, gap: spacing.md },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
+});

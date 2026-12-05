@@ -3,7 +3,7 @@ import { Text, View, StyleSheet } from 'react-native';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
-import { colors, spacing, borderRadius } from '../../utils/theme';
+import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function AccountProfileScreen({ navigation }) {
   const user = useAuthStore(state => state.user);
@@ -23,4 +23,4 @@ export default function AccountProfileScreen({ navigation }) {
     <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => logout().catch(f => setError(f.message))} />
   </FormScreen>;
 }
-const styles = StyleSheet.create({ card: { padding: spacing.md, backgroundColor: colors.white, borderRadius: borderRadius.lg, gap: spacing.md }, row: { gap: spacing.xs }, label: { color: colors.textSecondary, fontSize: 12 }, value: { color: colors.textPrimary, fontSize: 15, lineHeight: 22 } });
+const styles = StyleSheet.create({ card: { ...surfaces.card, gap: spacing.md }, row: { gap: spacing.xs }, label: typography.bodySmall, value: { ...typography.bodyMedium, color: colors.textPrimary } });

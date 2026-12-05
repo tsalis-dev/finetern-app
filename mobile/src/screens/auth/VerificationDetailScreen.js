@@ -9,7 +9,7 @@ import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { statusLabels } from './VerificationStatusScreen';
-import { colors, spacing } from '../../utils/theme';
+import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const reviewTabs = [['identity', 'Identitas'], ['decision', 'Keputusan']];
 const requestKinds = { student: 'Siswa', teacher: 'Guru', school: 'Institusi sekolah', industry: 'Institusi industri' };
@@ -249,22 +249,22 @@ export default function VerificationDetailScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   group: { gap: spacing.md },
-  status: { gap: spacing.xs, paddingLeft: spacing.sm, borderLeftWidth: 3, borderColor: colors.primary },
-  heading: { fontSize: 18, lineHeight: 25, fontWeight: '700', color: colors.textPrimary },
-  label: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: colors.textPrimary },
-  body: { fontSize: 14, lineHeight: 22, color: colors.textSecondary },
-  caption: { fontSize: 13, lineHeight: 20, color: colors.textMuted },
+  status: { ...surfaces.tint, gap: spacing.xs },
+  heading: { ...typography.titleSmall, fontWeight: '700' },
+  label: typography.control,
+  body: typography.bodyMedium,
+  caption: typography.bodySmall,
   tabs: { marginHorizontal: -spacing.lg },
-  rows: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  rows: { ...surfaces.card, paddingVertical: spacing.xs },
   field: { paddingVertical: spacing.sm, gap: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  decision: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, padding: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  active: { backgroundColor: colors.primaryLight },
+  decision: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  active: { backgroundColor: colors.primaryLight, borderRadius: borderRadius.md },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
   radioActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   copy: { flex: 1, gap: spacing.xs },
-  history: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  history: { ...surfaces.card, paddingVertical: spacing.xs },
   toggle: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingVertical: spacing.sm },
   expanded: { transform: [{ rotate: '90deg' }] },
-  error: { color: colors.primaryDark, lineHeight: 22 },
-  success: { color: colors.successText, lineHeight: 22 },
+  error: { ...typography.bodyMedium, color: colors.dangerText },
+  success: { ...typography.bodyMedium, color: colors.successText },
 });
