@@ -1,4 +1,4 @@
-const PROMPT_VERSION='finetern-learning-v1';
+const PROMPT_VERSION='finetern-learning-v2';
 function aiProblem(status,code,message) { return Object.assign(new Error(message),{statusCode:status,code,publicMessage:message}); }
 const badResponse=()=>aiProblem(502,'AI_BAD_RESPONSE','Materi dari Gemini belum dapat digunakan. Coba buat ulang setelah beberapa saat.');
 const string={type:'string'};
@@ -7,6 +7,7 @@ const object=(properties)=>({type:'object',properties,required:Object.keys(prope
 const lessonSchema=object({
   title:string,objectives:strings(1,4),
   sections:{type:'array',minItems:2,maxItems:4,items:object({title:string,body:string})},
+  practice:object({title:string,steps:strings(2,4),expectedResult:string}),
   miniProject:object({title:string,instructions:string,criteria:strings(1,5)}),
   quiz:{type:'array',minItems:3,maxItems:3,items:object({question:string,options:strings(4,4),correctIndex:{type:'integer',minimum:0,maximum:3},explanation:string})},
 });
@@ -20,11 +21,12 @@ function list(value,min,max,convert) {
 }
 function validateLesson(value) {
   if(!value||typeof value!=='object'||Array.isArray(value))throw badResponse();
-  const mini=value.miniProject;
-  if(!mini||typeof mini!=='object')throw badResponse();
+  const {miniProject:mini,practice}=value;
+  if(!mini||typeof mini!=='object'||!practice||typeof practice!=='object')throw badResponse();
   return {
     title:text(value.title,200),objectives:list(value.objectives,1,4,item=>text(item,250)),
     sections:list(value.sections,2,4,item=>{if(!item)throw badResponse();return {title:text(item.title,120),body:text(item.body,2000)};}),
+    practice:{title:text(practice.title,120),steps:list(practice.steps,2,4,step=>text(step,250)),expectedResult:text(practice.expectedResult,350)},
     miniProject:{title:text(mini.title,150),instructions:text(mini.instructions,1500),criteria:list(mini.criteria,1,5,item=>text(item,250))},
     quiz:list(value.quiz,3,3,item=>{
       if(!item||!Number.isInteger(item.correctIndex)||item.correctIndex<0||item.correctIndex>3)throw badResponse();

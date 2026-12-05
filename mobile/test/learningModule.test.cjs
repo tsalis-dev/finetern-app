@@ -12,8 +12,8 @@ const rendered = transformSync(source, {
 }).code;
 const helpers = ['utils/theme.js', 'utils/learning.js'].map(file => read(file).replace(/^export /gm, '')).join('\n');
 
-function fixture() {
-  const slots = [], submissions = [], destinations = [];
+function fixture({ content = {}, references, reference_search_url } = {}) {
+  const slots = [], submissions = [], destinations = [], opened = [];
   let cursor, focus, reads = 0;
   const quiz = [0, 1, 2].map(id => ({ id, question: 'Question ' + id, options: ['a', 'b', 'c', 'd'] }));
   const project = { title: 'Demo API', instructions: 'Build a demo', criteria: [] };
@@ -21,7 +21,8 @@ function fixture() {
   const context = {
     React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },
     ActivityIndicator: 'ActivityIndicator', Pressable: 'Pressable', Text: 'Text', View: 'View',
-    FormScreen: 'FormScreen', SectionTabs: 'SectionTabs', PrimaryButton: 'PrimaryButton',
+    FormScreen: 'FormScreen', SectionTabs: 'SectionTabs', PrimaryButton: 'PrimaryButton', AppIcon: 'AppIcon',
+    URL, Linking: { openURL: async url => opened.push(url) },
     StyleSheet: { create: styles => styles },
     useCallback: fn => fn, useFocusEffect: fn => { focus = fn; },
     useRef: initial => { const index = cursor++; return slots[index] ??= { current: initial }; },
@@ -33,7 +34,8 @@ function fixture() {
     api: {
       get: async () => {
         reads++;
-        return { data: { title: 'HTTP', skill_id: 7, quiz, content: { objectives: [], sections: [], miniProject: project }, last_attempt: attempt } };
+        return { data: { title: 'HTTP', skill_id: 7, quiz, references, reference_search_url,
+          content: { objectives: [], sections: [], miniProject: project, ...content }, last_attempt: attempt } };
       },
       post: async (path, body) => {
         submissions.push({ path, body });
@@ -52,12 +54,36 @@ function fixture() {
   nodes();
   focus();
   return {
-    nodes, submissions, destinations, reads: () => reads,
+    nodes, submissions, destinations, opened, reads: () => reads,
     tab: key => nodes().find(node => node.type === 'SectionTabs').props.onChange(key),
     button: title => nodes().find(node => node.type === 'PrimaryButton' && node.props.title === title)?.props,
     radios: () => nodes().filter(node => node.props?.accessibilityRole === 'radio').map(node => node.props),
   };
 }
+
+test('materi shows a guided practice and opens only HTTPS reference links', async () => {
+  const url = 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status';
+  const ui = fixture({ content: { practice: { title: 'Cek respons', steps: ['Kirim GET', 'Periksa status'], expectedResult: 'JSON muncul' } },
+    references: [{ title: 'Status HTTP', publisher: 'MDN', focus: 'Bandingkan status 200 dan 404', url },
+      { title: 'Invalid', publisher: 'Demo', url: 'http://example.invalid' }] });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(ui.nodes().some(node => node.type === 'Text' && node.children.join('') === 'JSON muncul'));
+  const links = ui.nodes().filter(node => node.props?.accessibilityRole === 'link');
+  await links[0].props.onPress();
+  await links[1].props.onPress();
+  assert.deepEqual(ui.opened, [url]);
+  assert.ok(ui.nodes().some(node => node.children.join('')?.includes('Tautan belum bisa dibuka')));
+});
+
+test('a stored lesson without a practice block labels a search fallback separately', async () => {
+  const url = 'https://www.google.com/search?q=panduan+belajar+UX';
+  const ui = fixture({ reference_search_url: url });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(ui.nodes().some(node => node.type === 'Text' && node.children[0] === 'Pencarian web'));
+  assert.ok(!ui.nodes().some(node => node.type === 'Text' && node.children[0] === 'Coba langsung'));
+  await ui.nodes().find(node => node.props?.accessibilityRole === 'link').props.onPress();
+  assert.deepEqual(ui.opened, [url]);
+});
 
 test('practice preserves choices across sections and retries the same submission before showing the saved response', async () => {
   const ui = fixture();

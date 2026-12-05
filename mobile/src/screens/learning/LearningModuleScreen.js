@@ -1,7 +1,8 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../../api/axiosClient';
+import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
 import SectionTabs from '../../components/common/SectionTabs';
 import PrimaryButton from '../../components/common/PrimaryButton';
@@ -21,6 +22,7 @@ export default function LearningModuleScreen({ route, navigation }) {
   const [practicing, setPracticing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [quizError, setQuizError] = useState('');
+  const [referenceError, setReferenceError] = useState('');
   const generation = useRef(0);
   const locked = useRef(false);
   const attemptKey = useRef(null);
@@ -29,6 +31,7 @@ export default function LearningModuleScreen({ route, navigation }) {
     const current = ++generation.current;
     setLoading(true);
     setLoadError('');
+    setReferenceError('');
     try {
       const result = await api.get('/ai/modules/' + id);
       if (current === generation.current) setData(result.data);
@@ -47,6 +50,7 @@ export default function LearningModuleScreen({ route, navigation }) {
   }, [load]));
 
   const content = data?.content;
+  const references = data?.references || [];
   const quiz = data?.quiz || [];
   const question = quiz[questionIndex];
   const attempt = data?.last_attempt;
@@ -54,6 +58,16 @@ export default function LearningModuleScreen({ route, navigation }) {
   const answered = answers.filter(Number.isInteger).length;
   const lastQuestion = questionIndex === quiz.length - 1;
   const selectSection = next => { if (!saving) setSection(next); };
+  const openReference = async url => {
+    setReferenceError('');
+    try {
+      const link = new URL(url);
+      if (link.protocol !== 'https:' || link.username || link.password) throw new Error('URL referensi tidak valid.');
+      await Linking.openURL(link.href);
+    } catch {
+      setReferenceError('Tautan belum bisa dibuka. Coba lagi atau periksa aplikasi browser di perangkatmu.');
+    }
+  };
 
   const selectAnswer = choice => {
     if (locked.current || answers[questionIndex] === choice) return;
@@ -127,6 +141,34 @@ export default function LearningModuleScreen({ route, navigation }) {
         <Text accessibilityRole="header" style={styles.heading}>{item.title}</Text>
         <Text selectable style={styles.body}>{item.body}</Text>
       </View>)}
+      {content.practice ? <View style={styles.panel}>
+        <Text accessibilityRole="header" style={styles.heading}>Coba langsung</Text>
+        <Text style={styles.title}>{content.practice.title}</Text>
+        {content.practice.steps.map((step, index) => <Text key={index} style={styles.body}>{index + 1}. {step}</Text>)}
+        <Text style={styles.title}>Hasil yang diharapkan</Text>
+        <Text style={styles.body}>{content.practice.expectedResult}</Text>
+      </View> : null}
+      {references.length || data.reference_search_url ? <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Referensi belajar</Text>
+        {references.map(reference => <Pressable key={reference.url} accessibilityRole="link" accessibilityHint="Buka di browser"
+          onPress={() => openReference(reference.url)} style={({ pressed }) => [styles.reference, pressed && styles.referencePressed]}>
+          <View style={styles.referenceText}>
+            <Text style={styles.referenceTitle}>{reference.title}</Text>
+            <Text style={styles.caption}>{reference.publisher}</Text>
+            <Text style={typography.bodyMedium}>{reference.focus}</Text>
+          </View>
+          <AppIcon name="arrow" size={18} />
+        </Pressable>)}
+        {!references.length ? <Pressable accessibilityRole="link" accessibilityHint="Buka pencarian di browser"
+          onPress={() => openReference(data.reference_search_url)} style={({ pressed }) => [styles.reference, pressed && styles.referencePressed]}>
+          <View style={styles.referenceText}>
+            <Text style={styles.referenceTitle}>Cari panduan keterampilan ini</Text>
+            <Text style={styles.caption}>Pencarian web</Text>
+          </View>
+          <AppIcon name="arrow" size={18} />
+        </Pressable> : null}
+        {referenceError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{referenceError}</Text> : null}
+      </View> : null}
       <PrimaryButton title="Buka latihan" onPress={() => selectSection('quiz')} />
     </> : null}
 
@@ -195,6 +237,10 @@ const styles = StyleSheet.create({
   selected: surfaces.selectedPill,
   optionLetter: { ...typography.control, color: colors.primaryDark, paddingHorizontal: spacing.xs },
   copy: { flex: 1 },
+  reference: { ...surfaces.card, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  referenceText: { flex: 1, gap: spacing.xs },
+  referenceTitle: { ...typography.titleSmall, color: colors.primary },
+  referencePressed: { opacity: 0.7 },
   score: { ...typography.display, color: colors.primaryDark },
   error: { ...typography.bodyMedium, color: colors.dangerText },
 });
