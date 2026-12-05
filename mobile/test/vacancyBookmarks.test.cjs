@@ -34,6 +34,7 @@ test('the saved list waits for writes, shows current vacancy status and removes 
     ;({ VacancyListScreen, writeVacancyBookmark })`, {
     api, React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },
     ...Object.fromEntries(['SafeAreaView', 'FlatList', 'ScrollView', 'View', 'Text', 'Pressable', 'AppIcon', 'VacancyBookmarkButton', 'CompanyAvatar', 'MatchBadge', 'EmptyState', 'PrimaryButton', 'SkeletonList'].map(name => [name, name])),
+    showToast: () => {},
     StyleSheet: { create: styles => styles }, useCallback: fn => fn, useFocusEffect: fn => { focus = fn; },
     useRef: initial => slots[index++] ??= { current: initial },
     useState(initial) {

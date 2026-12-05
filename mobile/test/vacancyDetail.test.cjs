@@ -26,6 +26,7 @@ function fixture(vacancy, role = 'siswa', writeBookmark = async (id, bookmarked)
     useAuthStore: select => select({ role }),
     settleVacancyBookmarks: async () => {},
     writeVacancyBookmark: writeBookmark,
+    showToast: () => {},
     useCallback: callback => callback,
     useFocusEffect: callback => { focus = callback; },
     useState: initial => {

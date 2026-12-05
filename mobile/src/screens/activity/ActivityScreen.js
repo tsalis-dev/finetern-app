@@ -8,6 +8,7 @@ import PrimaryButton from '../../components/common/PrimaryButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import EmptyState from '../../components/common/EmptyState';
 import { SkeletonList } from '../../components/common/Skeleton';
+import { showToast } from '../../store/useToastStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const categories = {
@@ -118,6 +119,7 @@ export default function ActivityScreen({ navigation }) {
       await api.post('/activity/read-all');
       const now = new Date().toISOString();
       setPage(previous => ({ ...previous, items: previous.items.map(item => item.read_at ? item : { ...item, read_at: now }) }));
+      showToast('Semua aktivitas ditandai dibaca.', { tone: 'success' });
     } catch (failure) {
       setError(failure.message);
     } finally {

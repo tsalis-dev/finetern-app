@@ -5,6 +5,7 @@ import FormScreen from '../../components/common/FormScreen';
 import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
+import { showToast } from '../../store/useToastStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 export default function AccountProfileEditScreen({ navigation }) {
@@ -95,6 +96,7 @@ export default function AccountProfileEditScreen({ navigation }) {
       setBaseline(next);
       setValues(next);
       setSaved(true);
+      showToast('Perubahan profil tersimpan.', { tone: 'success' });
     } catch (failure) {
       setError(failure.message || 'Profil belum dapat disimpan. Coba lagi.');
     } finally {

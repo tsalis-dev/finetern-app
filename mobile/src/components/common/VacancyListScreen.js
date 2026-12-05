@@ -12,6 +12,7 @@ import CompanyAvatar from './CompanyAvatar';
 import { MatchBadge } from './MatchRing';
 import EmptyState from './EmptyState';
 import { SkeletonList } from './Skeleton';
+import { showToast } from '../../store/useToastStore';
 import { formatAllowance, formatDeadline, workModes, vacancyStatus } from '../../utils/recruitment';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -52,6 +53,10 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
         if (row.id !== item.id) return [row];
         return savedOnly && !bookmarked ? [] : [{ ...row, bookmarked }];
       }));
+      showToast(bookmarked ? 'Lowongan disimpan ke Tersimpan.' : 'Dihapus dari daftar Tersimpan.', {
+        tone: bookmarked ? 'success' : 'info',
+        haptic: false,
+      });
     } catch (failure) {
       if (navigation.isFocused()) Alert.alert('Simpanan belum bisa diperbarui', failure.message);
     } finally {

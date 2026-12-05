@@ -7,6 +7,7 @@ import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-san
 import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from './src/navigation/AppNavigator';
+import ToastHost from './src/components/common/ToastHost';
 import { colors } from './src/utils/theme';
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="dark" backgroundColor={colors.background} />
       <AppNavigator />
+      <ToastHost />
     </SafeAreaProvider>
   );
 }

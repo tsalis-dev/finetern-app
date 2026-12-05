@@ -107,6 +107,7 @@ function renderScreen({role='siswa',changes={}}={}) {
     useApplicationDetail:()=>({data,busy:false,error:'',message:'',receipt:null,run:()=>{},refresh:()=>{},mutate:(...args)=>{mutations.push(args);}}),
     Alert:{alert:(...args)=>alerts.push(args)},StyleSheet:{create:value=>value,hairlineWidth:1},
     Text:'Text',View:'View',Pressable:'Pressable',FormScreen:'FormScreen',CustomInput:'CustomInput',PrimaryButton:'PrimaryButton',AppIcon:'AppIcon',
+    showToast:()=>{},
     applicationStatuses:{pending:'Menunggu seleksi',reviewed:'Dalam proses',accepted:'Diterima',rejected:'Ditolak',withdrawn:'Ditarik'},
     selectionPayload:(status,note,version)=>({status,note,version}),
   };

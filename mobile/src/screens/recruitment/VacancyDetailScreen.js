@@ -11,6 +11,7 @@ import VacancyBookmarkButton from '../../components/common/VacancyBookmarkButton
 import SkillMeter from '../../components/common/SkillMeter';
 import { MatchRing } from '../../components/common/MatchRing';
 import { SkeletonDetail } from '../../components/common/Skeleton';
+import { showToast } from '../../store/useToastStore';
 import { applicationPayload, firstSkillGap, formatAllowance, formatDeadline, vacancyStatus, workModes } from '../../utils/recruitment';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -91,6 +92,10 @@ export default function VacancyDetailScreen({ route, navigation }) {
     try {
       const bookmarked = await writeVacancyBookmark(id, !data.bookmarked);
       setData(current => ({ ...current, bookmarked }));
+      showToast(bookmarked ? 'Lowongan disimpan ke Tersimpan.' : 'Dihapus dari daftar Tersimpan.', {
+        tone: bookmarked ? 'success' : 'info',
+        haptic: false,
+      });
     } finally {
       setSavingBookmark(false);
     }
@@ -105,6 +110,7 @@ export default function VacancyDetailScreen({ route, navigation }) {
       { text: 'Kembali', style: 'cancel' },
       { text: 'Kirim lamaran', onPress: () => run(async () => {
         const result = await api.post('/vacancies/' + id + '/apply', body);
+        showToast('Lamaran berhasil dikirim.', { tone: 'success' });
         if (navigation.isFocused()) navigation.replace('ApplicationDetail', { id: result.data.id });
       }) },
     ]);
@@ -114,6 +120,7 @@ export default function VacancyDetailScreen({ route, navigation }) {
       { text: 'Batal', style: 'cancel' },
       { text: 'Simpan', onPress: () => run(async () => {
         const result = await api.patch('/vacancies/' + id + '/activity', { active: !data.status_aktif, version: data.revision_number });
+        showToast(result.data.status_aktif ? 'Lowongan dibuka kembali.' : 'Lowongan ditutup.', { tone: 'success' });
         if (navigation.isFocused()) setData(current => ({ ...current, ...result.data }));
       }) },
     ]);

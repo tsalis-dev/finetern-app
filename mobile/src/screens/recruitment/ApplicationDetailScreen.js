@@ -6,6 +6,7 @@ import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
 import {useAuthStore} from '../../store/useAuthStore';
+import {showToast} from '../../store/useToastStore';
 import useApplicationDetail from '../../hooks/useApplicationDetail';
 import {applicationStatuses,selectionPayload} from '../../utils/recruitment';
 import {openApplicationEvidence,openProjectLink} from '../../utils/portfolioEvidence';
@@ -43,7 +44,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
     let body;try{body=selectionPayload(status,note,data.revision_number);}catch(failure){Alert.alert('Periksa catatan seleksi',failure.message);return;}
     Alert.alert('Simpan hasil seleksi?',applicationStatuses[status]+'. Catatan ini dapat dibaca siswa dan sekolahnya.',[
       {text:'Batal',style:'cancel'},
-      {text:'Simpan',onPress:async()=>{if(await mutate('review',body,'Hasil seleksi tercatat.'))setNote('');}},
+      {text:'Simpan',onPress:async()=>{if(await mutate('review',body,'Hasil seleksi tercatat.')){setNote('');showToast('Hasil seleksi tercatat.',{tone:'success'});}}},
     ]);
   };
   const withdraw=()=>{
@@ -52,7 +53,7 @@ export default function ApplicationDetailScreen({route,navigation}) {
     Alert.alert('Tarik lamaran?',
       'Kamu tidak dapat melamar ulang pada lowongan yang sama. Akses industri ke profil dan bukti melalui lamaran ini akan dihentikan. Jika sudah diterima, kuotanya dilepas.',[
         {text:'Batal',style:'cancel'},
-        {text:'Tarik lamaran',style:'destructive',onPress:()=>mutate('withdraw',{version},'Lamaran ditarik. Akses berbagi melalui lamaran ini dihentikan.')},
+        {text:'Tarik lamaran',style:'destructive',onPress:async()=>{if(await mutate('withdraw',{version},'Lamaran ditarik. Akses berbagi melalui lamaran ini dihentikan.'))showToast('Lamaran berhasil ditarik.',{tone:'info'});}},
       ]);
   };
   return <FormScreen onBack={()=>navigation.goBack()} backDisabled={busy}
