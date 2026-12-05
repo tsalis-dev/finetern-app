@@ -26,6 +26,7 @@ const paths = {
   lock: 'M5 10h14v11H5Z M8 10V6a4 4 0 0 1 8 0v4 M12 14v3',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   eyeOff: 'm3 3 18 18 M9 5.5a12 12 0 0 1 3-.5c6 0 10 7 10 7a20 20 0 0 1-3 3.5 M6 6.5A23 23 0 0 0 2 12s4 7 10 7a12 12 0 0 0 5-1 M9 10a3 3 0 0 0 4 4',
+  sliders: 'M4 7h16 M7 12h10 M10 17h4',
 };
 export default function AppIcon({ name, size = 24, color = colors.primary, filled = false }) {
   return <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>

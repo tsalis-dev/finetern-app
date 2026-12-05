@@ -33,8 +33,10 @@ test('the saved list waits for writes, shows current vacancy status and removes 
   const { VacancyListScreen, writeVacancyBookmark } = runInNewContext(`${helpers}\n${source}\n${compile('components/common/VacancyListScreen.js')}
     ;({ VacancyListScreen, writeVacancyBookmark })`, {
     api, React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },
-    ...Object.fromEntries(['SafeAreaView', 'FlatList', 'ScrollView', 'View', 'Text', 'Pressable', 'AppIcon', 'VacancyBookmarkButton', 'CompanyAvatar', 'MatchBadge', 'EmptyState', 'PrimaryButton', 'SkeletonList'].map(name => [name, name])),
+    ...Object.fromEntries(['SafeAreaView', 'FlatList', 'ScrollView', 'View', 'Text', 'Pressable', 'AppIcon', 'VacancyBookmarkButton', 'CompanyAvatar', 'MatchBadge', 'EmptyState', 'FilterBottomSheet', 'PrimaryButton', 'SkeletonList'].map(name => [name, name])),
     showToast: () => {},
+    hapticSelection: () => {},
+    countActiveVacancyFilters: ({ workMode = '', eligibleOnly = false, sort = 'latest' } = {}) => (workMode ? 1 : 0) + (eligibleOnly ? 1 : 0) + (sort && sort !== 'latest' ? 1 : 0),
     StyleSheet: { create: styles => styles }, useCallback: fn => fn, useFocusEffect: fn => { focus = fn; },
     useRef: initial => slots[index++] ??= { current: initial },
     useState(initial) {
@@ -62,4 +64,30 @@ test('the saved list waits for writes, shows current vacancy status and removes 
   await row.children.find(child => child.type === 'VacancyBookmarkButton').props.onPress();
   assert.equal(list().data.length, 0);
   assert.deepEqual(calls.slice(1), [['GET', '/vacancies/saved'], ['DELETE', '/vacancies/41/bookmark']]);
+});
+
+test('countActiveVacancyFilters counts active workMode, eligibleOnly, and non-default sort accurately', () => {
+  const source = read('components/common/FilterBottomSheet.js')
+    .replace(/^import .*;\r?\n/gm, '')
+    .replace(/^export default /gm, '')
+    .replace(/^export /gm, '');
+  const helpers = read('utils/theme.js').replace(/^export /gm, '');
+  const compiled = transformSync(source, {
+    configFile: false, babelrc: false, plugins: [require.resolve('@babel/plugin-transform-react-jsx')],
+  }).code;
+  const { countActiveVacancyFilters } = runInNewContext(
+    `${helpers}\n${compiled}\n;({ countActiveVacancyFilters })`,
+    {
+      React: { createElement: () => null },
+      StyleSheet: { create: v => v, absoluteFill: {}, absoluteFillObject: {}, hairlineWidth: 1 },
+      Animated: { View: 'Animated.View' },
+      Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View',
+      AppIcon: 'AppIcon', PrimaryButton: 'PrimaryButton',
+      useSafeAreaInsets: () => ({ bottom: 0 }), useReduceMotion: () => false, hapticSelection: () => {},
+    },
+  );
+  assert.equal(countActiveVacancyFilters({}), 0);
+  assert.equal(countActiveVacancyFilters({ workMode: '', eligibleOnly: false, sort: 'latest' }), 0);
+  assert.equal(countActiveVacancyFilters({ workMode: 'hybrid', eligibleOnly: false, sort: 'latest' }), 1);
+  assert.equal(countActiveVacancyFilters({ workMode: 'wfh', eligibleOnly: true, sort: 'match' }), 3);
 });

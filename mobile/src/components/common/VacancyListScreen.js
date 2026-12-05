@@ -11,10 +11,12 @@ import VacancyBookmarkButton from './VacancyBookmarkButton';
 import CompanyAvatar from './CompanyAvatar';
 import { MatchBadge } from './MatchRing';
 import EmptyState from './EmptyState';
+import FilterBottomSheet, { countActiveVacancyFilters } from './FilterBottomSheet';
 import { SkeletonList } from './Skeleton';
 import { showToast } from '../../store/useToastStore';
+import { hapticSelection } from '../../utils/haptics';
 import { formatAllowance, formatDeadline, workModes, vacancyStatus } from '../../utils/recruitment';
-import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
+import { borderRadius, colors, fonts, spacing, surfaces, typography } from '../../utils/theme';
 
 const sortOptions = [['latest', 'Terbaru'], ['match', 'Cocok tertinggi'], ['deadline', 'Tenggat terdekat']];
 const workModeOptions = [['', 'Semua sistem'], ...Object.entries(workModes)];
@@ -22,6 +24,7 @@ const workModeOptions = [['', 'Semua sistem'], ...Object.entries(workModes)];
 export default function VacancyListScreen({ navigation, own = false, embedded = false, savedOnly = false, onBrowse }) {
   const [input, setInput] = useState(''), [query, setQuery] = useState('');
   const [workMode, setWorkMode] = useState(''), [eligibleOnly, setEligibleOnly] = useState(false), [sort, setSort] = useState('latest');
+  const [filterOpen, setFilterOpen] = useState(false);
   const [items, setItems] = useState([]), [busy, setBusy] = useState(true), [error, setError] = useState(''), [hasMore, setHasMore] = useState(false);
   const [savingId, setSavingId] = useState(null);
   const generation = useRef(0);
@@ -79,12 +82,19 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
     if (query) search('');
     else Keyboard.dismiss();
   };
-  const hasFilter = Boolean(workMode || eligibleOnly || sort !== 'latest');
+  const activeFilterCount = countActiveVacancyFilters({ workMode, eligibleOnly, sort });
+  const hasFilter = activeFilterCount > 0;
   const clearFilters = () => {
     setWorkMode('');
     setEligibleOnly(false);
     setSort('latest');
   };
+  const applyFilters = next => {
+    setWorkMode(next.workMode);
+    setEligibleOnly(next.eligibleOnly);
+    setSort(next.sort);
+  };
+  const activeSortLabel = sortOptions.find(([key]) => key === sort)?.[1];
   return <SafeAreaView style={styles.safe} edges={embedded ? [] : ['top', 'left', 'right']}>
     {!embedded ? <ScreenHeader title={own ? 'Lowongan' : 'Temukan tempat bertumbuh'} subtitle={own ? 'Kelola kesempatan magang di industrimu.' : 'Temukan posisi yang sesuai dengan keterampilanmu.'} /> : null}
     <FlatList data={items} keyExtractor={item => String(item.id)} refreshing={busy} onRefresh={() => load()} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}
@@ -98,20 +108,27 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
               style={styles.searchButton}>{busy ? <ActivityIndicator color={colors.white} size="small" /> : <AppIcon name="arrow" size={20} color={colors.white} />}</Pressable>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+            <Pressable accessibilityRole="button" accessibilityLabel={activeFilterCount ? `Filter lowongan, ${activeFilterCount} aktif` : 'Filter dan urutkan lowongan'}
+              onPress={() => { hapticSelection(); Keyboard.dismiss(); setFilterOpen(true); }}
+              style={[surfaces.pill, styles.filterTrigger, hasFilter && surfaces.selectedPill]}>
+              <AppIcon name="sliders" size={16} color={hasFilter ? colors.primary : colors.textSecondary} />
+              <Text style={[styles.filterLabel, hasFilter && styles.filterActive]}>Filter</Text>
+              {activeFilterCount > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{activeFilterCount}</Text></View> : null}
+            </Pressable>
             <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: eligibleOnly }}
-              onPress={() => setEligibleOnly(value => !value)} style={[surfaces.pill, eligibleOnly && surfaces.selectedPill]}>
+              onPress={() => { hapticSelection(); setEligibleOnly(value => !value); }} style={[surfaces.pill, eligibleOnly && surfaces.selectedPill]}>
               <Text style={[styles.filterLabel, eligibleOnly && styles.filterActive]}>Bisa dilamar</Text>
             </Pressable>
-            {sortOptions.map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: sort === key }}
-              onPress={() => setSort(key)} style={[surfaces.pill, sort === key && surfaces.selectedPill]}>
-              <Text style={[styles.filterLabel, sort === key && styles.filterActive]}>{label}</Text>
-            </Pressable>)}
-          </ScrollView>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
-            {workModeOptions.map(([key, label]) => <Pressable key={key || 'all'} accessibilityRole="tab" accessibilityState={{ selected: workMode === key }}
-              onPress={() => setWorkMode(key)} style={[surfaces.pill, workMode === key && surfaces.selectedPill]}>
-              <Text style={[styles.filterLabel, workMode === key && styles.filterActive]}>{label}</Text>
-            </Pressable>)}
+            {sort !== 'latest' && activeSortLabel ? <Pressable accessibilityRole="button" accessibilityLabel={`Hapus urutan ${activeSortLabel}`}
+              onPress={() => { hapticSelection(); setSort('latest'); }} style={[surfaces.pill, surfaces.selectedPill, styles.filterTrigger]}>
+              <Text style={[styles.filterLabel, styles.filterActive]}>{activeSortLabel}</Text>
+              <AppIcon name="close" size={14} color={colors.primary} />
+            </Pressable> : null}
+            {workMode ? <Pressable accessibilityRole="button" accessibilityLabel={`Hapus filter ${workModes[workMode]}`}
+              onPress={() => { hapticSelection(); setWorkMode(''); }} style={[surfaces.pill, surfaces.selectedPill, styles.filterTrigger]}>
+              <Text style={[styles.filterLabel, styles.filterActive]}>{workModes[workMode]}</Text>
+              <AppIcon name="close" size={14} color={colors.primary} />
+            </Pressable> : null}
           </ScrollView>
           <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.listTitle}>
             {query ? `Hasil untuk “${query}”` : eligibleOnly ? 'Lowongan siap dilamar' : 'Lowongan aktif'}
@@ -157,6 +174,8 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
         </View>;
       }}
       ListFooterComponent={hasMore ? <PrimaryButton title="Muat berikutnya" onPress={() => load(items.length)} loading={busy} disabled={savingId !== null} /> : null} />
+    {!own && !savedOnly ? <FilterBottomSheet visible={filterOpen} workMode={workMode} eligibleOnly={eligibleOnly} sort={sort}
+      sortOptions={sortOptions} workModeOptions={workModeOptions} onApply={applyFilters} onClose={() => setFilterOpen(false)} /> : null}
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
@@ -168,8 +187,11 @@ const styles = StyleSheet.create({
   searchButton: { width: 44, height: 44, borderRadius: borderRadius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
   clearButton: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   filterRow: { flexDirection: 'row', gap: spacing.sm },
+  filterTrigger: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  filterBadge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: borderRadius.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  filterBadgeText: { fontFamily: fonts.bold, fontSize: 11, color: colors.white },
   filterLabel: { ...typography.control, color: colors.textSecondary },
-  filterActive: { color: colors.primary, fontWeight: '700' },
+  filterActive: { color: colors.primary, fontFamily: fonts.bold },
   empty: { ...surfaces.card, gap: spacing.sm },
   listTitle: typography.titleMedium,
   row: { ...surfaces.card, flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.sm, gap: spacing.sm },
