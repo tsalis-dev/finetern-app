@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Alert, Text, View, FlatList, Pressable, TextInput, Keyboard, ActivityIndicator, StyleSheet } from 'react-native';
+import { Alert, Text, View, FlatList, ScrollView, Pressable, TextInput, Keyboard, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../../api/axiosClient';
@@ -11,8 +11,12 @@ import VacancyBookmarkButton from './VacancyBookmarkButton';
 import { formatAllowance, formatDeadline, workModes, vacancyStatus } from '../../utils/recruitment';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
+const sortOptions = [['latest', 'Terbaru'], ['match', 'Cocok tertinggi'], ['deadline', 'Tenggat terdekat']];
+const workModeOptions = [['', 'Semua sistem'], ...Object.entries(workModes)];
+
 export default function VacancyListScreen({ navigation, own = false, embedded = false, savedOnly = false, onBrowse }) {
   const [input, setInput] = useState(''), [query, setQuery] = useState('');
+  const [workMode, setWorkMode] = useState(''), [eligibleOnly, setEligibleOnly] = useState(false), [sort, setSort] = useState('latest');
   const [items, setItems] = useState([]), [busy, setBusy] = useState(true), [error, setError] = useState(''), [hasMore, setHasMore] = useState(false);
   const [savingId, setSavingId] = useState(null);
   const generation = useRef(0);
@@ -24,12 +28,15 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
       if (!own) await settleVacancyBookmarks();
       if (current !== generation.current) return;
       const endpoint = own ? '/vacancies/mine' : savedOnly ? '/vacancies/saved' : '/vacancies';
-      const response = await api.get(endpoint, { params: { offset, q: query } });
+      const params = own || savedOnly
+        ? { offset, q: query }
+        : { offset, q: query, workMode: workMode || undefined, eligibleOnly: eligibleOnly ? 'true' : undefined, sort };
+      const response = await api.get(endpoint, { params });
       if (current !== generation.current) return;
       setItems(previous => offset ? [...previous, ...response.data.items] : response.data.items); setHasMore(response.data.items.length === 20);
     } catch (failure) { if (current === generation.current) setError(failure.message); }
     finally { if (current === generation.current) setBusy(false); }
-  }, [own, query, savedOnly]);
+  }, [own, query, savedOnly, workMode, eligibleOnly, sort]);
   useFocusEffect(useCallback(() => { load(); return () => { generation.current++; }; }, [load]));
   const toggleBookmark = async item => {
     if (busy || saving.current) return;
@@ -63,6 +70,12 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
     if (query) search('');
     else Keyboard.dismiss();
   };
+  const hasFilter = Boolean(workMode || eligibleOnly || sort !== 'latest');
+  const clearFilters = () => {
+    setWorkMode('');
+    setEligibleOnly(false);
+    setSort('latest');
+  };
   return <SafeAreaView style={styles.safe} edges={embedded ? [] : ['top', 'left', 'right']}>
     {!embedded ? <ScreenHeader title={own ? 'Lowongan' : 'Temukan tempat bertumbuh'} subtitle={own ? 'Kelola kesempatan magang di industrimu.' : 'Temukan posisi yang sesuai dengan keterampilanmu.'} /> : null}
     <FlatList data={items} keyExtractor={item => String(item.id)} refreshing={busy} onRefresh={() => load()} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}
@@ -75,8 +88,24 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
             <Pressable accessibilityRole="button" accessibilityLabel="Jalankan pencarian lowongan" onPress={() => search()}
               style={styles.searchButton}>{busy ? <ActivityIndicator color={colors.white} size="small" /> : <AppIcon name="arrow" size={20} color={colors.white} />}</Pressable>
           </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: eligibleOnly }}
+              onPress={() => setEligibleOnly(value => !value)} style={[surfaces.pill, eligibleOnly && surfaces.selectedPill]}>
+              <Text style={[styles.filterLabel, eligibleOnly && styles.filterActive]}>Bisa dilamar</Text>
+            </Pressable>
+            {sortOptions.map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: sort === key }}
+              onPress={() => setSort(key)} style={[surfaces.pill, sort === key && surfaces.selectedPill]}>
+              <Text style={[styles.filterLabel, sort === key && styles.filterActive]}>{label}</Text>
+            </Pressable>)}
+          </ScrollView>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+            {workModeOptions.map(([key, label]) => <Pressable key={key || 'all'} accessibilityRole="tab" accessibilityState={{ selected: workMode === key }}
+              onPress={() => setWorkMode(key)} style={[surfaces.pill, workMode === key && surfaces.selectedPill]}>
+              <Text style={[styles.filterLabel, workMode === key && styles.filterActive]}>{label}</Text>
+            </Pressable>)}
+          </ScrollView>
           <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.listTitle}>
-            {query ? `Hasil untuk “${query}”` : 'Lowongan aktif'}
+            {query ? `Hasil untuk “${query}”` : eligibleOnly ? 'Lowongan siap dilamar' : 'Lowongan aktif'}
           </Text>
         </>}
         {error ? <><Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text><PrimaryButton title="Coba lagi" variant="secondary" onPress={() => load()} disabled={busy} /></> : null}
@@ -85,10 +114,10 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
         <Text accessibilityLiveRegion="polite" style={styles.body}>
           {busy ? 'Memuat lowongan…' : own ? 'Belum ada lowongan. Terbitkan posisi magang pertamamu.'
             : savedOnly ? 'Belum ada lowongan disimpan. Ketuk ikon simpan pada lowongan yang kamu minati.'
-              : query ? 'Coba kata kunci lain atau lihat semua lowongan.' : 'Belum ada lowongan aktif.'}
+              : query || hasFilter ? 'Tidak ada lowongan yang cocok dengan pencarian atau filter ini.' : 'Belum ada lowongan aktif.'}
         </Text>
         {!busy && savedOnly ? <PrimaryButton title="Cari lowongan" variant="secondary" onPress={onBrowse} /> : null}
-        {!busy && query ? <PrimaryButton title="Lihat semua lowongan" variant="secondary" onPress={clearSearch} /> : null}
+        {!busy && (query || hasFilter) ? <PrimaryButton title="Reset pencarian & filter" variant="secondary" onPress={() => { clearSearch(); clearFilters(); }} /> : null}
       </View>}
       renderItem={({ item }) => {
         const publication = savedOnly ? vacancyStatus({ ...item, matching: null }) : null;
@@ -123,6 +152,9 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, minWidth: 0, minHeight: 44, paddingVertical: spacing.xs, fontSize: typography.bodyMedium.fontSize, color: colors.textPrimary },
   searchButton: { width: 44, height: 44, borderRadius: borderRadius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
   clearButton: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
+  filterRow: { flexDirection: 'row', gap: spacing.sm },
+  filterLabel: { ...typography.control, color: colors.textSecondary },
+  filterActive: { color: colors.primary, fontWeight: '700' },
   empty: { ...surfaces.card, gap: spacing.sm },
   listTitle: typography.titleMedium,
   row: { ...surfaces.card, flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.sm, gap: spacing.sm },

@@ -10,6 +10,7 @@ import {applicationStatuses} from '../../utils/recruitment';
 import {borderRadius,colors,spacing,surfaces,typography} from '../../utils/theme';
 
 const summaryFields = [['total', 'Total lamaran'], ['pending', 'Menunggu'], ['accepted', 'Diterima']];
+const industrySortOptions = [['match', 'Kecocokan tertinggi'], ['latest', 'Terbaru']];
 const applicationDate = new Intl.DateTimeFormat('id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
 
 function SchoolApplicationCard({item,onPress}) {
@@ -67,18 +68,18 @@ function IndustryApplicationCard({ item, navigation }) {
 }
 
 export default function ApplicationListScreen({navigation,route,mode='student',back=false,embedded=false}) {
-  const [status,setStatus]=useState(''),[data,setData]=useState({items:[],summary:null}),[busy,setBusy]=useState(true),[error,setError]=useState(''),[hasMore,setHasMore]=useState(false);
+  const [status,setStatus]=useState(''),[sort,setSort]=useState(mode==='industry'?'match':'latest'),[data,setData]=useState({items:[],summary:null}),[busy,setBusy]=useState(true),[error,setError]=useState(''),[hasMore,setHasMore]=useState(false);
   const school = mode === 'school';
   const generation=useRef(0),vacancyId=route.params?.vacancyId;
   const load=useCallback(async(offset=0)=>{
     const current=++generation.current;setBusy(true);setError('');if(!offset)setData(previous=>({...previous,items:[]}));
     try {
-      const response=await api.get('/applications/'+(mode==='industry'?'industry':mode==='school'?'school':'mine'),{params:{offset,status:status||undefined,vacancyId}});
+      const response=await api.get('/applications/'+(mode==='industry'?'industry':mode==='school'?'school':'mine'),{params:{offset,status:status||undefined,vacancyId,sort:mode==='industry'?sort:undefined}});
       if(current!==generation.current)return;
       setData(previous=>({...response.data,items:offset?[...previous.items,...response.data.items]:response.data.items}));setHasMore(response.data.items.length===20);
     } catch(failure){if(current===generation.current)setError(failure.message);}
     finally{if(current===generation.current)setBusy(false);}
-  },[mode,status,vacancyId]);
+  },[mode,status,vacancyId,sort]);
   useFocusEffect(useCallback(()=>{load();return()=>{generation.current++;};},[load]));
   return <SafeAreaView style={styles.safe} edges={embedded?[]:school?['top','left','right','bottom']:['top','left','right']}>
     {!embedded?<ScreenHeader title={mode==='industry'?'Pelamar':school?'Lamaran siswa':'Lamaran saya'} subtitle="Pantau status dan catatan seleksi." onBack={back?()=>navigation.goBack():undefined}/>:null}
@@ -99,6 +100,14 @@ export default function ApplicationListScreen({navigation,route,mode='student',b
             <Text style={[styles.filterLabel,status===key&&styles.activeLabel]}>{label}</Text>
           </Pressable>)}
         </ScrollView>
+        {mode==='industry'?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+          {industrySortOptions.map(([key,label])=><Pressable key={key} accessibilityRole="tab"
+            accessibilityState={{selected:sort===key}}
+            style={[surfaces.pill,sort===key&&surfaces.selectedPill]}
+            onPress={()=>setSort(key)}>
+            <Text style={[styles.filterLabel,sort===key&&styles.activeLabel]}>{label}</Text>
+          </Pressable>)}
+        </ScrollView>:null}
         {error?<><Text style={styles.error}>{error}</Text><PrimaryButton title="Coba lagi" variant="secondary" onPress={()=>load()} disabled={busy}/></>:null}
       </View>}
       ListEmptyComponent={error?null:<View style={surfaces.card}>

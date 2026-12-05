@@ -52,12 +52,15 @@ async function list(user,query,mode) {
   vacancies.requireAccess(user,role);
   const offset = vacancies.page(query);
   if (query.status && !statuses.includes(query.status)) throw v.problem(400,'Status lamaran tidak valid.');
+  const sort = query.sort ? String(query.sort) : 'latest';
+  if (!['latest','match'].includes(sort)) throw v.problem(400,'Urutan lamaran tidak valid.');
   const scope = role === 'industri' ? 'v.industri_id=?' : role === 'sekolah' ? "s.sekolah_id=? AND su.is_active=1 AND sr.status='approved'" : 'a.siswa_id=?';
   const params = [role === 'sekolah' ? user.profile.sekolah_id : user.profileId];
   let filter = '';
   if (query.status) { filter += ' AND a.status_lamaran=?'; params.push(query.status); }
   if (query.vacancyId) { filter += ' AND a.lowongan_id=?'; params.push(v.id(query.vacancyId)); }
-  const [rows] = await pool.execute(select+` WHERE ${scope}${filter} ORDER BY a.applied_at DESC,a.id DESC LIMIT 20 OFFSET ${offset}`,params);
+  const orderBy = sort === 'match' ? 'a.match_rate DESC,a.applied_at DESC,a.id DESC' : 'a.applied_at DESC,a.id DESC';
+  const [rows] = await pool.execute(select+` WHERE ${scope}${filter} ORDER BY ${orderBy} LIMIT 20 OFFSET ${offset}`,params);
   const summaryParams=[params[0]];
   if(query.vacancyId) summaryParams.push(v.id(query.vacancyId));
   const [[summary]] = await pool.execute(`SELECT COUNT(*) AS total,

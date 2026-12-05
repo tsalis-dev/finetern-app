@@ -74,18 +74,36 @@ async function catalog(user, query, savedOnly = false) {
   requireAccess(user,'siswa');
   const offset = page(query);
   const search = savedOnly ? null : `%${v.text(query.q || '', 'Pencarian', 100, false) || ''}%`;
-  const filter = savedOnly ? 'b.id IS NOT NULL'
+  const workMode = !savedOnly && query.workMode ? String(query.workMode) : '';
+  if (workMode && !['onsite','hybrid','remote'].includes(workMode)) throw v.problem(400,'Sistem kerja tidak valid.');
+  const sort = !savedOnly && query.sort ? String(query.sort) : 'latest';
+  if (!['latest','match','deadline'].includes(sort)) throw v.problem(400,'Urutan lowongan tidak valid.');
+  const eligibleOnly = !savedOnly && ['true','1'].includes(String(query.eligibleOnly || '').toLowerCase());
+  const inMemorySlice = !savedOnly && (sort === 'match' || eligibleOnly);
+
+  let filter = savedOnly ? 'b.id IS NOT NULL'
     : `v.status_aktif=1 AND v.tenggat_waktu>=? AND (v.title LIKE ? OR v.lokasi LIKE ? OR i.nama_industri LIKE ?)`;
-  const order = savedOnly ? 'b.id DESC' : 'v.created_at DESC,v.id DESC';
+  const order = savedOnly ? 'b.id DESC'
+    : sort === 'deadline' ? 'v.tenggat_waktu ASC,v.created_at DESC,v.id DESC'
+      : 'v.created_at DESC,v.id DESC';
   const params = [user.profileId, user.profileId];
-  if (!savedOnly) params.push(todayJakarta(), search, search, search);
+  if (!savedOnly) {
+    params.push(todayJakarta(), search, search, search);
+    if (workMode) { filter += ' AND v.tipe_kerja=?'; params.push(workMode); }
+  }
+  const limitClause = inMemorySlice ? 'LIMIT 500' : `LIMIT 20 OFFSET ${offset}`;
   const [rows] = await pool.execute(`SELECT ${fields},b.id IS NOT NULL AS bookmarked,
     (SELECT a.id FROM applications a WHERE a.siswa_id=? AND a.lowongan_id=v.id LIMIT 1) AS application_id
     ${joins} LEFT JOIN vacancy_bookmarks b ON b.lowongan_id=v.id AND b.siswa_id=?
     WHERE v.revision_number>0 AND i.is_active=1 AND u.is_active=1 AND iv.status='approved' AND ${filter}
-    ORDER BY ${order} LIMIT 20 OFFSET ${offset}`, params);
+    ORDER BY ${order} ${limitClause}`, params);
   const scores = await studentSkills(user);
-  const items = (await attachRequirements(rows)).map(({ row, requirements: req }) => ({ ...dto(row), bookmarked: Boolean(row.bookmarked), requirements: req, matching: eligibility(row,calculateMatch(req,scores),row.application_id) }));
+  let items = (await attachRequirements(rows)).map(({ row, requirements: req }) => ({ ...dto(row), bookmarked: Boolean(row.bookmarked), requirements: req, matching: eligibility(row,calculateMatch(req,scores),row.application_id) }));
+  if (eligibleOnly) items = items.filter(item => item.matching.can_apply);
+  if (sort === 'match') {
+    items.sort((a, b) => (b.matching.match_rate - a.matching.match_rate) || (Number(b.matching.can_apply) - Number(a.matching.can_apply)) || (b.id - a.id));
+  }
+  if (inMemorySlice) items = items.slice(offset, offset + 20);
   return { items };
 }
 async function setBookmark(user, id, bookmarked) {
