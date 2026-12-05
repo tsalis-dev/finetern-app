@@ -1,6 +1,6 @@
 # Handover pengembangan Finetern
 
-Diperbarui 2 Desember 2026. Branch pengembangan `develop` dan branch rilis `main`. [Repository Finetern](https://github.com/tsalis-dev/finetern-app)
+Diperbarui 5 Desember 2026. Branch pengembangan `develop` dan branch rilis `main`. [Repository Finetern](https://github.com/tsalis-dev/finetern-app)
 
 Finetern adalah platform rekrutmen magang siswa SMK berdasarkan bukti karya, pencocokan keahlian mikro, dan rekomendasi belajar adaptif melalui Gemini. Proyek IK300 Mobile Programming, Universitas Pendidikan Indonesia. Nama aplikasi yang dipakai kode dan dokumentasi adalah Finetern.
 
@@ -16,7 +16,9 @@ Putaran ketiga memperjelas **Beranda siswa** dengan satu tindakan utama berdasar
 
 Putaran keempat memperbarui **pencarian dan detail lowongan**. Siswa dapat menghapus pencarian, mengenali kuota penuh dan riwayat lamaran, serta membuka persyaratan keterampilan. Persetujuan berbagi tersedia setelah memilih Lamar lowongan.
 
-Putaran kelima memperbarui **Karya siswa**. Daftar karya memiliki filter status, sedangkan detail menampilkan tindakan perbaikan dekat catatan guru. Form pengajuan memisahkan isi proyek dari bukti, menampilkan berkas yang dipilih, dan meminta konfirmasi sebelum membuang isian. Berikutnya rapikan Materi belajar. Pengaturan dan fitur pendukung dijadwalkan sesudah perbaikan alur utama.
+Putaran kelima memperbarui **Karya siswa**. Daftar karya memiliki filter status, sedangkan detail menampilkan tindakan perbaikan dekat catatan guru. Form pengajuan memisahkan isi proyek dari bukti, menampilkan berkas yang dipilih, dan meminta konfirmasi sebelum membuang isian.
+
+Pembaruan **Materi belajar** membagi modul menjadi Materi, Latihan, dan Mini proyek. Latihan tampil satu soal per layar serta menampilkan hasil dan pembahasan setelah jawaban tersimpan. Mini proyek membuka formulir Karya dengan judul dan keterampilan terisi. Putaran berikutnya memeriksa alur guru dan industri. Pengaturan dan fitur pendukung dijadwalkan sesudah perbaikan alur utama.
 
 Layar pembuka terbaru selesai pada 18 November mengikuti rekaman referensi pemilik: ilustrasi isometrik buku karya, perisai penilaian, dan koper magang tersusun secara bertahap, disusul teks singkat serta tombol Masuk/Buat akun baru. `WelcomeScene` memakai SVG dan `useWelcomeMotion` memakai Animated native driver dengan siklus 6,4 detik. Animasi berhenti ketika layar tidak aktif dan mengikuti Reduce motion. Tombol Masuk membuka pilihan peran, sedangkan tautan Masuk dari formulir pendaftaran juga menuju pilihan peran. Versi foto sebelumnya menjadi arsip aset. Seluruh 28 tes mobile dan export Android/Hermes final lulus. Gerakan dan Reduce motion diperiksa melalui perbandingan frame native, serta kedua jalur navigasi diperiksa pada emulator. Rincian ada pada [panduan branding](docs/branding/README.md).
 

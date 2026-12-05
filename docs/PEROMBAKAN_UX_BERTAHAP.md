@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 2 Desember 2026. Fokus saat ini adalah alur siswa. Tahap 6 menunggu perintah eksplisit pemilik.
+Diperbarui 5 Desember 2026. Fokus saat ini adalah alur siswa. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -40,8 +40,8 @@ Tabel ini memetakan kode yang telah diperiksa. Kolom tindak lanjut adalah pekerj
 | Detail lamaran | Menjawab “statusnya apa dan apa yang bisa saya lakukan?” | Tarik lamaran aktif dengan konfirmasi; buka kecocokan, profil/bukti, dan riwayat sesuai kebutuhan | **Putaran pertama diterapkan.** Status → penarikan → catatan → rincian. Status final/legacy menjelaskan batas tindakan. Tidak menghapus bukti, profil, snapshot, atau riwayat dari alur. |
 | Karya — proyek / keterampilan | Memisahkan pengajuan bukti dari hasil penilaian keterampilan | Ajukan karya, saring karya berdasarkan status, lalu buka hasil penilaian atau catatan guru. | Filter berlaku pada seluruh daftar di server sebelum paginasi. Tab Keterampilan menampilkan nilai dari karya yang disetujui guru. |
 | Form / detail karya | Mengirim bukti untuk satu keterampilan dan menindaklanjuti catatan guru | Baca catatan dan status, buka riwayat, ajukan foto/PDF/tautan, atau perbaiki karya yang masih dapat diubah. | Draf meminta konfirmasi sebelum dibuang. Penggantian berkas mempertahankan bukti pada versi sebelumnya. Penghapusan karya yang sudah dikirim memerlukan keputusan produk tentang bukti dan riwayat. |
-| AI Mentor / target belajar | Memilih atau melanjutkan materi untuk kekurangan keterampilan pada lowongan | Pilih target, minta materi, buka riwayat | Generating/ready/failed, batas permintaan, dan kegagalan koneksi harus jelas; jangan memicu Gemini baru saat hanya melihat riwayat. |
-| Detail materi / kuis / mini proyek | Belajar, mencoba latihan, lalu menghasilkan bukti karya | Baca materi, jawab tiga soal, lihat pembahasan, ajukan mini proyek → form karya | Progres latihan bukan nilai guru. Pengajuan proyek tetap harus dinilai; kuis tidak mengubah matching. Perlu pemeriksaan hierarki belajar tersendiri. |
+| Materi belajar / tujuan belajar | Memilih atau melanjutkan materi untuk kekurangan keterampilan pada lowongan | Pilih lowongan, lihat target, buat atau buka materi, dan akses riwayat. | Status pembuatan, kuota, dan ketersediaan tampil dekat tindakan. Membuka riwayat hanya membaca data tersimpan. |
+| Detail materi / latihan / mini proyek | Belajar, memeriksa pemahaman, dan menyiapkan bukti karya | Buka tiga bagian langsung dari modul. Jawab soal satu per satu, lihat nilai dan pembahasan, atau ajukan mini proyek ke Karya. | Pilihan jawaban bertahan saat berpindah bagian. Kuis mencatat progres belajar. Guru menilai keterampilan berdasarkan bukti karya. |
 | Profil | Melihat informasi pribadi dan status identitas | Edit profil untuk biodata dan foto. Buka status verifikasi untuk informasi pemeriksaan akun. | Foto opsional, dengan inisial sebagai pengganti. Nama, NISN, sekolah, jurusan, kelas dan email bisa dibaca. |
 
 ## Putaran pertama — Lamaran saya dan detail lamaran
@@ -66,7 +66,7 @@ Aturan yang dipertahankan: `can_withdraw`, `can_review`, dan `can_view_evidence`
 
 1. **Profil siswa sudah diterapkan.** Tab Profil mendahulukan identitas singkat dan tombol Edit profil. Biodata dan data terverifikasi memiliki bagian sendiri. Siswa aktif dapat mengubah biodata, memilih atau mengganti foto, dan menghapus foto. Foto JPG/PNG maksimal 2 MB tersimpan privat. Form menampilkan pratinjau, umpan balik simpan, dan konfirmasi saat meninggalkan perubahan. Foto juga tampil pada pintasan profil di Beranda. Lihat [migrasi database](../database/README.md).
 2. **Beranda siswa sudah diperbarui.** Satu tindakan utama mengikuti prioritas perbaikan karya, materi siap baca dengan latihan yang belum lulus, pengajuan karya pertama, lalu cari lowongan. Akses cepat membuka Karya saya, Lamaran saya di dalam Magang, serta riwayat Materi belajar. Keterampilan yang dinilai guru muncul sebagai ringkasan di bawahnya.
-3. **Lowongan dan Karya siswa sudah diperbarui.** Putaran berikutnya berfokus pada Materi belajar, dari memilih tujuan hingga mengerjakan latihan dan mengajukan mini proyek.
+3. **Lowongan, Karya siswa, dan Materi belajar sudah diperbarui.** Riwayat belajar lebih singkat, target lowongan dan pilihan membuat atau membuka materi tampil berdekatan, dan modul terbagi menjadi Materi, Latihan, serta Mini proyek.
 4. **Guru dan industri:** periksa kebutuhan utama tiap peran. Uji kedua peran bila ada perubahan komponen bersama.
 5. **Pengaturan dan fitur pendukung:** kerjakan setelah perbaikan alur utama selesai, sesuai arahan pemilik. Rincian fungsi dan prioritasnya dibahas pada putaran Pengaturan.
 
@@ -100,3 +100,8 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 
 - 46 tes mobile, 9 tes backend Karya, dan bundling Android lulus. Tes backend memakai database uji terpisah untuk memeriksa filter status, akses bukti, versi pengajuan, perbaikan, dan keputusan guru.
 - Pada emulator Android, filter Menunggu dan Perlu perbaikan, riwayat versi, pemilihan dan pembatalan foto, serta pilihan mempertahankan atau membuang isian berjalan dengan akun demo. Pengiriman dan penilaian karya diuji di database uji.
+
+## Validasi Materi belajar
+
+- 47 tes mobile dan bundling Android lulus. Tes modul mencakup hasil tersimpan, jawaban yang tetap ada saat berpindah bagian, pengulangan pengiriman setelah gangguan jaringan, dan hasil yang tampil setelah penyimpanan dikonfirmasi.
+- Pada emulator Android, siswa demo membuka materi tersimpan, melihat hasil terakhir, mengulang latihan hingga soal kedua, dan membuka formulir Karya dari Mini proyek dengan judul dan keterampilan terisi. Jawaban tetap ada setelah kembali ke latihan. Penyimpanan hasil baru diuji dengan respons API simulasi. Pemeriksaan emulator menggunakan materi demo yang sudah ada.

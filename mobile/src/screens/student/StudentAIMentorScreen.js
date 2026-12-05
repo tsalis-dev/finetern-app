@@ -5,12 +5,13 @@ import { useFocusEffect } from '@react-navigation/native';
 import api from '../../api/axiosClient';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import PrimaryButton from '../../components/common/PrimaryButton';
+import AppIcon from '../../components/common/AppIcon';
 import { learningStatuses } from '../../utils/learning';
 import { colors, spacing, borderRadius } from '../../utils/theme';
 
 export default function StudentAIMentorScreen({ navigation }) {
   const [data, setData] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [hasMore, setHasMore] = useState(false);
   const generation = useRef(0);
@@ -27,39 +28,48 @@ export default function StudentAIMentorScreen({ navigation }) {
   }, []);
   useFocusEffect(useCallback(() => { load(); return () => { generation.current++; }; }, [load]));
   return <SafeAreaView style={styles.safe}>
-    <ScreenHeader title="Materi belajar" subtitle="Lanjutkan materi untuk tujuan magangmu." onBack={() => navigation.goBack()} />
+    <ScreenHeader title="Materi belajar" onBack={() => navigation.goBack()} />
     <FlatList data={data?.items || []} keyExtractor={item => String(item.id)}
       refreshing={busy} onRefresh={() => load()} contentContainerStyle={styles.content}
       ListHeaderComponent={<View style={styles.header}>
         <View style={styles.card}>
-          <Text style={styles.title}>Mulai dari tujuan magangmu</Text>
-          <Text style={styles.body}>Buka lowongan, lihat keterampilan yang belum memenuhi kebutuhan, lalu pilih “Pelajari keterampilan ini”. Gemini akan menyiapkan materi singkat, mini proyek, dan tiga soal latihan.</Text>
-          <PrimaryButton title="Pilih lowongan untuk belajar" onPress={() => navigation.popTo('StudentRoot', { screen: 'Eksplorasi', params: { view: 'vacancies' } })} />
-          <Text style={styles.body}>Nilai kuis mencatat progres belajar. Kerjakan mini proyek dan ajukan bukti kepada guru untuk mendapatkan nilai keterampilan tervalidasi.</Text>
+          <Text accessibilityRole="header" style={styles.title}>Cari tujuan belajar</Text>
+          <Text style={styles.body}>Pilih lowongan, lalu buka keterampilan yang ingin kamu tingkatkan.</Text>
+          <PrimaryButton title="Cari lowongan" variant="outline"
+            onPress={() => navigation.popTo('StudentRoot', { screen: 'Eksplorasi', params: { view: 'vacancies' } })} />
+          {data ? <Text style={styles.caption}>{data.configuration.configured
+            ? `Sisa pembuatan materi ${data.remaining_requests} dari ${data.daily_limit} dalam 24 jam.`
+            : 'Materi baru sedang tidak tersedia. Kamu bisa membuka materi yang tersimpan.'}</Text> : null}
         </View>
-        {data ? <Text style={styles.body}>Sisa pembuatan baru {data.remaining_requests}/{data.daily_limit} dalam 24 jam. Modul tersimpan dapat dipelajari kembali.</Text> : null}
-        {data && !data.configuration.configured ? <Text style={styles.body}>Pembuatan materi baru belum tersedia. Kamu tetap dapat membuka modul yang sudah tersimpan.</Text> : null}
-        <Text style={styles.title}>Riwayat belajarmu</Text>
+        <Text accessibilityRole="header" style={styles.title}>Riwayat belajar</Text>
         {error ? <><Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text><PrimaryButton title="Coba lagi" variant="secondary" disabled={busy} onPress={() => load()} /></> : null}
       </View>}
-      ListEmptyComponent={<Text style={styles.body}>{busy ? 'Memuat riwayat belajar…' : error ? '' : 'Belum ada modul belajar. Pilih kebutuhan keterampilan dari rincian lowongan untuk memulai.'}</Text>}
-      renderItem={({ item }) => <Pressable accessibilityRole="button" style={styles.card} onPress={() => navigation.navigate('LearningModule', { id: item.id })}>
-        <Text style={styles.status}>{learningStatuses[item.generation_status]}</Text>
-        <Text style={styles.title}>{item.title}</Text><Text style={styles.body}>{item.nama_skill}</Text>
-        {item.source_context ? <Text style={styles.body}>Tujuan: {item.source_context.vacancy.title}</Text> : null}
-        {item.progress.attempt_count > 0 ? <Text style={styles.status}>Nilai latihan terbaik {item.progress.best_score}/100 · {item.progress.attempt_count} latihan</Text> : null}
-        <Text style={styles.status}>Buka materi dan progres →</Text>
+      ListEmptyComponent={error ? null : <Text style={styles.body}>{busy ? 'Memuat riwayat belajar…' : 'Materi yang kamu buat akan muncul di sini.'}</Text>}
+      renderItem={({ item }) => <Pressable accessibilityRole="button" style={styles.row}
+        onPress={() => navigation.navigate('LearningModule', { id: item.id })}>
+        <AppIcon name="book" size={20} />
+        <View style={styles.copy}>
+          <Text style={styles.status}>{learningStatuses[item.generation_status]}</Text>
+          <Text style={styles.itemTitle}>{item.title}</Text>
+          <Text style={styles.body}>{item.nama_skill}</Text>
+          {item.progress.attempt_count > 0 ? <Text style={styles.caption}>Nilai latihan terbaik {item.progress.best_score}/100</Text> : null}
+        </View>
+        <AppIcon name="next" size={17} color={colors.textMuted} />
       </Pressable>}
       ListFooterComponent={hasMore ? <PrimaryButton title="Muat berikutnya" onPress={() => load(data.items.length)} loading={busy} /> : null} />
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, gap: spacing.md },
+  content: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
   header: { gap: spacing.md },
-  card: { backgroundColor: colors.white, borderRadius: borderRadius.lg, padding: spacing.md, gap: spacing.sm },
+  card: { backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg, padding: spacing.md, gap: spacing.sm },
+  row: { flexDirection: 'row', gap: 12, paddingVertical: 14, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  copy: { flex: 1, gap: 4 },
+  itemTitle: { fontSize: 16, lineHeight: 23, fontWeight: '700', color: colors.textPrimary },
   title: { fontSize: 18, fontWeight: '600', color: colors.textPrimary },
   body: { color: colors.textSecondary, lineHeight: 22 },
   status: { color: colors.primary, fontWeight: '600', lineHeight: 22 },
+  caption: { color: colors.textMuted, fontSize: 13, lineHeight: 20 },
   error: { color: colors.error, lineHeight: 22 },
 });
