@@ -10,6 +10,7 @@ import PrimaryButton from './PrimaryButton';
 import VacancyBookmarkButton from './VacancyBookmarkButton';
 import CompanyAvatar from './CompanyAvatar';
 import { MatchBadge } from './MatchRing';
+import EmptyState from './EmptyState';
 import { SkeletonList } from './Skeleton';
 import { formatAllowance, formatDeadline, workModes, vacancyStatus } from '../../utils/recruitment';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -113,15 +114,15 @@ export default function VacancyListScreen({ navigation, own = false, embedded = 
         </>}
         {error ? <><Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text><PrimaryButton title="Coba lagi" variant="secondary" onPress={() => load()} disabled={busy} /></> : null}
       </View>}
-      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat lowongan" /> : <View style={styles.empty}>
-        <Text accessibilityLiveRegion="polite" style={styles.body}>
-          {own ? 'Belum ada lowongan. Terbitkan posisi magang pertamamu.'
-            : savedOnly ? 'Belum ada lowongan disimpan. Ketuk ikon simpan pada lowongan yang kamu minati.'
-              : query || hasFilter ? 'Tidak ada lowongan yang cocok dengan pencarian atau filter ini.' : 'Belum ada lowongan aktif.'}
-        </Text>
+      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat lowongan" /> : <EmptyState
+        kind={savedOnly ? 'saved' : 'vacancy'}
+        title={own ? 'Belum ada lowongan' : savedOnly ? 'Simpanan masih kosong' : query || hasFilter ? 'Lowongan tidak ditemukan' : 'Belum ada lowongan aktif'}
+        description={own ? 'Terbitkan posisi magang pertamamu untuk menjaring calon siswa SMK.'
+          : savedOnly ? 'Ketuk ikon simpan pada lowongan yang kamu minati agar mudah dibuka lagi.'
+            : query || hasFilter ? 'Tidak ada lowongan yang cocok dengan pencarian atau filter ini.' : 'Lowongan magang baru dari industri mitra akan tampil di sini.'}>
         {savedOnly ? <PrimaryButton title="Cari lowongan" variant="secondary" onPress={onBrowse} /> : null}
         {(query || hasFilter) ? <PrimaryButton title="Reset pencarian & filter" variant="secondary" onPress={() => { clearSearch(); clearFilters(); }} /> : null}
-      </View>}
+      </EmptyState>}
       renderItem={({ item }) => {
         const publication = savedOnly ? vacancyStatus({ ...item, matching: null }) : null;
         const status = ['closed', 'expired', 'full'].includes(publication?.kind) ? publication : vacancyStatus(item);

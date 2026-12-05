@@ -6,6 +6,7 @@ import api from '../../api/axiosClient';
 import AppIcon from '../../components/common/AppIcon';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
+import EmptyState from '../../components/common/EmptyState';
 import { SkeletonList } from '../../components/common/Skeleton';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -136,9 +137,9 @@ export default function ActivityScreen({ navigation }) {
           <PrimaryButton title="Muat ulang" variant="secondary" onPress={() => load()} disabled={Boolean(loading)} />
         </> : null}
       </View> : null}
-      ListEmptyComponent={error ? null : loading ? <SkeletonList count={4} lines={2} label="Memuat aktivitas" /> : <View style={styles.empty}>
-        <Text style={typography.bodyMedium}>Belum ada aktivitas.</Text>
-      </View>}
+      ListEmptyComponent={error ? null : loading ? <SkeletonList count={4} lines={2} label="Memuat aktivitas" /> : <EmptyState
+        kind="activity" title="Belum ada aktivitas"
+        description="Pembaruan penilaian karya, verifikasi akun, dan seleksi lamaran akan muncul di sini." />}
       renderItem={({ item }) => {
         const category = categories[item.source];
         const label = category.labels[item.action] || 'Pembaruan aktivitas';

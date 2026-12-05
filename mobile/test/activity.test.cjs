@@ -21,7 +21,7 @@ function fixture(code, component, api) {
   const context = {
     AbortController, AppState: appState, api,
     React: { createElement: (type, props, ...children) => ({ type, props, children }) },
-    ...Object.fromEntries(['FlatList', 'Pressable', 'Text', 'View', 'SafeAreaView', 'ScreenHeader', 'AppIcon', 'PrimaryButton', 'SkeletonList'].map(name => [name, name])),
+    ...Object.fromEntries(['FlatList', 'Pressable', 'Text', 'View', 'SafeAreaView', 'ScreenHeader', 'AppIcon', 'PrimaryButton', 'EmptyState', 'SkeletonList'].map(name => [name, name])),
     StyleSheet: { create: styles => styles },
     useCallback: fn => fn,
     useFocusEffect: fn => { focus = fn; },

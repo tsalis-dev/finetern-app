@@ -8,6 +8,7 @@ import SectionTabs from './SectionTabs';
 import PrimaryButton from './PrimaryButton';
 import AppIcon from './AppIcon';
 import SkillMeter from './SkillMeter';
+import EmptyState from './EmptyState';
 import { SkeletonList } from './Skeleton';
 import { portfolioStatuses } from '../../utils/portfolio';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -90,9 +91,10 @@ export default function PortfolioListScreen({ navigation, route, review = false 
           <PrimaryButton title="Coba lagi" variant="secondary" onPress={() => load()} disabled={busy} />
         </> : null}
       </View>}
-      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat karya" /> : <Text accessibilityLiveRegion="polite" style={styles.empty}>
-        {emptyMessage}
-      </Text>}
+      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat karya" /> : <EmptyState
+        kind={showSkills ? 'verification' : 'portfolio'}
+        title={showSkills ? 'Belum ada keterampilan tervalidasi' : review && status === 'pending' ? 'Antrean pemeriksaan kosong' : 'Belum ada karya'}
+        description={emptyMessage} />}
       renderItem={({ item }) => showSkills ? <View style={styles.skillCard}>
         <SkillMeter name={item.nama_skill} score={item.proficiency}
           subtitle={`${item.evidence_count} karya disetujui`} />
