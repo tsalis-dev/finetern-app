@@ -10,9 +10,12 @@ for (const router of [vacancyRouter,applicationRouter]) router.use(verifyToken,(
 
 vacancyRouter.get('/skills',async (req,res)=>respond(res,await jobs.skills(req.user)));
 vacancyRouter.get('/mine',async (req,res)=>respond(res,await jobs.mine(req.user,req.query)));
+vacancyRouter.get('/saved',async (req,res)=>respond(res,await jobs.catalog(req.user,req.query,true)));
 vacancyRouter.get('/',async (req,res)=>respond(res,await jobs.catalog(req.user,req.query)));
 vacancyRouter.post('/',objectBody,async (req,res)=>respond(res,await jobs.save(req.user.id,null,req.body),'Lowongan diterbitkan.',201));
 vacancyRouter.get('/:id',async (req,res)=>respond(res,await jobs.detail(req.user,v.id(req.params.id))));
+vacancyRouter.put('/:id/bookmark',async (req,res)=>respond(res,await jobs.setBookmark(req.user,v.id(req.params.id),true)));
+vacancyRouter.delete('/:id/bookmark',async (req,res)=>respond(res,await jobs.setBookmark(req.user,v.id(req.params.id),false)));
 vacancyRouter.patch('/:id',objectBody,async (req,res)=>respond(res,await jobs.save(req.user.id,v.id(req.params.id),req.body),'Lowongan diperbarui.'));
 vacancyRouter.patch('/:id/activity',objectBody,async (req,res)=>respond(res,await jobs.activity(req.user.id,v.id(req.params.id),req.body),'Status lowongan diperbarui.'));
 vacancyRouter.post('/:id/apply',objectBody,async (req,res)=>respond(res,await applications.apply(req.user.id,v.id(req.params.id),req.body),'Lamaran tercatat.',201));

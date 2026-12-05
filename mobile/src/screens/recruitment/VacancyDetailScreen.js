@@ -2,10 +2,12 @@ import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../../api/axiosClient';
+import { settleVacancyBookmarks, writeVacancyBookmark } from '../../api/vacancyBookmarks';
 import { useAuthStore } from '../../store/useAuthStore';
 import FormScreen from '../../components/common/FormScreen';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
+import VacancyBookmarkButton from '../../components/common/VacancyBookmarkButton';
 import { applicationPayload, firstSkillGap, formatAllowance, formatDeadline, vacancyStatus, workModes } from '../../utils/recruitment';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -22,6 +24,7 @@ export default function VacancyDetailScreen({ route, navigation }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [savingBookmark, setSavingBookmark] = useState(false);
   const [error, setError] = useState('');
   const [needsRefresh, setNeedsRefresh] = useState(false);
   const [showApplication, setShowApplication] = useState(false);
@@ -37,6 +40,8 @@ export default function VacancyDetailScreen({ route, navigation }) {
     setConsent(false);
     setShowApplication(false);
     try {
+      if (role === 'siswa') await settleVacancyBookmarks();
+      if (current !== generation.current) return;
       const result = await api.get('/vacancies/' + id);
       if (current !== generation.current) return;
       setData(result.data);
@@ -46,7 +51,7 @@ export default function VacancyDetailScreen({ route, navigation }) {
     } finally {
       if (current === generation.current) setLoading(false);
     }
-  }, [id]);
+  }, [id, role]);
   useFocusEffect(useCallback(() => {
     load();
     return () => { generation.current++; };
@@ -78,6 +83,15 @@ export default function VacancyDetailScreen({ route, navigation }) {
   const gap = status?.kind === 'skills' ? firstSkillGap(requirements) : null;
   const canStudy = matching?.valid && ['ready', 'skills', 'full'].includes(status?.kind);
   const disabled = busy || loading || needsRefresh;
+  const bookmark = () => run(async () => {
+    setSavingBookmark(true);
+    try {
+      const bookmarked = await writeVacancyBookmark(id, !data.bookmarked);
+      setData(current => ({ ...current, bookmarked }));
+    } finally {
+      setSavingBookmark(false);
+    }
+  });
   const learn = skillId => navigation.navigate('LearningTarget', { vacancyId: id, skillId });
   const apply = () => {
     if (status?.kind !== 'ready' || disabled || !consent) return;
@@ -102,7 +116,9 @@ export default function VacancyDetailScreen({ route, navigation }) {
     ]);
 
   return <FormScreen title={data?.title || 'Rincian lowongan'} subtitle={data?.nama_industri}
-    onBack={() => navigation.goBack()} backDisabled={busy}>
+    onBack={() => navigation.goBack()} backDisabled={busy}
+    headerAction={data && role === 'siswa' ? <VacancyBookmarkButton title={data.title} bookmarked={data.bookmarked ?? false}
+      busy={savingBookmark} disabled={busy || loading || needsRefresh} onPress={bookmark} showLabel /> : undefined}>
     {!data && loading ? <ActivityIndicator accessibilityLabel="Memuat rincian lowongan" color={colors.primary} /> : null}
     {error ? <View style={styles.section}>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>

@@ -69,17 +69,34 @@ async function skills(user) {
   const [rows] = await pool.query('SELECT id,nama_skill,kategori FROM skills ORDER BY kategori,nama_skill');
   return rows;
 }
-async function catalog(user, query) {
+async function catalog(user, query, savedOnly = false) {
   requireAccess(user,'siswa');
-  const offset = page(query), search = v.text(query.q || '', 'Pencarian', 100, false) || '';
-  const [rows] = await pool.execute(`SELECT ${fields},(SELECT a.id FROM applications a WHERE a.siswa_id=? AND a.lowongan_id=v.id LIMIT 1) AS application_id
-    ${joins} WHERE v.revision_number>0 AND v.status_aktif=1 AND v.tenggat_waktu>=?
-      AND i.is_active=1 AND u.is_active=1 AND iv.status='approved'
-      AND (v.title LIKE ? OR v.lokasi LIKE ? OR i.nama_industri LIKE ?)
-    ORDER BY v.created_at DESC,v.id DESC LIMIT 20 OFFSET ${offset}`, [user.profileId,todayJakarta(),`%${search}%`,`%${search}%`,`%${search}%`]);
+  const offset = page(query);
+  const search = savedOnly ? null : `%${v.text(query.q || '', 'Pencarian', 100, false) || ''}%`;
+  const filter = savedOnly ? 'b.id IS NOT NULL'
+    : `v.status_aktif=1 AND v.tenggat_waktu>=? AND (v.title LIKE ? OR v.lokasi LIKE ? OR i.nama_industri LIKE ?)`;
+  const order = savedOnly ? 'b.id DESC' : 'v.created_at DESC,v.id DESC';
+  const params = [user.profileId, user.profileId];
+  if (!savedOnly) params.push(todayJakarta(), search, search, search);
+  const [rows] = await pool.execute(`SELECT ${fields},b.id IS NOT NULL AS bookmarked,
+    (SELECT a.id FROM applications a WHERE a.siswa_id=? AND a.lowongan_id=v.id LIMIT 1) AS application_id
+    ${joins} LEFT JOIN vacancy_bookmarks b ON b.lowongan_id=v.id AND b.siswa_id=?
+    WHERE v.revision_number>0 AND i.is_active=1 AND u.is_active=1 AND iv.status='approved' AND ${filter}
+    ORDER BY ${order} LIMIT 20 OFFSET ${offset}`, params);
   const scores = await studentSkills(user);
-  const items = (await attachRequirements(rows)).map(({ row, requirements: req }) => ({ ...dto(row), requirements: req, matching: eligibility(row,calculateMatch(req,scores),row.application_id) }));
+  const items = (await attachRequirements(rows)).map(({ row, requirements: req }) => ({ ...dto(row), bookmarked: Boolean(row.bookmarked), requirements: req, matching: eligibility(row,calculateMatch(req,scores),row.application_id) }));
   return { items };
+}
+async function setBookmark(user, id, bookmarked) {
+  requireAccess(user,'siswa');
+  if (bookmarked) {
+    const row = await getVacancy(id);
+    if (row.revision_number === 0 || !companyAvailable(row)) throw v.problem(404,'Lowongan tidak tersedia.');
+    await pool.execute(`INSERT INTO vacancy_bookmarks (siswa_id,lowongan_id) VALUES (?,?) ON DUPLICATE KEY UPDATE id=id`, [user.profileId,id]);
+  } else {
+    await pool.execute('DELETE FROM vacancy_bookmarks WHERE siswa_id=? AND lowongan_id=?', [user.profileId,id]);
+  }
+  return { bookmarked };
 }
 async function mine(user, query) {
   requireAccess(user,'industri');
@@ -99,8 +116,9 @@ async function detail(user, id) {
   }
   requireAccess(user,'siswa');
   if (row.revision_number === 0 || !companyAvailable(row)) throw v.problem(404,'Lowongan tidak tersedia.');
-  const [[application]] = await pool.execute('SELECT id FROM applications WHERE lowongan_id=? AND siswa_id=?',[id,user.profileId]);
-  return { ...dto(row), requirements:req, matching:eligibility(row,calculateMatch(req,await studentSkills(user)),application?.id) };
+  const [[personal]] = await pool.execute(`SELECT (SELECT id FROM applications WHERE lowongan_id=? AND siswa_id=?) AS application_id,
+    EXISTS(SELECT 1 FROM vacancy_bookmarks WHERE lowongan_id=? AND siswa_id=?) AS bookmarked`, [id,user.profileId,id,user.profileId]);
+  return { ...dto(row), bookmarked:Boolean(personal.bookmarked), requirements:req, matching:eligibility(row,calculateMatch(req,await studentSkills(user)),personal.application_id) };
 }
 async function save(userId, id, body) {
   const title = v.text(body.title,'Judul lowongan'), description = v.text(body.deskripsi,'Deskripsi lowongan',5000);
@@ -152,4 +170,4 @@ async function activity(userId,id,body) {
   });
 }
 
-module.exports = { requireAccess,page,version,todayJakarta,getVacancy,requirements,dto,eligibility,skills,catalog,mine,detail,save,activity };
+module.exports = { requireAccess,page,version,todayJakarta,getVacancy,requirements,dto,eligibility,skills,catalog,mine,detail,save,activity,setBookmark };

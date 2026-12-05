@@ -82,7 +82,7 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
       assert.equal(job.revision_number,0); assert.equal(application.revision_number,0);
       await assert.rejects(db.query(migration),{ code:'ER_DUP_ENTRY' });
     });
-    for (const version of ['004_adaptive_learning', '005_student_profile', '006_activity_reads', '007_account_settings']) {
+    for (const version of ['004_adaptive_learning', '005_student_profile', '006_activity_reads', '007_account_settings', '008_vacancy_bookmarks']) {
       await db.query(await fs.readFile(path.join(__dirname, '../../database/migrations', version + '.sql'), 'utf8'));
     }
     Object.assign(process.env,{ DB_NAME:database,DB_HOST:host,DB_PORT:String(config.port),DB_USER:config.user,DB_PASS:config.password,
@@ -100,6 +100,7 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
       requirements:[{skillId:1,importance:'wajib',weight:60,minProficiency:70},{skillId:2,importance:'nilai_tambah',weight:40,minProficiency:80}] };
     let job,jobVersion,applicationA,applicationB;
     const getJob=(credential=tokens.company)=>call('/vacancies/'+job,'GET',null,credential);
+    const bookmark=(id,method,credential=tokens.a)=>call(`/vacancies/${id}/bookmark`,method,null,credential);
     const apply=(credential=tokens.a,extra={})=>call('/vacancies/'+job+'/apply','POST',{version:jobVersion,shareConsent:true,...extra},credential);
     const review=(id,version,status='accepted',credential=tokens.company)=>call('/applications/'+id+'/review','POST',{ version,status,note:'Hasil seleksi sudah dicatat untuk pelamar.' },credential);
     const feed = async (credential, suffix = '') => {
@@ -140,6 +141,32 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
       assert.equal((await apply(tokens.a,{shareConsent:false})).status,400);
       assert.equal((await apply(tokens.a,{shareConsent:'true'})).status,400);
       assert.equal((await apply(tokens.a,{version:1})).status,409);
+    });
+    await t.test('only verified students can save vacancies privately and repeat a save safely', async () => {
+      assert.equal((await bookmark(job, 'PUT', null)).status, 401);
+      for (const credential of [tokens.pending, tokens.teacher, tokens.company]) {
+        assert.equal((await bookmark(job, 'PUT', credential)).status, 403);
+        assert.equal((await bookmark(job, 'DELETE', credential)).status, 403);
+        assert.equal((await call('/vacancies/saved', 'GET', null, credential)).status, 403);
+      }
+      assert.equal((await bookmark(1, 'PUT')).status, 404);
+      assert.equal((await getJob(tokens.a)).data.bookmarked, false);
+      const recruitingState = async () => Promise.all([call('/applications/mine'), feed(tokens.teacher), feed(tokens.company)]);
+      const before = await recruitingState();
+      const saved = await Promise.all([bookmark(job, 'PUT'), bookmark(job, 'PUT')]);
+      assert.deepEqual(saved.map(result => [result.status, result.data.bookmarked]), [[200, true], [200, true]]);
+      const list = (await call('/vacancies/saved')).data.items;
+      assert.deepEqual(list.map(item => item.id), [job]);
+      assert.deepEqual((await call('/vacancies/saved?offset=1')).data.items, []);
+      assert.equal(list[0].bookmarked, true);
+      assert.equal((await call('/vacancies')).data.items[0].bookmarked, true);
+      assert.equal((await getJob(tokens.a)).data.bookmarked, true);
+      assert.equal((await getJob(tokens.b)).data.bookmarked, false);
+      assert.equal((await getJob()).data.bookmarked, undefined);
+      assert.deepEqual((await call('/vacancies/saved', 'GET', null, tokens.b)).data.items, []);
+      assert.equal((await bookmark(job, 'DELETE', tokens.b)).data.bookmarked, false);
+      assert.equal((await getJob(tokens.a)).data.bookmarked, true);
+      assert.deepEqual(await recruitingState(), before);
     });
     await t.test('application is atomic and shares only best relevant approved projects after consent',async()=>{
       const responses=await Promise.all([apply(tokens.a,{match_rate:100,siswa_id:studentB.id}),apply()]);
@@ -220,9 +247,19 @@ test('recruitment migration, matching, consent, selection and quota concurrency'
       assert.equal((await apply(tokens.a)).status,409);
       assert.equal((await call('/vacancies')).data.items.length,0);
       assert.equal((await getJob(tokens.a)).data.matching.can_apply,false);
+      const [saved] = (await call('/vacancies/saved')).data.items;
+      assert.equal(saved.id, job);
+      assert.equal(saved.status_aktif, false);
       const newJob=await call('/vacancies','POST',data,tokens.company);
+      assert.equal((await bookmark(newJob.data.id, 'PUT')).status, 200);
       await db.execute("UPDATE internship_vacancies SET tenggat_waktu='2000-01-01' WHERE id=?",[newJob.data.id]);
       assert.equal((await call('/vacancies/'+newJob.data.id+'/apply','POST',{version:1,shareConsent:true})).status,409);
+      const [expired] = (await call('/vacancies/saved')).data.items;
+      assert.equal(expired.id, newJob.data.id);
+      assert.equal(expired.tenggat_waktu, '2000-01-01');
+      assert.equal(expired.matching.can_apply, false);
+      for (const id of [job, newJob.data.id, job]) assert.equal((await bookmark(id, 'DELETE')).data.bookmarked, false);
+      assert.deepEqual((await call('/vacancies/saved')).data.items, []);
     });
     await t.test('acceptance cannot oversubscribe quota and withdrawal immediately revokes proof access',async()=>{
       const decisions=await Promise.all([review(applicationA,1),review(applicationB,1)]);

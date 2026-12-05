@@ -47,6 +47,13 @@ const roleTopics = {
       action: { label: 'Buka Magang', returnToRoot: true, destination: ['StudentRoot', { screen: 'Eksplorasi', params: { view: 'vacancies' } }] },
     },
     {
+      id: 'saved-vacancies',
+      question: 'Di mana saya bisa melihat lowongan yang saya simpan?',
+      keywords: 'bookmark penanda favorit daftar hapus arsip',
+      answer: 'Ketuk ikon simpan pada daftar atau rincian lowongan, lalu buka Magang dan pilih Disimpan. Ketuk kembali ikon yang terisi untuk menghapus simpanan. Lowongan yang sudah ditutup atau melewati tenggat tetap bisa dilihat di sana.',
+      action: { label: 'Buka lowongan disimpan', returnToRoot: true, destination: ['StudentRoot', { screen: 'Eksplorasi', params: { view: 'saved' } }] },
+    },
+    {
       id: 'work-revision',
       question: 'Bagaimana cara memperbaiki karya setelah mendapat catatan guru?',
       keywords: 'revisi ditolak penilaian portofolio bukti unggah pengajuan ulang',

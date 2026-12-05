@@ -12,7 +12,7 @@ const screen = transformSync(
 ).code;
 const helpers = ['utils/recruitment.js', 'utils/theme.js'].map(file => read(file).replace(/^export /gm, '')).join('\n');
 
-function fixture(vacancy) {
+function fixture(vacancy, role = 'siswa', writeBookmark = async (id, bookmarked) => bookmarked) {
   const slots = [];
   const alerts = [], sends = [], destinations = [];
   let index, focus;
@@ -20,10 +20,12 @@ function fixture(vacancy) {
   const context = {
     React: { createElement: (type, props, ...children) => ({ type, props, children }), Fragment: 'fragment' },
     Text: 'Text', View: 'View', Pressable: 'Pressable', ActivityIndicator: 'ActivityIndicator',
-    FormScreen: 'FormScreen', PrimaryButton: 'PrimaryButton', AppIcon: 'AppIcon',
+    FormScreen: 'FormScreen', PrimaryButton: 'PrimaryButton', AppIcon: 'AppIcon', VacancyBookmarkButton: 'VacancyBookmarkButton',
     StyleSheet: { create: styles => styles },
     Alert: { alert: (...args) => alerts.push(args) },
-    useAuthStore: select => select({ role: 'siswa' }),
+    useAuthStore: select => select({ role }),
+    settleVacancyBookmarks: async () => {},
+    writeVacancyBookmark: writeBookmark,
     useCallback: callback => callback,
     useFocusEffect: callback => { focus = callback; },
     useState: initial => {
@@ -48,11 +50,38 @@ function fixture(vacancy) {
     return flatten(render({ route: { params: { id: 42 } }, navigation }));
   };
   const button = title => nodes().find(node => node.type === 'PrimaryButton' && node.props.title === title)?.props;
+  const bookmark = () => nodes().find(node => node.type === 'FormScreen')?.props.headerAction?.props;
   const checkbox = () => nodes().find(node => node.props?.accessibilityRole === 'checkbox')?.props;
   nodes();
   focus();
-  return { button, checkbox, alerts, sends, destinations };
+  return { button, bookmark, checkbox, alerts, sends, destinations };
 }
+
+test('bookmarking a vacancy from details waits for the server and leaves applications untouched', async () => {
+  const writes = [];
+  const vacancy = { title: 'Intern', bookmarked: false, status_aktif: true };
+  let finish;
+  const ui = fixture(vacancy, 'siswa', (id, marked) => {
+    writes.push([id, marked]);
+    return new Promise(resolve => { finish = resolve; });
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  const saving = ui.bookmark().onPress();
+  assert.equal(ui.bookmark().busy, true);
+  assert.equal(ui.bookmark().bookmarked, false);
+  finish(true);
+  await saving;
+  assert.equal(ui.bookmark().bookmarked, true);
+  const removing = ui.bookmark().onPress();
+  finish(false);
+  await removing;
+  assert.equal(ui.bookmark().bookmarked, false);
+  assert.deepEqual(writes, [[42, true], [42, false]]);
+  assert.deepEqual(ui.sends, []);
+  const industry = fixture(vacancy, 'industri');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(industry.bookmark(), undefined);
+});
 
 test('an eligible student sends only after opening the form, opting in and confirming', async () => {
   const tomorrow = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);

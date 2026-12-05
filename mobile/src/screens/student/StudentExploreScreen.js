@@ -11,11 +11,12 @@ export default function StudentExploreScreen({ navigation, route }) {
   const view = route.params?.view || 'vacancies';
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScreenHeader title="Magang" />
-    <SectionTabs choices={[['vacancies', 'Cari lowongan'], ['applications', 'Lamaran saya']]}
+    <SectionTabs choices={[['vacancies', 'Cari lowongan'], ['saved', 'Disimpan'], ['applications', 'Lamaran saya']]}
       value={view} onChange={next => navigation.setParams({ view: next })} />
     <View style={styles.safe}>{view === 'applications'
       ? <ApplicationListScreen navigation={navigation} route={route} embedded />
-      : <VacancyListScreen navigation={navigation} embedded />}
+      : <VacancyListScreen key={view} navigation={navigation} embedded savedOnly={view === 'saved'}
+        onBrowse={() => navigation.setParams({ view: 'vacancies' })} />}
     </View>
   </SafeAreaView>;
 }

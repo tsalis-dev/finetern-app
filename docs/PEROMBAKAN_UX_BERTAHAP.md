@@ -1,6 +1,6 @@
 # Perombakan UI/UX bertahap Finetern
 
-Diperbarui 5 Desember 2026. Putaran terbaru menambahkan Pusat Bantuan untuk siswa, guru, dan industri. Tahap 6 menunggu perintah eksplisit pemilik.
+Diperbarui 5 Desember 2026. Putaran terbaru menambahkan Simpan lowongan untuk siswa. Tahap 6 menunggu perintah eksplisit pemilik.
 
 ## Dasar riset dan cara mengadaptasi
 
@@ -144,3 +144,9 @@ Setiap putaran: baca alur/kode → tulis tujuan dan kondisi halaman → implemen
 - Topik mengikuti peran siswa, guru, atau industri. Pintasan membuka layar yang sudah tersedia, termasuk Magang, antrean karya, dan Pelamar. Akun yang sedang diperiksa dapat memakai pintasan terkait akun, seperti Status verifikasi dan Aktivitas.
 - 61 tes mobile dan bundling Android lulus. Di emulator, Bantuan masuk tampil sebelum login. Pencarian siswa menemukan topik kecocokan dan membuka tab Magang. Pintasan guru membuka antrean Bukti karya dengan filter Menunggu, sedangkan pintasan industri membuka tab Pelamar.
 - Di emulator, akun yang menunggu bisa membaca jawaban tanpa pintasan ke alur yang masih terkunci. Tombol Hapus pencarian memulihkan daftar setelah hasil kosong dan pintasan verifikasi kembali ke halaman Status verifikasi.
+
+## Simpan lowongan
+
+- Siswa dapat menyimpan atau menghapus simpanan dari daftar lowongan dan halaman rincian. Magang → Disimpan menampilkan simpanan terbaru lebih dulu. Tab ini mengikuti status lowongan yang diperbarui oleh industri, termasuk penutupan dan tenggat.
+- `GET /vacancies/saved` menampilkan simpanan akun siswa yang aktif dan terverifikasi. `PUT` dan `DELETE /vacancies/:id/bookmark` menyimpan atau menghapus penanda pribadi. Tindakan ini berada di luar alur melamar dan persetujuan berbagi profil.
+- 63 tes mobile, 59 tes backend, dan bundling Android lulus. Pada API demo schema v9, penyimpanan tetap terbaca setelah login ulang dan penanda pengujian sudah dihapus. Emulator menampilkan tab dan ikon simpan. Expo yang sedang berjalan masih terhubung ke backend lama, sehingga penyimpanan diuji melalui API demo terpisah dan tes komponen.
