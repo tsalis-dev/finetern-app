@@ -14,7 +14,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.domain-finetern-anda.example/api"
+        "EXPO_PUBLIC_API_URL": "https://finetern-app-705b1.containers.snapdeploy.app/api"
       }
     },
     "production": {
@@ -23,7 +23,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.domain-finetern-anda.example/api"
+        "EXPO_PUBLIC_API_URL": "https://finetern-app-705b1.containers.snapdeploy.app/api"
       }
     }
   }

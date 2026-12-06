@@ -32,6 +32,12 @@
       "expo-secure-store",
       "expo-sharing",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "419706f0-cb0b-4c65-959c-edd0cdb59702"
+      }
+    },
+    "owner": "abayjpeg"
   }
 }
