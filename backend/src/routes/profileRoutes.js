@@ -3,6 +3,8 @@ const multer = require('multer');
 const { verifyToken } = require('../middlewares/authMiddleware');
 const { profile } = require('../controllers/authController');
 const service = require('../services/studentProfileService');
+const accountService = require('../services/accountProfileService');
+const { objectBody } = require('./authRoutes');
 const { problem } = require('../utils/validation');
 
 const router = express.Router();
@@ -33,6 +35,14 @@ router.get('/me/photo/:revision', async (req, res) => {
   const mime = photo.extension === 'png' ? 'image/png' : 'image/jpeg';
   const data = 'data:' + mime + ';base64,' + photo.buffer.toString('base64');
   res.json({ success: true, message: 'Foto profil.', data });
+});
+router.patch('/account', objectBody, async (req, res) => {
+  const data = await accountService.updateAccount(req.user, req.body);
+  res.json({ success: true, message: 'Perubahan profil tersimpan.', data });
+});
+router.get('/school-summary', async (req, res) => {
+  const data = await accountService.schoolSummary(req.user);
+  res.json({ success: true, message: 'Ringkasan sekolah.', data });
 });
 
 module.exports = router;

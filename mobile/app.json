@@ -5,12 +5,18 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF8F5"
+    },
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.finetern.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#842D3E",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -24,7 +30,14 @@
     "plugins": [
       "expo-asset",
       "expo-secure-store",
-      "expo-sharing"
-    ]
+      "expo-sharing",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "419706f0-cb0b-4c65-959c-edd0cdb59702"
+      }
+    },
+    "owner": "abayjpeg"
   }
 }

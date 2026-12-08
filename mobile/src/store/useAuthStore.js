@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import api, { setUnauthorizedHandler } from '../api/axiosClient';
 import { getToken, saveToken, clearToken } from './sessionStorage';
 import { clearProofCache } from '../utils/portfolioEvidence';
+import { clearLearningCache } from '../utils/learningCache';
 
 let profileWriteVersion = 0;
 
@@ -48,15 +49,32 @@ export const useAuthStore = create((set, get) => ({
   saveStudentProfile: async form => {
     const token = get().token;
     if (!token) throw new Error('Sesi berakhir. Masuk kembali untuk mengubah profil.');
-    const response = await api.patch('/profile/me', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    const response = await api.patch('/profile/me', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
     if (get().token !== token) return;
     profileWriteVersion++;
     set({ user: response.data, sessionError: null });
     return response.data;
   },
+  saveAccountProfile: async values => {
+    const token = get().token;
+    if (!token) throw new Error('Sesi berakhir. Masuk kembali untuk mengubah profil.');
+    const response = await api.patch('/profile/account', values);
+    if (get().token !== token) return;
+    profileWriteVersion++;
+    set({ user: response.data, sessionError: null });
+    return response.data;
+  },
+  changePassword: async values => {
+    const token = get().token;
+    if (!token) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+    await api.patch('/settings/password', values);
+    if (get().token !== token) return false;
+    await get().logout();
+    return true;
+  },
   logout: async () => {
     set({ user: null, token: null, role: null, isAuthenticated: false, sessionError: null, logoutPending: true });
-    try { await clearToken(); await clearProofCache(); set({ logoutPending: false }); }
+    try { await clearToken(); await clearProofCache(); await clearLearningCache(); set({ logoutPending: false }); }
     catch {
       const message = 'Sesi atau berkas sementara di perangkat belum dapat dihapus. Coba keluar kembali.';
       set({ sessionError: message });

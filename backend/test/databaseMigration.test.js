@@ -41,7 +41,7 @@ async function fingerprint(connection, database) {
   return JSON.parse(JSON.stringify({ columns, relations, indexes }));
 }
 
-test('schema v6 and non-destructive migrations on isolated MySQL databases', async (t) => {
+test('schema v9 and non-destructive migrations on isolated MySQL databases', async (t) => {
   const host = process.env.TEST_DB_HOST || process.env.DB_HOST || 'localhost';
   assert.ok(['localhost', '127.0.0.1', '::1'].includes(host), 'Database tests require local MySQL.');
   const connection = await mysql.createConnection({
@@ -75,8 +75,10 @@ test('schema v6 and non-destructive migrations on isolated MySQL databases', asy
         (SELECT COUNT(*) FROM verification_requests WHERE status='pending') AS pending,
         (SELECT COUNT(*) FROM verification_events) AS events`);
       assert.deepEqual({ ...counts }, { users: 7, teachers: 2, memberships: 2, pending: 8, events: 8 });
-      const [[marker]] = await connection.query('SELECT status FROM schema_migrations');
+      const [[marker]] = await connection.query("SELECT status FROM schema_migrations WHERE version='008_vacancy_bookmarks'");
       assert.equal(marker.status, 'applied');
+      const [[bookmarks]] = await connection.query('SELECT COUNT(*) AS total FROM vacancy_bookmarks');
+      assert.equal(bookmarks.total, 0);
     });
 
     await t.test('seed re-run preserves a review decision and does not duplicate history', async () => {
@@ -153,6 +155,9 @@ test('schema v6 and non-destructive migrations on isolated MySQL databases', asy
       await connection.query(read(path.join(databaseDir, 'migrations/003_recruitment_matching.sql')));
       await connection.query(read(path.join(databaseDir, 'migrations/004_adaptive_learning.sql')));
       await connection.query(read(path.join(databaseDir, 'migrations/005_student_profile.sql')));
+      await connection.query(read(path.join(databaseDir, 'migrations/006_activity_reads.sql')));
+      await connection.query(read(path.join(databaseDir, 'migrations/007_account_settings.sql')));
+      await connection.query(read(path.join(databaseDir, 'migrations/008_vacancy_bookmarks.sql')));
       assert.deepEqual(await fingerprint(connection, migrated), await fingerprint(connection, fresh));
     });
 

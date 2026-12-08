@@ -47,3 +47,23 @@ test('adaptive background fills the canvas and agrees with the configured brand 
   const expected = Buffer.from(config.android.adaptiveIcon.backgroundColor.slice(1) + 'ff', 'hex');
   for (let index = 0; index < png.data.length; index += 4) assert.ok(png.data.subarray(index, index + 4).equals(expected));
 });
+
+test('splash screen uses the burgundy Finetern mark on ivory background and Android defines versionCode', () => {
+  assert.equal(config.splash.backgroundColor, '#FAF8F5');
+  assert.equal(config.splash.resizeMode, 'contain');
+  assert.ok(Number.isInteger(config.android.versionCode) && config.android.versionCode >= 1);
+  const png = decode(config.splash.image);
+  assert.equal(png.width, 1024);
+  assert.equal(png.height, 1024);
+  assert.equal(png.data[3], 0, 'Splash mark corners must remain transparent.');
+  let visible = 0;
+  for (let y = 0; y < png.height; y++) for (let x = 0; x < png.width; x++) {
+    const index = (y * png.width + x) * 4;
+    if (png.data[index + 3] === 0) continue;
+    visible++;
+    assert.equal(png.data[index], 0x84);
+    assert.equal(png.data[index + 1], 0x2d);
+    assert.equal(png.data[index + 2], 0x3e);
+  }
+  assert.ok(visible > 50000, 'Splash icon must contain the Finetern mark.');
+});

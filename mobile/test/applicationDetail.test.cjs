@@ -107,6 +107,8 @@ function renderScreen({role='siswa',changes={}}={}) {
     useApplicationDetail:()=>({data,busy:false,error:'',message:'',receipt:null,run:()=>{},refresh:()=>{},mutate:(...args)=>{mutations.push(args);}}),
     Alert:{alert:(...args)=>alerts.push(args)},StyleSheet:{create:value=>value,hairlineWidth:1},
     Text:'Text',View:'View',Pressable:'Pressable',FormScreen:'FormScreen',CustomInput:'CustomInput',PrimaryButton:'PrimaryButton',AppIcon:'AppIcon',
+    ApplicationStepper:'ApplicationStepper',SkillMeter:'SkillMeter',
+    showToast:()=>{},
     applicationStatuses:{pending:'Menunggu seleksi',reviewed:'Dalam proses',accepted:'Diterima',rejected:'Ditolak',withdrawn:'Ditarik'},
     selectionPayload:(status,note,version)=>({status,note,version}),
   };
@@ -163,4 +165,36 @@ test('withdrawn applications retain the withdrawal note in history without repea
     const notes=nodes.filter(node=>node.type==='Text'&&node.props.children?.[0]==='Lamaran ditarik oleh siswa.');
     assert.equal(notes.length,1,'The note remains available once, including records missing their event.');
   }
+});
+
+test('ApplicationStepper maps all five lifecycle statuses to clear visual steps and renders in ApplicationDetailScreen',()=>{
+  const babel=require('@babel/core');
+  const stepperSource=fs.readFileSync(path.join(__dirname,'../src/components/common/ApplicationStepper.js'),'utf8')
+    .replace(/^import .*;\r?\n/gm,'').replace(/^export default /gm,'').replace(/^export /gm,'');
+  const theme=fs.readFileSync(path.join(__dirname,'../src/utils/theme.js'),'utf8').replace(/^export /gm,'');
+  const transformed=babel.transformSync(stepperSource,{configFile:false,babelrc:false,plugins:[require.resolve('@babel/plugin-transform-react-jsx')]}).code;
+  const ctx={
+    React:{createElement:(type,props,...children)=>({type,props:{...props,children}}),Fragment:'Fragment'},
+    StyleSheet:{create:v=>v},Text:'Text',View:'View',AppIcon:'AppIcon',
+  };
+  vm.runInNewContext(`${theme}\n${transformed}\nthis.getApplicationSteps=getApplicationSteps;`,ctx);
+
+  assert.deepEqual(structuredClone(ctx.getApplicationSteps('pending').steps.map(s=>s.state)),['current','upcoming','upcoming']);
+  assert.deepEqual(structuredClone(ctx.getApplicationSteps('reviewed').steps.map(s=>s.state)),['done','current','upcoming']);
+  assert.deepEqual(structuredClone(ctx.getApplicationSteps('accepted').steps.map(s=>[s.label,s.state,s.tone])),[
+    ['Terkirim','done','success'],['Diproses','done','success'],['Diterima','current','success'],
+  ]);
+  assert.deepEqual(structuredClone(ctx.getApplicationSteps('rejected').steps.map(s=>[s.label,s.state,s.tone])),[
+    ['Terkirim','done','danger'],['Diproses','done','danger'],['Ditolak','current','danger'],
+  ]);
+  assert.deepEqual(structuredClone(ctx.getApplicationSteps('withdrawn').steps.map(s=>[s.label,s.state])),[
+    ['Terkirim','done'],['Ditarik','current'],
+  ]);
+
+  const {nodes}=renderScreen({role:'industri',changes:{
+    status_lamaran:'reviewed',
+    matching:{requirements:[{skill_id:1,nama_skill:'React Native',importance:'wajib',current_proficiency:85,min_proficiency:70}]},
+  }});
+  assert.equal(nodes.some(node=>node.type==='ApplicationStepper'&&node.props.status==='reviewed'),true);
+  assert.equal(nodes.some(node=>node.type==='SkillMeter'&&node.props.name==='React Native'&&node.props.score===85&&node.props.target===70),true);
 });

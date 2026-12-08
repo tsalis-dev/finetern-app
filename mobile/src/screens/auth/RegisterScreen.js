@@ -33,7 +33,7 @@ export default function RegisterScreen({ route, navigation }) {
     <View style={styles.fields}>
       {kind === 'siswa' || kind === 'guru' ? <SchoolPicker value={school} onChange={setSchool} /> : null}
       {kind === 'school' ? <Text style={typography.bodyMedium}>Perwakilan sekolah membuat akun guru pribadi. Admin Finetern memeriksa institusi dan menunjuk perwakilan yang sah sebagai koordinator.</Text> : null}
-      {fields.map(([key, label]) => <CustomInput key={key} label={label} value={values[key] || ''} onChangeText={value => setValues(current => ({ ...current, [key]: value }))} secureTextEntry={key.startsWith('password')} keyboardType={key === 'email' ? 'email-address' : ['npsn', 'nisn', 'contactPhone'].includes(key) ? 'phone-pad' : 'default'} autoCapitalize={['nama', 'schoolName', 'companyName', 'alamat'].includes(key) ? 'words' : 'none'} />)}
+      {fields.map(([key, label]) => <CustomInput key={key} label={label} value={values[key] || ''} onChangeText={value => setValues(current => ({ ...current, [key]: value }))} secureTextEntry={key.startsWith('password')} showPasswordToggle={key.startsWith('password')} keyboardType={key === 'email' ? 'email-address' : ['npsn', 'nisn', 'contactPhone'].includes(key) ? 'phone-pad' : 'default'} autoCapitalize={['nama', 'schoolName', 'companyName', 'alamat'].includes(key) ? 'words' : 'none'} />)}
     </View>
     {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
     <PrimaryButton title="Daftar dan ajukan verifikasi" onPress={submit} loading={busy} />

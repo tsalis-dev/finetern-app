@@ -39,3 +39,19 @@ export function getStudentNextStep(portfolio, modules) {
     destination: ['Eksplorasi', { view: 'vacancies' }],
   };
 }
+
+export function getStudentReadiness(user, portfolio) {
+  const hasProfile = Boolean(user?.profile?.biodata?.trim() || user?.profile?.photo_revision);
+  const hasPortfolio = (portfolio?.summary?.total || 0) > 0;
+  const hasValidatedSkill = (portfolio?.skills?.length || 0) > 0;
+  const completed = (hasProfile ? 1 : 0) + (hasPortfolio ? 1 : 0) + (hasValidatedSkill ? 1 : 0);
+  const total = 3;
+  const label = completed === 3
+    ? 'Siap melamar magang'
+    : completed === 2
+      ? 'Satu langkah lagi siap magang'
+      : completed === 1
+        ? 'Lengkapi profil & karya'
+        : 'Mulai bangun kesiapan magang';
+  return { completed, total, hasProfile, hasPortfolio, hasValidatedSkill, label };
+}

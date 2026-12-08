@@ -15,6 +15,7 @@ import VerificationDetailScreen from '../screens/auth/VerificationDetailScreen';
 import SessionRecoveryScreen from '../screens/auth/SessionRecoveryScreen';
 import StudentTabs from './StudentTabs';
 import StudentProfileEditScreen from '../screens/student/StudentProfileEditScreen';
+import AccountProfileEditScreen from '../screens/auth/AccountProfileEditScreen';
 import SchoolTabs from './SchoolTabs';
 import IndustryTabs from './IndustryTabs';
 import PortfolioDetailScreen from '../screens/portfolio/PortfolioDetailScreen';
@@ -22,9 +23,14 @@ import PortfolioFormScreen from '../screens/portfolio/PortfolioFormScreen';
 import VacancyDetailScreen from '../screens/recruitment/VacancyDetailScreen';
 import VacancyFormScreen from '../screens/recruitment/VacancyFormScreen';
 import ApplicationDetailScreen from '../screens/recruitment/ApplicationDetailScreen';
+import CandidateProfileScreen from '../screens/industry/CandidateProfileScreen';
 import ApplicationListScreen from '../components/common/ApplicationListScreen';
 import LearningTargetScreen from '../screens/learning/LearningTargetScreen';
 import LearningModuleScreen from '../screens/learning/LearningModuleScreen';
+import ActivityScreen from '../screens/activity/ActivityScreen';
+import SettingsScreen from '../screens/settings/SettingsScreen';
+import ChangePasswordScreen from '../screens/settings/ChangePasswordScreen';
+import HelpScreen from '../screens/help/HelpScreen';
 
 const Stack = createNativeStackNavigator();
 const navigationTheme = {
@@ -62,7 +68,13 @@ export default function AppNavigator() {
           : user.role === 'sekolah' ? <Stack.Screen name="SchoolRoot" component={SchoolTabs} />
             : user.role === 'industri' ? <Stack.Screen name="IndustryRoot" component={IndustryTabs} />
               : <Stack.Screen name="StudentRoot" component={StudentTabs} />}
+      {!isAuthenticated || user.role !== 'admin' ? <Stack.Screen name="Help" component={HelpScreen} /> : null}
       {isAuthenticated ? <>
+        {user.role !== 'admin' ? <>
+          <Stack.Screen name="Activity" component={ActivityScreen} />
+          <Stack.Screen name="AccountSettings" component={SettingsScreen} />
+          <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+        </> : null}
         <Stack.Screen name="VerificationStatus" component={VerificationStatusScreen} />
         <Stack.Screen name="VerificationDetail" component={VerificationDetailScreen} />
       </> : null}
@@ -71,6 +83,7 @@ export default function AppNavigator() {
       {isAuthenticated && user.canUseApp && ['siswa','industri'].includes(user.role)?<Stack.Screen name="VacancyDetail" component={VacancyDetailScreen}/>:null}
       {isAuthenticated && user.canUseApp && user.role==='industri'?<>
         <Stack.Screen name="VacancyForm" component={VacancyFormScreen}/>
+        <Stack.Screen name="CandidateProfile" component={CandidateProfileScreen}/>
         <Stack.Screen name="VacancyApplications">{props=><ApplicationListScreen {...props} mode="industry" back/>}</Stack.Screen>
       </>:null}
       {isAuthenticated && user.canUseApp && user.role==='siswa'?<Stack.Screen name="MyApplications">{props=><ApplicationListScreen {...props} back/>}</Stack.Screen>:null}
@@ -80,6 +93,7 @@ export default function AppNavigator() {
         <Stack.Screen name="AIMentor" component={StudentAIMentorScreen}/>
         <Stack.Screen name="LearningModule" component={LearningModuleScreen}/>
       </>:null}
+      {isAuthenticated && user.canUseApp && ['sekolah', 'industri'].includes(user.role) ? <Stack.Screen name="AccountProfileEdit" component={AccountProfileEditScreen} /> : null}
       {isAuthenticated && user.canUseApp && user.role==='sekolah'?<Stack.Screen name="SchoolApplications">{props=><ApplicationListScreen {...props} mode="school" back/>}</Stack.Screen>:null}
       {isAuthenticated && user.canUseApp && ['siswa','industri','sekolah'].includes(user.role)?<Stack.Screen name="ApplicationDetail" component={ApplicationDetailScreen}/>:null}
     </Stack.Navigator>

@@ -24,7 +24,37 @@ async function api(url, options = {}) {
   }
   return result.data;
 }
-function logout() { token = null; selected = null; $('workspace').hidden = true; $('login-form').hidden = false; $('logout').hidden = true; $('detail').replaceChildren(); $('queue').replaceChildren(); $('password').value = ''; }
+function logout() { token = null; selected = null; $('workspace').hidden = true; $('login-form').hidden = false; $('logout').hidden = true; $('detail').replaceChildren(); $('queue').replaceChildren(); $('skills-list')?.replaceChildren(); $('password').value = ''; }
+
+async function loadSkills() {
+  const rows = await api('/admin/skills');
+  const container = $('skills-list');
+  if (!container) return;
+  container.replaceChildren();
+  if (!rows.length) {
+    element('p', 'Kamus keterampilan masih kosong. Jalankan npm run db:seed-skills atau tambahkan di atas.', container);
+    return;
+  }
+  for (const row of rows) {
+    const item = element('div', '', container);
+    item.className = 'toolbar';
+    const label = element('span', `${row.nama_skill} (${row.kategori}) · ${row.portfolio_count} karya · ${row.vacancy_count} lowongan`, item);
+    label.style.flex = '1';
+    const edit = element('button', 'Ubah', item);
+    edit.type = 'button';
+    edit.onclick = async () => {
+      const namaSkill = prompt('Nama keterampilan baru:', row.nama_skill);
+      if (namaSkill == null || !namaSkill.trim()) return;
+      const kategori = prompt('Kategori baru:', row.kategori);
+      if (kategori == null || !kategori.trim()) return;
+      try {
+        await api('/admin/skills/' + row.id, { method: 'PATCH', body: JSON.stringify({ namaSkill: namaSkill.trim(), kategori: kategori.trim() }) });
+        message('Keterampilan diperbarui.');
+        await loadSkills();
+      } catch (error) { message(error.message); }
+    };
+  }
+}
 
 async function loadQueue() {
   const rows = await api(`/verification/queue?status=${$('status').value}&offset=${offset}`);
@@ -69,7 +99,7 @@ async function showDetail(id) {
         if (!note.value.trim()) return message('Isi hasil pemeriksaan terlebih dahulu.');
         if (value === 'approved' && !confirm('Identitas institusi dan kewenangan perwakilan sudah Anda periksa?')) return;
         button.disabled = true;
-        try { await api(`/verification/${id}/review`, { method: 'POST', body: JSON.stringify({ status: value, note: note.value }) }); message('Keputusan tersimpan.'); await loadQueue(); await showDetail(id); } catch (error) { message(error.message); button.disabled = false; }
+        try { await api(`/verification/${id}/review`, { method: 'POST', body: JSON.stringify({ status: value, note: note.value, expectedEventId: Number(data.review_event_id ?? data.history.at(-1)?.id ?? 0) }) }); message('Keputusan tersimpan.'); await loadQueue(); await showDetail(id); } catch (error) { message(error.message); button.disabled = false; }
       };
     }
   }
@@ -86,12 +116,38 @@ $('login-form').onsubmit = async event => {
   try {
     const result = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('password').value }) });
     if (result.user.role !== 'admin') throw new Error('Halaman ini khusus admin platform.');
-    token = result.token; $('password').value = ''; $('workspace').hidden = false; $('login-form').hidden = true; $('logout').hidden = false; message(''); await loadQueue();
+    token = result.token; $('password').value = ''; $('workspace').hidden = false; $('login-form').hidden = true; $('logout').hidden = false; message(''); await Promise.all([loadQueue(), loadSkills()]);
   } catch (error) { message(error.message); } finally { submit.disabled = false; }
 };
 $('logout').onclick = () => { logout(); message('Sesi di halaman ini sudah dihapus.'); };
-$('refresh').onclick = () => loadQueue().catch(error => message(error.message));
+$('refresh').onclick = () => Promise.all([loadQueue(), loadSkills()]).catch(error => message(error.message));
 $('status').onchange = () => { offset = 0; loadQueue().catch(error => message(error.message)); };
 $('previous').onclick = () => { offset = Math.max(0, offset - 30); loadQueue().catch(error => message(error.message)); };
 $('next').onclick = () => { offset += 30; loadQueue().catch(error => message(error.message)); };
-$('account-form').onsubmit = async event => { event.preventDefault(); try { await api(`/admin/accounts/${$('account-id').value}/activity`, { method: 'PATCH', body: JSON.stringify({ active: event.submitter.value === 'true', note: $('account-note').value }) }); message('Akses akun diperbarui.'); if (selected) await showDetail(selected); } catch (error) { message(error.message); } };
+$('account-form').onsubmit = async event => {
+  event.preventDefault();
+  const action = event.submitter?.value;
+  try {
+    if (action === 'reset') {
+      if (!confirm('Buat kata sandi sementara dan akhiri semua sesi akun ini?')) return;
+      const result = await api(`/admin/accounts/${$('account-id').value}/reset-password`, {
+        method: 'POST', body: JSON.stringify({ note: $('account-note').value }),
+      });
+      message(`Kata sandi sementara akun #${result.id}: ${result.temporaryPassword} — sampaikan lewat kontak resmi lalu minta pengguna mengganti sandi di Pengaturan.`);
+      return;
+    }
+    await api(`/admin/accounts/${$('account-id').value}/activity`, { method: 'PATCH', body: JSON.stringify({ active: action === 'true', note: $('account-note').value }) });
+    message('Akses akun diperbarui.');
+    if (selected) await showDetail(selected);
+  } catch (error) { message(error.message); }
+};
+if ($('skill-form')) $('skill-form').onsubmit = async event => {
+  event.preventDefault();
+  try {
+    await api('/admin/skills', { method: 'POST', body: JSON.stringify({ namaSkill: $('skill-name').value, kategori: $('skill-category').value }) });
+    $('skill-name').value = '';
+    $('skill-category').value = '';
+    message('Keterampilan ditambahkan.');
+    await loadSkills();
+  } catch (error) { message(error.message); }
+};

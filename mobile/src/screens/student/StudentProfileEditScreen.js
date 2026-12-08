@@ -7,6 +7,7 @@ import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import StudentAvatar from '../../components/common/StudentAvatar';
 import { useAuthStore } from '../../store/useAuthStore';
+import { showToast } from '../../store/useToastStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
 const bioLimit = 500;
@@ -83,6 +84,7 @@ export default function StudentProfileEditScreen({ navigation }) {
       setPhoto(null);
       setRemovePhoto(false);
       setSaved(true);
+      showToast('Perubahan profil tersimpan.', { tone: 'success' });
     } catch (failure) {
       setError(failure.message || 'Profil belum dapat disimpan. Coba lagi.');
     } finally {

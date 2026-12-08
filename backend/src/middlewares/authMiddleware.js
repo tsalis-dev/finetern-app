@@ -30,6 +30,9 @@ async function verifyToken(req, res, next) {
   if (!/^[1-9]\d*$/.test(decoded.sub || '') || !Number.isSafeInteger(Number(decoded.sub))) return res.status(401).json({ success: false, message: 'Sesi tidak valid.', data: {} });
   const user = await getIdentity(Number(decoded.sub));
   if (!user?.is_active) return res.status(401).json({ success: false, message: 'Akun tidak aktif atau tidak ditemukan.', data: {} });
+  if ((decoded.sessionVersion ?? 0) !== user.sessionVersion) {
+    return res.status(401).json({ success: false, message: 'Sesi berakhir. Silakan masuk kembali.', data: {} });
+  }
   // Hak akses selalu dibaca ulang dari database, termasuk perubahan setelah JWT diterbitkan.
   req.user = user;
   next();

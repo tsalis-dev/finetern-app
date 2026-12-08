@@ -17,6 +17,7 @@ function setup(overrides = {}) {
     saveToken: overrides.saveToken || (async token => { stored = token; }),
     clearToken: overrides.clearToken || (async () => { stored = null; }),
     clearProofCache: async () => {},
+    clearLearningCache: async () => {},
     setUnauthorizedHandler: handler => { unauthorized = handler; },
   };
   const source = fs.readFileSync(path.join(__dirname, '../src/store/useAuthStore.js'), 'utf8')
@@ -116,4 +117,33 @@ test('failed logout blocks access and retry removes credentials instead of resto
   await store.getState().restoreSession();
   assert.equal(store.getState().logoutPending, false);
   assert.equal(store.getState().sessionError, null);
+});
+
+test('password change preserves the session on validation failure and clears it after server confirmation', async () => {
+  const fixture = setup({ token: 'saved-token' });
+  await fixture.store.getState().restoreSession();
+  const values = { currentPassword: 'current-pass', newPassword: 'replacement-pass', passwordConfirmation: 'replacement-pass' };
+  fixture.api.patch = async () => { throw { status: 400, message: 'Kata sandi saat ini salah.' }; };
+  await assert.rejects(fixture.store.getState().changePassword(values));
+  assert.equal(fixture.stored(), 'saved-token');
+  fixture.api.patch = async (route, body) => {
+    assert.equal(route, '/settings/password');
+    assert.deepEqual(body, values);
+  };
+  assert.equal(await fixture.store.getState().changePassword(values), true);
+  assert.equal(fixture.stored(), null);
+  assert.equal(fixture.store.getState().isAuthenticated, false);
+});
+
+test('a late password change response cannot sign out a newly authenticated session', async () => {
+  const { store, api, stored } = setup({ token: 'old-token' });
+  await store.getState().restoreSession();
+  let resolveChange;
+  api.patch = () => new Promise(resolve => { resolveChange = resolve; });
+  const request = store.getState().changePassword({});
+  await store.getState().authenticate('login', {});
+  resolveChange({});
+  assert.equal(await request, false);
+  assert.equal(stored(), 'new-token');
+  assert.equal(store.getState().isAuthenticated, true);
 });

@@ -4,10 +4,12 @@ import * as DocumentPicker from 'expo-document-picker';
 import api from '../../api/axiosClient';
 import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
+import EvidencePreviewModal from '../../components/common/EvidencePreviewModal';
 import SectionTabs from '../../components/common/SectionTabs';
 import CustomInput from '../../components/common/CustomInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
+import { openVerificationEvidence } from '../../utils/portfolioEvidence';
 import { statusLabels } from './VerificationStatusScreen';
 import { borderRadius, colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -41,6 +43,7 @@ export default function VerificationDetailScreen({ route, navigation }) {
   const [draft, setDraft] = useState(null);
   const [section, setSection] = useState('identity');
   const [showHistory, setShowHistory] = useState(false);
+  const [preview, setPreview] = useState(null);
   const [savedNote, setSavedNote] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -96,7 +99,7 @@ export default function VerificationDetailScreen({ route, navigation }) {
     if (asset.size > 5 * 1024 * 1024) throw new Error('Berkas maksimal 5 MB.');
     const form = new FormData();
     form.append('file', asset.file || { uri: asset.uri, name: asset.name, type: asset.mimeType || 'application/octet-stream' });
-    await api.post('/verification/' + id + '/evidence', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    await api.post('/verification/' + id + '/evidence', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
     setData(current => ({ ...current, has_evidence: true }));
     setMessage('Bukti berhasil diunggah.');
     await refresh();
@@ -211,6 +214,8 @@ export default function VerificationDetailScreen({ route, navigation }) {
           </View>)}
         </View>
         {institutional ? <Text style={styles.body}>{data.has_evidence ? 'Bukti institusi sudah diunggah.' : 'Bukti institusi belum diunggah.'}</Text> : null}
+        {institutional && data.has_evidence ? <PrimaryButton title="Lihat bukti yang diunggah" variant="secondary" disabled={disabled}
+          onPress={() => run(() => openVerificationEvidence(id, data.evidence_type, image => setPreview({ ...image, title: 'Bukti institusi' })))} /> : null}
       </View>
 
       {canReview ? <PrimaryButton title="Periksa pengajuan" onPress={() => changeSection('decision')} disabled={disabled} /> : null}
@@ -244,6 +249,7 @@ export default function VerificationDetailScreen({ route, navigation }) {
       </View>
       {!error ? <PrimaryButton title="Muat ulang rincian" variant="secondary" onPress={() => load()} loading={loading} disabled={busy} /> : null}
     </> : null}
+    {preview ? <EvidencePreviewModal preview={preview} onClose={() => setPreview(null)} /> : null}
   </FormScreen>;
 }
 

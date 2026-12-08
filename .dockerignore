@@ -1,0 +1,16 @@
+node_modules
+.git
+mobile
+docs
+output
+.playwright-cli
+.agents
+*.mp4
+*.pdf
+*.md
+backend/.env
+backend/.local
+backend/test
+backend/private-verifications
+backend/private-portfolios
+database/backups

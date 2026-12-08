@@ -6,6 +6,7 @@ const portfolios=require('./portfolioService');
 const gemini=require('../config/gemini');
 const {calculateMatch}=require('../utils/matching');
 const {PROMPT_VERSION,aiProblem,gradeQuiz}=require('../utils/learningContent');
+const {learningReferences}=require('../utils/learningReferences');
 const v=require('../utils/validation');
 const DAILY_LIMIT=5;
 
@@ -96,7 +97,10 @@ async function detail(user,id){
   const row=await moduleRow(user,id),data=moduleDto(row);
   if(data.generation_status!=='ready')return {...data,legacy_content:data.legacy?row.konten_materi:null,content:null,quiz:[],last_attempt:null};
   const [[latest]]=await pool.execute('SELECT * FROM assessment_records WHERE module_id=? AND siswa_id=? ORDER BY id DESC LIMIT 1',[id,user.profileId]);
-  return {...data,content:JSON.parse(row.konten_materi),quiz:row.quiz_json.map((item,index)=>({id:index,question:item.question,options:item.options})),last_attempt:latest?attemptDto(latest,row.quiz_json,data.progress.best_score):null};
+  const references=learningReferences(row.nama_skill);
+  const referenceSearchUrl=references.length ? null : 'https://www.google.com/search?'+new URLSearchParams({q:`panduan belajar ${row.nama_skill}`});
+  return {...data,content:JSON.parse(row.konten_materi),references,reference_search_url:referenceSearchUrl,
+    quiz:row.quiz_json.map((item,index)=>({id:index,question:item.question,options:item.options})),last_attempt:latest?attemptDto(latest,row.quiz_json,data.progress.best_score):null};
 }
 async function submitQuiz(userId,moduleId,body){
   const attemptKey=v.text(body.attemptKey,'Penanda pengiriman kuis',64);

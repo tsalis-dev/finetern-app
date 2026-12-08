@@ -1,5 +1,7 @@
-import React from 'react';
-import { Pressable, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, Pressable, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import useReduceMotion from '../../hooks/useReduceMotion';
+import { hapticImpact } from '../../utils/haptics';
 import { colors, borderRadius, spacing, typography } from '../../utils/theme';
 
 export default function PrimaryButton({
@@ -8,9 +10,14 @@ export default function PrimaryButton({
   variant = 'primary', // 'primary' | 'secondary' | 'outline' | 'danger'
   loading = false,
   disabled = false,
+  haptic = 'auto', // 'auto' | 'light' | 'medium' | 'none'
   style,
   textStyle,
 }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const reducedMotion = useReduceMotion();
+  const isDisabled = disabled || loading;
+
   const getBackgroundColor = (pressed) => {
     if (disabled) return colors.border;
     if (variant === 'secondary') return pressed ? colors.border : colors.surfaceElevated;
@@ -26,27 +33,51 @@ export default function PrimaryButton({
     return colors.white;
   };
 
+  const animateTo = (value) => {
+    if (reducedMotion || isDisabled) return;
+    Animated.spring(scale, {
+      toValue: value,
+      useNativeDriver: true,
+      speed: 32,
+      bounciness: 4,
+    }).start();
+  };
+
+  const handlePress = (event) => {
+    if (haptic !== 'none') {
+      const styleChoice = haptic === 'auto'
+        ? (variant === 'danger' ? 'medium' : 'light')
+        : haptic;
+      hapticImpact(styleChoice);
+    }
+    onPress?.(event);
+  };
+
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled || loading}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: getBackgroundColor(pressed) },
-        variant === 'outline' && styles.outlineBorder,
-        style,
-      ]}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: disabled || loading, busy: loading }}
-    >
-      {loading ? (
-        <ActivityIndicator color={getTextColor()} size="small" />
-      ) : (
-        <Text style={[styles.text, { color: getTextColor() }, textStyle]}>
-          {title}
-        </Text>
-      )}
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        onPress={handlePress}
+        onPressIn={() => animateTo(0.97)}
+        onPressOut={() => animateTo(1)}
+        disabled={isDisabled}
+        style={({ pressed }) => [
+          styles.button,
+          { backgroundColor: getBackgroundColor(pressed) },
+          variant === 'outline' && styles.outlineBorder,
+          style,
+        ]}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: isDisabled, busy: loading }}
+      >
+        {loading ? (
+          <ActivityIndicator color={getTextColor()} size="small" />
+        ) : (
+          <Text style={[styles.text, { color: getTextColor() }, textStyle]}>
+            {title}
+          </Text>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 

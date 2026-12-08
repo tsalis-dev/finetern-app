@@ -42,6 +42,9 @@ test('adaptive learning migration, cached generation, private quizzes and isolat
       assert.equal(module.generation_status,'legacy');assert.equal(module.provider_model,null);assert.equal(assessment.module_id,null);
       await assert.rejects(db.query(migration),{code:'ER_DUP_ENTRY'});
     });
+    for (const version of ['005_student_profile', '006_activity_reads', '007_account_settings']) {
+      await db.query(await fs.readFile(path.join(__dirname, '../../database/migrations', version + '.sql'), 'utf8'));
+    }
     Object.assign(process.env,{DB_NAME:database,DB_HOST:host,DB_PORT:String(config.port),DB_USER:config.user,DB_PASS:config.password,JWT_SECRET:randomBytes(48).toString('hex'),GEMINI_API_KEY:'test-only-private-key',GEMINI_MODEL:'gemini-3.5-flash-lite'});
     pool=require('../src/config/db').pool;
     const gemini=require('../src/config/gemini'),{aiProblem}=require('../src/utils/learningContent');let calls=0;
@@ -71,10 +74,28 @@ test('adaptive learning migration, cached generation, private quizzes and isolat
       }finally{release();}
       assert.equal((await first).status,201);assert.equal(calls,1);
       const stored=(await call('/ai/modules/'+moduleId)).data;assert.equal(stored.generation_status,'ready');assert.equal(stored.quiz.length,3);assert.equal(stored.last_attempt,null);
+      assert.deepEqual(stored.content.practice,lesson.practice);
+      assert.equal(stored.references[0].publisher,'MDN');
+      assert.equal(stored.reference_search_url,null);
       assert.equal(JSON.stringify(stored).includes('correctIndex'),false);assert.equal(JSON.stringify(stored).includes(process.env.GEMINI_API_KEY),false);
       assert.equal((await call('/ai/modules/'+moduleId,'GET',null,tokens.other)).status,403);
       process.env.GEMINI_API_KEY='';const cached=await generate();assert.equal(cached.status,200);assert.equal(cached.data.id,moduleId);assert.equal(calls,1);process.env.GEMINI_API_KEY='test-only-private-key';
       provider.mock.mockImplementation(async()=>{calls++;return {lesson:structuredClone(lesson),model:'gemini-3.5-flash-lite'};});
+    });
+    await t.test('stored lessons without a practice block get curated references on read',async()=>{
+      const endpoint='/ai/modules/'+moduleId;
+      const original=(await call(endpoint)).data.content;
+      const {practice,...previousFormat}=original;
+      await db.execute('UPDATE learning_modules SET konten_materi=? WHERE id=?',[JSON.stringify(previousFormat),moduleId]);
+      try {
+        const read=await call(endpoint);
+        assert.equal(read.status,200);
+        assert.equal(read.data.content.practice,undefined);
+        assert.ok(read.data.references.some(item=>item.publisher==='MDN'));
+        assert.equal(calls,1);
+      } finally {
+        await db.execute('UPDATE learning_modules SET konten_materi=? WHERE id=?',[JSON.stringify(original),moduleId]);
+      }
     });
     await t.test('quiz grades come from server answers and retries are idempotent without changing validated skills',async()=>{
       const endpoint='/ai/modules/'+moduleId+'/assessments';

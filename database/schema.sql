@@ -1,6 +1,6 @@
 -- ===================================================================
--- FINETERN DATABASE SCHEMA V5
--- Database lama memakai migrations 001–004 berurutan.
+-- FINETERN DATABASE SCHEMA V9
+-- Database lama memakai migrations 001–008 berurutan.
 -- ===================================================================
 
 CREATE DATABASE IF NOT EXISTS finetern_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -13,6 +13,8 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     role ENUM('siswa', 'sekolah', 'industri', 'admin') NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    session_version INT UNSIGNED NOT NULL DEFAULT 0,
+    activity_badge_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     disabled_at TIMESTAMP NULL,
     disabled_by INT NULL,
     disabled_reason TEXT,
@@ -308,6 +310,27 @@ CREATE TABLE application_portfolios (
     CONSTRAINT fk_shared_portfolio FOREIGN KEY (portfolio_id) REFERENCES portfolios(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+CREATE TABLE activity_reads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    source ENUM('portfolio', 'verification', 'application') NOT NULL,
+    event_id INT NOT NULL,
+    read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_activity_read (user_id, source, event_id),
+    CONSTRAINT fk_activity_reader FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE vacancy_bookmarks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    siswa_id INT NOT NULL,
+    lowongan_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_vacancy_bookmark (siswa_id, lowongan_id),
+    INDEX idx_vacancy_bookmark_list (siswa_id, id),
+    CONSTRAINT fk_bookmark_student FOREIGN KEY (siswa_id) REFERENCES students(id) ON DELETE CASCADE,
+    CONSTRAINT fk_bookmark_vacancy FOREIGN KEY (lowongan_id) REFERENCES internship_vacancies(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE schema_migrations (
     version VARCHAR(100) PRIMARY KEY,
     status ENUM('applying', 'applied') NOT NULL,
@@ -320,4 +343,7 @@ VALUES ('001_identity_verification', 'applied', CURRENT_TIMESTAMP),
        ('002_portfolio_evidence', 'applied', CURRENT_TIMESTAMP),
        ('003_recruitment_matching', 'applied', CURRENT_TIMESTAMP),
        ('004_adaptive_learning', 'applied', CURRENT_TIMESTAMP),
-       ('005_student_profile', 'applied', CURRENT_TIMESTAMP);
+       ('005_student_profile', 'applied', CURRENT_TIMESTAMP),
+       ('006_activity_reads', 'applied', CURRENT_TIMESTAMP),
+       ('007_account_settings', 'applied', CURRENT_TIMESTAMP),
+       ('008_vacancy_bookmarks', 'applied', CURRENT_TIMESTAMP);

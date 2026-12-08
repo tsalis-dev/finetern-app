@@ -5,8 +5,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "start:cloud": "node scripts/bootstrapCloudDb.js && node server.js",
     "dev": "nodemon server.js",
+    "db:bootstrap": "node scripts/bootstrapCloudDb.js",
     "db:migrate": "node scripts/migrate.js",
+    "db:seed-skills": "node scripts/seedSkills.js",
     "admin:create": "node scripts/createAdmin.js",
     "test": "node --test test/*.test.js",
     "test:auth": "node --test test/authFlow.test.js",

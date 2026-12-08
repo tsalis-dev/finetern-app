@@ -1,6 +1,7 @@
-import React,{useEffect,useState} from 'react';
-import {Text,View,Modal,FlatList,Pressable,StyleSheet} from 'react-native';
+import React,{useEffect,useRef,useState} from 'react';
+import {Alert,Text,View,Modal,FlatList,Pressable,StyleSheet} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {usePreventRemove} from '@react-navigation/native';
 import api from '../../api/axiosClient';
 import FormScreen from '../../components/common/FormScreen';
 import CustomInput from '../../components/common/CustomInput';
@@ -8,21 +9,43 @@ import PrimaryButton from '../../components/common/PrimaryButton';
 import {vacancyPayload,workModes} from '../../utils/recruitment';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
+const futureDate = days => new Date(Date.now() + days * 86400000 + 7 * 3600000).toISOString().slice(0, 10);
+const deadlinePresets = [[14, '+14 hari'], [30, '+30 hari'], [60, '+60 hari']];
+
 export default function VacancyFormScreen({route,navigation}) {
   const id=route.params?.id;
-  const [values,setValues]=useState({title:'',deskripsi:'',location:'',workMode:'onsite',allowance:'',quota:'1',deadline:new Date(Date.now()+30*86400000+7*3600000).toISOString().slice(0,10)});
+  const defaultValues = {title:'',deskripsi:'',location:'',workMode:'onsite',allowance:'',quota:'1',deadline:futureDate(30)};
+  const [values,setValues]=useState(defaultValues);
+  const [baseline,setBaseline]=useState(null);
   const [requirements,setRequirements]=useState([]),[skills,setSkills]=useState([]),[original,setOriginal]=useState(null);
   const [picker,setPicker]=useState(false),[query,setQuery]=useState(''),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const submitted = useRef(false);
   const load=async()=>{
     setReady(false);setError('');
     try {
       const [dictionary,existing]=await Promise.all([api.get('/vacancies/skills'),id?api.get('/vacancies/'+id):Promise.resolve(null)]);
       setSkills(dictionary.data);
-      if(existing){const row=existing.data;setOriginal(row);setValues({title:row.title,deskripsi:row.deskripsi,location:row.lokasi||'',workMode:row.tipe_kerja||'onsite',allowance:row.uang_saku==null?'':String(row.uang_saku),quota:String(row.kuota||1),deadline:row.tenggat_waktu||''});setRequirements(row.requirements.map(item=>({skillId:item.skill_id,importance:item.importance,weight:String(item.weight),minProficiency:String(item.min_proficiency)})));}
+      if(existing){
+        const row=existing.data;setOriginal(row);
+        const nextValues={title:row.title,deskripsi:row.deskripsi,location:row.lokasi||'',workMode:row.tipe_kerja||'onsite',allowance:row.uang_saku==null?'':String(row.uang_saku),quota:String(row.kuota||1),deadline:row.tenggat_waktu||''};
+        const nextReqs=row.requirements.map(item=>({skillId:item.skill_id,importance:item.importance,weight:String(item.weight),minProficiency:String(item.min_proficiency)}));
+        setValues(nextValues);setRequirements(nextReqs);setBaseline({values:nextValues,requirements:nextReqs});
+      } else {
+        setBaseline({values:defaultValues,requirements:[]});
+      }
       setReady(true);
     } catch(failure){setError(failure.message);}
   };
   useEffect(()=>{load();},[id]);
+  const dirty = Boolean(baseline && (JSON.stringify(baseline.values) !== JSON.stringify(values) || JSON.stringify(baseline.requirements) !== JSON.stringify(requirements)));
+  usePreventRemove(dirty || busy, ({ data }) => {
+    if (submitted.current) { navigation.dispatch(data.action); return; }
+    if (busy) return;
+    Alert.alert('Buang draf lowongan?', 'Isian dan syarat lowongan yang belum disimpan akan dibuang.', [
+      { text: 'Lanjut mengisi', style: 'cancel' },
+      { text: 'Buang draf', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
+    ]);
+  });
   const change=(key,value)=>setValues(current=>({...current,[key]:value}));
   const updateRequirement=(skillId,key,value)=>setRequirements(current=>current.map(item=>item.skillId===skillId?{...item,[key]:value}:item));
   const submit=async()=>{
@@ -31,6 +54,7 @@ export default function VacancyFormScreen({route,navigation}) {
     setBusy(true);
     try {
       const result=id?await api.patch('/vacancies/'+id,body):await api.post('/vacancies',body);
+      submitted.current = true;
       if(id)navigation.goBack();else navigation.replace('VacancyDetail',{id:result.data.id});
     } catch(failure){setError(failure.message);}finally{setBusy(false);}
   };
@@ -46,6 +70,7 @@ export default function VacancyFormScreen({route,navigation}) {
           <CustomInput label="Uang saku per bulan dalam rupiah (opsional)" helperText="Isi angka tanpa titik. Kosong berarti belum dicantumkan; 0 berarti tanpa uang saku." value={values.allowance} onChangeText={value=>change('allowance',value)} keyboardType="number-pad" maxLength={9} editable={!busy}/>
           <CustomInput label="Kuota penerimaan" value={values.quota} onChangeText={value=>change('quota',value)} keyboardType="number-pad" maxLength={4} editable={!busy}/>
           <CustomInput label="Batas lamaran (YYYY-MM-DD, sampai akhir hari WIB)" value={values.deadline} onChangeText={value=>change('deadline',value)} maxLength={10} editable={!busy}/>
+          <View style={styles.choices}>{deadlinePresets.map(([days,label])=><Pressable key={days} accessibilityRole="button" disabled={busy} onPress={()=>change('deadline',futureDate(days))} style={surfaces.pill}><Text style={styles.link}>{label}</Text></Pressable>)}</View>
         </View>
         <View style={styles.hint}>
           <Text accessibilityRole="header" style={styles.heading}>Syarat keterampilan</Text>

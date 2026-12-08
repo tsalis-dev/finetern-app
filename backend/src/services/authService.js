@@ -7,7 +7,7 @@ const { getIdentity } = require('./identityService');
 
 function issueToken(user) {
   const config = authConfig();
-  return jwt.sign({}, config.secret, { subject: String(user.id), algorithm: 'HS256', expiresIn: config.expiresIn,
+  return jwt.sign({ sessionVersion: user.sessionVersion ?? 0 }, config.secret, { subject: String(user.id), algorithm: 'HS256', expiresIn: config.expiresIn,
     issuer: config.issuer, audience: config.audience });
 }
 
@@ -16,13 +16,34 @@ async function login(body) {
   const email = v.email(body.email);
   const password = body.password;
   if (typeof password !== 'string' || !password.length || Buffer.byteLength(password) > 72) throw v.problem(400, 'Kata sandi tidak valid.');
-  const [[account]] = await pool.execute('SELECT id, password, is_active FROM users WHERE email=?', [email]);
+  const [[account]] = await pool.execute('SELECT id, password, is_active, session_version FROM users WHERE email=?', [email]);
   const dummy = '$2b$10$3JtrpvLRzAi2F7AhhQ/O3.LwfwAEpIpn8JWLGY5LlM45iPLg7yqAW';
   const matches = await bcrypt.compare(password, account?.password || dummy);
   if (!account || !matches) throw v.problem(401, 'Email atau kata sandi salah.');
   if (!account.is_active) throw v.problem(401, 'Akun dinonaktifkan. Hubungi pengelola Finetern.');
   const user = await getIdentity(account.id);
-  return { token: issueToken(user), user };
+  if (!user?.is_active || user.sessionVersion !== account.session_version) {
+    throw v.problem(401, 'Sesi berubah. Silakan masuk kembali.');
+  }
+  return { token: issueToken({ id: user.id, sessionVersion: account.session_version }), user };
+}
+
+async function changePassword(user, body) {
+  const { currentPassword, newPassword, passwordConfirmation } = body;
+  if (typeof currentPassword !== 'string' || !currentPassword.length || Buffer.byteLength(currentPassword) > 72) {
+    throw v.problem(400, 'Isi kata sandi saat ini.');
+  }
+  const next = v.password(newPassword);
+  if (next !== passwordConfirmation) throw v.problem(400, 'Konfirmasi kata sandi baru tidak sesuai.');
+  if (next === currentPassword) throw v.problem(400, 'Pilih kata sandi yang berbeda.');
+
+  const [[account]] = await pool.execute('SELECT password,session_version FROM users WHERE id=? AND is_active=1', [user.id]);
+  if (!account || account.session_version !== user.sessionVersion) throw v.problem(401, 'Sesi berubah. Silakan masuk kembali.');
+  if (!await bcrypt.compare(currentPassword, account.password)) throw v.problem(400, 'Kata sandi saat ini salah.');
+  const hash = await bcrypt.hash(next, 10);
+  const [result] = await pool.execute(`UPDATE users SET password=?,session_version=session_version+1
+    WHERE id=? AND is_active=1 AND session_version=? AND BINARY password=?`, [hash, user.id, account.session_version, account.password]);
+  if (result.affectedRows !== 1) throw v.problem(401, 'Sesi berubah. Silakan masuk kembali.');
 }
 
 async function register(body) {
@@ -96,4 +117,4 @@ async function register(body) {
   return { token: issueToken(user), user };
 }
 
-module.exports = { login, register, issueToken };
+module.exports = { login, register, issueToken, changePassword };

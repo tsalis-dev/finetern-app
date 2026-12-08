@@ -2,8 +2,6 @@ const express = require('express');
 const router = express.Router();
 const healthRoutes = require('./healthRoutes');
 const { pool } = require('../config/db');
-const { verifyToken } = require('../middlewares/authMiddleware');
-const { objectBody } = require('./authRoutes');
 const v = require('../utils/validation');
 
 // Mount routes
@@ -20,7 +18,9 @@ router.use('/verification', require('./verificationRoutes'));
 router.use('/portfolios', require('./portfolioRoutes'));
 router.use('/vacancies', require('./recruitmentRoutes').vacancyRouter);
 router.use('/applications', require('./recruitmentRoutes').applicationRouter);
+router.use('/activity', require('./activityRoutes'));
+router.use('/settings', require('./settingsRoutes'));
 router.use('/ai', require('./learningRoutes'));
-router.patch('/admin/accounts/:id/activity', verifyToken, objectBody, require('../controllers/verificationController').accountActivity);
+router.use('/admin', require('./adminRoutes'));
 
 module.exports = router;

@@ -7,6 +7,9 @@ import ScreenHeader from './ScreenHeader';
 import SectionTabs from './SectionTabs';
 import PrimaryButton from './PrimaryButton';
 import AppIcon from './AppIcon';
+import SkillMeter from './SkillMeter';
+import EmptyState from './EmptyState';
+import { SkeletonList } from './Skeleton';
 import { portfolioStatuses } from '../../utils/portfolio';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -88,15 +91,13 @@ export default function PortfolioListScreen({ navigation, route, review = false 
           <PrimaryButton title="Coba lagi" variant="secondary" onPress={() => load()} disabled={busy} />
         </> : null}
       </View>}
-      ListEmptyComponent={error ? null : <Text accessibilityLiveRegion="polite" style={styles.empty}>
-        {busy ? 'Memuat karya…' : emptyMessage}
-      </Text>}
-      renderItem={({ item }) => showSkills ? <View style={styles.row}>
-        <AppIcon name="code" size={22} />
-        <View style={styles.copy}>
-          <Text style={styles.title}>{item.nama_skill}</Text><Text style={styles.caption}>{item.evidence_count} karya disetujui</Text>
-        </View>
-        <Text style={styles.grade}>{item.proficiency}<Text style={styles.caption}>/100</Text></Text>
+      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat karya" /> : <EmptyState
+        kind={showSkills ? 'verification' : 'portfolio'}
+        title={showSkills ? 'Belum ada keterampilan tervalidasi' : review && status === 'pending' ? 'Antrean pemeriksaan kosong' : 'Belum ada karya'}
+        description={emptyMessage} />}
+      renderItem={({ item }) => showSkills ? <View style={styles.skillCard}>
+        <SkillMeter name={item.nama_skill} score={item.proficiency}
+          subtitle={`${item.evidence_count} karya disetujui`} />
       </View> : <Pressable accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}
         onPress={() => navigation.navigate('PortfolioDetail', { id: item.id })}>
         <View style={styles.mark}><AppIcon name="folder" size={20} /></View>
@@ -131,6 +132,7 @@ const styles = StyleSheet.create({
   filterLabel: { ...typography.control, color: colors.textSecondary },
   activeLabel: { color: colors.primary, fontWeight: '700' },
   row: { ...surfaces.card, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.sm },
+  skillCard: { ...surfaces.card, paddingVertical: spacing.xs, marginBottom: spacing.sm },
   mark: { ...surfaces.icon, width: 38, height: 38 },
   copy: { flex: 1, gap: spacing.xs },
   meta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 },

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { Alert, Text, View, StyleSheet } from 'react-native';
 import FormScreen from '../../components/common/FormScreen';
+import ActivityButton from '../../components/common/ActivityButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useAuthStore } from '../../store/useAuthStore';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
@@ -15,7 +16,9 @@ export default function VerificationStatusScreen({ navigation }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const reload = async () => { setBusy(true); setError(''); try { await refresh(); } catch (failure) { setError(failure.message); } finally { setBusy(false); } };
-  return <FormScreen title="Status verifikasi" subtitle={user?.accessMessage || 'Pantau pengajuan dan catatan pemeriksaan akunmu.'} onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined} backDisabled={busy}>
+  return <FormScreen title="Status verifikasi" subtitle={user?.accessMessage || 'Pantau pengajuan dan catatan pemeriksaan akunmu.'}
+    onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined} backDisabled={busy}
+    headerAction={!user?.canUseApp ? <ActivityButton navigation={navigation} /> : undefined}>
     <Text style={styles.name}>{user?.nama}</Text>
     {(user?.verification || []).map(request => <View key={request.id} style={styles.card}>
       <Text style={styles.name}>{requestTitle(request)}</Text>
@@ -25,7 +28,12 @@ export default function VerificationStatusScreen({ navigation }) {
     </View>)}
     {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}
     <PrimaryButton title="Periksa status terbaru" onPress={reload} loading={busy} />
-    <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => logout().catch(failure => setError(failure.message))} />
+    {!user?.canUseApp ? <PrimaryButton title="Pengaturan" variant="secondary" onPress={() => navigation.navigate('AccountSettings')} /> : null}
+    {!user?.canUseApp ? <PrimaryButton title="Pusat Bantuan" variant="secondary" onPress={() => navigation.navigate('Help')} /> : null}
+    <PrimaryButton title="Keluar dari akun" variant="outline" onPress={() => Alert.alert('Keluar dari akun?', 'Kamu perlu masuk kembali untuk membuka Finetern.', [
+      { text: 'Batal', style: 'cancel' },
+      { text: 'Keluar', style: 'destructive', onPress: () => logout().catch(failure => setError(failure.message)) },
+    ])} />
   </FormScreen>;
 }
 const styles = StyleSheet.create({ card: { ...surfaces.tint, gap: spacing.sm }, name: typography.titleSmall, status: { ...typography.control, color: colors.primary }, body: typography.bodyMedium });

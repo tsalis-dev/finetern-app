@@ -4,6 +4,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import api from '../../api/axiosClient';
 import AppIcon from '../../components/common/AppIcon';
 import FormScreen from '../../components/common/FormScreen';
+import EvidencePreviewModal from '../../components/common/EvidencePreviewModal';
+import { SkeletonDetail } from '../../components/common/Skeleton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import CustomInput from '../../components/common/CustomInput';
 import SectionTabs from '../../components/common/SectionTabs';
@@ -37,6 +39,7 @@ export default function PortfolioDetailScreen({ route, navigation }) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [showHistory, setShowHistory] = useState(false);
+  const [preview, setPreview] = useState(null);
   const generation = useRef(0);
   const locked = useRef(false);
 
@@ -126,7 +129,7 @@ export default function PortfolioDetailScreen({ route, navigation }) {
       <Text numberOfLines={2} style={styles.choiceTitle}>{data.title}</Text>
       <Text style={styles.caption}>{data.nama_lengkap} · Versi {draft.version}</Text>
     </View> : undefined}>
-    {!data && loading ? <ActivityIndicator accessibilityLabel="Memuat karya" color={colors.primary} /> : null}
+    {!data && loading ? <SkeletonDetail label="Memuat karya" /> : null}
     {error && !reviewing ? <>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
       {!own ? <PrimaryButton title="Coba muat ulang" variant="secondary" onPress={load} loading={loading} disabled={busy} /> : null}
@@ -181,7 +184,7 @@ export default function PortfolioDetailScreen({ route, navigation }) {
               onPress={() => run(() => Linking.openURL(data.project_url))} />
           </> : null}
           {data.has_evidence ? <PrimaryButton title="Buka bukti berkas" variant="secondary" disabled={disabled}
-            onPress={() => run(() => openPortfolioEvidence(id, data.evidence_type))} /> : null}
+            onPress={() => run(() => openPortfolioEvidence(id, data.evidence_type, undefined, item => setPreview({ ...item, title: data.title })))} /> : null}
           {!data.has_evidence && !data.project_url ? <Text style={styles.caption}>Belum ada bukti yang bisa dibuka.</Text> : null}
           {data.assessed_proficiency != null && data.reviewer_email ? <Text style={styles.caption}>Penilai {data.reviewer_email}</Text> : null}
         </View>
@@ -205,13 +208,14 @@ export default function PortfolioDetailScreen({ route, navigation }) {
             </Text> : null}
             {event.submission_snapshot.proficiency != null ? <Text style={styles.body}>Nilai guru {event.submission_snapshot.proficiency}/100</Text> : null}
             {event.has_evidence ? <PrimaryButton title="Buka bukti versi ini" variant="outline"
-              disabled={disabled} onPress={() => run(() => openPortfolioEvidence(id, event.evidence_type, event.id))} /> : null}
+              disabled={disabled} onPress={() => run(() => openPortfolioEvidence(id, event.evidence_type, event.id, item => setPreview({ ...item, title: `${data.title} · Versi ${event.revision_number}` })))} /> : null}
           </View>) : null}
         </View>
       </>}
     </> : null}
     {!reviewing && (own || !error) && (data || !loading) ? <PrimaryButton title={error ? 'Coba muat ulang' : 'Muat ulang karya'}
       variant="secondary" onPress={load} loading={loading} disabled={busy} /> : null}
+    {preview ? <EvidencePreviewModal preview={preview} onClose={() => setPreview(null)} /> : null}
   </FormScreen>;
 }
 

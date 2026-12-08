@@ -6,6 +6,8 @@ import api from '../../api/axiosClient';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import AppIcon from '../../components/common/AppIcon';
+import EmptyState from '../../components/common/EmptyState';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { learningStatuses } from '../../utils/learning';
 import { colors, spacing, surfaces, typography } from '../../utils/theme';
 
@@ -44,7 +46,9 @@ export default function StudentAIMentorScreen({ navigation }) {
         <Text accessibilityRole="header" style={styles.title}>Riwayat belajar</Text>
         {error ? <><Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text><PrimaryButton title="Coba lagi" variant="secondary" disabled={busy} onPress={() => load()} /></> : null}
       </View>}
-      ListEmptyComponent={error ? null : <Text style={styles.body}>{busy ? 'Memuat riwayat belajar…' : 'Materi yang kamu buat akan muncul di sini.'}</Text>}
+      ListEmptyComponent={error ? null : busy ? <SkeletonList count={3} label="Memuat riwayat belajar" /> : <EmptyState
+        kind="learning" title="Belum ada materi belajar"
+        description="Buka salah satu lowongan lalu pilih keterampilan yang ingin kamu pelajari dengan Gemini." />}
       renderItem={({ item }) => <Pressable accessibilityRole="button" style={styles.row}
         onPress={() => navigation.navigate('LearningModule', { id: item.id })}>
         <AppIcon name="book" size={20} />

@@ -107,18 +107,29 @@ test('HTTP registration, authentication and school verification hierarchy', asyn
       teacher = (await signup('teacher@example.invalid', { role: 'sekolah', schoolId: founder.user.profile.sekolah_id })).data;
       teacherRequest = teacher.user.verification[0].id;
       assert.equal((await call('/verification/queue', 'GET', null, teacher.token)).status, 403);
+      const coordinatorFeed = await call('/activity', 'GET', null, founder.token);
+      assert.equal(coordinatorFeed.status, 200);
+      assert.ok(coordinatorFeed.data.items.some(item => item.source === 'verification' && item.target_id === teacherRequest && item.action === 'submitted'));
       assert.equal((await decide(teacherRequest, admin.token)).status, 403);
       assert.equal((await decide(teacherRequest, founder.token)).status, 200);
       assert.equal((await me(teacher.token)).data.canUseApp, true);
       student = (await signup('student@example.invalid', { role: 'siswa', schoolId: founder.user.profile.sekolah_id, jurusan: 'RPL', kelas: 'XII', nisn: '1234567890' })).data;
       studentRequest = student.user.verification[0].id;
       assert.equal(student.user.canUseApp, false);
+      assert.deepEqual((await call('/activity/unread', 'GET', null, student.token)).data, { hasUnread: false });
+      const teacherFeed = await call('/activity', 'GET', null, teacher.token);
+      assert.equal(teacherFeed.status, 200);
+      assert.ok(teacherFeed.data.items.some(item => item.source === 'verification' && item.target_id === studentRequest && item.action === 'submitted'));
       assert.equal((await decide(studentRequest, student.token)).status, 403);
       const outcomes = await Promise.all([decide(studentRequest, teacher.token), decide(studentRequest, founder.token)]);
       assert.deepEqual(outcomes.map(o => o.status).sort(), [200, 409]);
       assert.equal((await me(student.token)).data.canUseApp, true);
       const [[history]] = await connection.execute("SELECT COUNT(*) AS total FROM verification_events WHERE request_id=? AND action='approved'", [studentRequest]);
       assert.equal(history.total, 1);
+      const studentFeed = await call('/activity', 'GET', null, student.token);
+      assert.equal(studentFeed.status, 200);
+      assert.deepEqual(studentFeed.data.items.map(item => [item.source, item.target_id, item.action, item.read_at]),
+        [['verification', studentRequest, 'approved', null]]);
     });
 
     await t.test('school boundaries and proof visibility cannot be bypassed', async () => {
@@ -243,6 +254,63 @@ test('HTTP registration, authentication and school verification hierarchy', asyn
       assert.equal((await me(industry.token)).data.canUseApp, true);
       await call(`/verification/${industryRequest}/activity`, 'PATCH', { active: false, note: 'Uji penghentian industri' }, admin.token);
       assert.equal((await me(industry.token)).data.canUseApp, false);
+    });
+
+    await t.test('settings persist independently across roles and the badge preference preserves unread activities', async () => {
+      assert.equal((await call('/settings')).status, 401);
+      assert.equal((await call('/settings', 'GET', null, admin.token)).status, 403);
+      const badge = token => call('/activity/unread', 'GET', null, token);
+      assert.deepEqual((await badge(student.token)).data, { hasUnread: true });
+      assert.equal((await call('/settings', 'PATCH', { activityBadgeEnabled: 'false' }, student.token)).status, 400);
+      for (const account of [student, teacher, industry]) {
+        assert.deepEqual((await call('/settings', 'GET', null, account.token)).data, { activityBadgeEnabled: true });
+      }
+      const save = await call('/settings', 'PATCH', { activityBadgeEnabled: false, userId: teacher.user.id }, student.token);
+      assert.equal(save.status, 200);
+      const freshLogin = await call('/auth/login', 'POST', { email: student.user.email, password });
+      assert.equal(freshLogin.status, 200);
+      assert.deepEqual((await call('/settings', 'GET', null, freshLogin.data.token)).data, { activityBadgeEnabled: false });
+      assert.deepEqual((await call('/settings', 'GET', null, teacher.token)).data, { activityBadgeEnabled: true });
+      assert.deepEqual((await badge(student.token)).data, { hasUnread: false });
+      const list = await call('/activity', 'GET', null, student.token);
+      assert.ok(list.data.items.some(item => item.target_id === studentRequest && item.read_at === null));
+      await call('/settings', 'PATCH', { activityBadgeEnabled: true }, student.token);
+      assert.deepEqual((await badge(student.token)).data, { hasUnread: true });
+    });
+
+    await t.test('all three roles can change their own password, invalidating both existing and legacy sessions', async () => {
+      const patchPassword = (token, newPassword, extra = {}) => call('/settings/password', 'PATCH',
+        { currentPassword: password, newPassword, passwordConfirmation: newPassword, ...extra }, token);
+      const legacy = account => jwt.sign({}, process.env.JWT_SECRET, { subject: String(account.user.id),
+        algorithm: 'HS256', audience: 'finetern-app', issuer: 'finetern-api', expiresIn: '1h' });
+      const first = '  newer-fixture-password  ';
+      assert.equal((await patchPassword(student.token, first, { currentPassword: 'wrong' })).status, 400);
+      assert.equal((await patchPassword(student.token, first, { passwordConfirmation: 'different' })).status, 400);
+      assert.equal((await patchPassword(student.token, '短'.repeat(25))).status, 400);
+      assert.equal((await me(student.token)).status, 200);
+
+      const candidates = [first, 'another-fixture-password'];
+      const fallbackToken = legacy(student);
+      assert.equal((await me(fallbackToken)).status, 200);
+      const concurrent = await Promise.all(candidates.map(next => patchPassword(student.token, next)));
+      assert.deepEqual(concurrent.map(result => result.status).sort(), [200, 401]);
+      assert.equal((await me(student.token)).status, 401);
+      assert.equal((await me(fallbackToken)).status, 401);
+      const winner = concurrent.findIndex(result => result.status === 200);
+      assert.equal((await call('/auth/login', 'POST', { email: student.user.email, password })).status, 401);
+      assert.equal((await call('/auth/login', 'POST', { email: student.user.email, password: candidates[1 - winner] })).status, 401);
+      const newStudent = await call('/auth/login', 'POST', { email: student.user.email, password: candidates[winner] });
+      assert.equal(newStudent.status, 200);
+      assert.equal((await me(newStudent.data.token)).status, 200);
+
+      for (const account of [teacher, industry]) {
+        assert.equal((await patchPassword(account.token, first)).status, 200);
+        assert.equal((await me(account.token)).status, 401);
+        assert.equal((await call('/auth/login', 'POST', { email: account.user.email, password })).status, 401);
+        const signedIn = await call('/auth/login', 'POST', { email: account.user.email, password: first });
+        assert.equal(signedIn.status, 200);
+        assert.equal((await call('/settings', 'GET', null, signedIn.data.token)).status, 200);
+      }
     });
 
     await t.test('admin console is served with CSP, and login throttling returns the API envelope', async () => {
