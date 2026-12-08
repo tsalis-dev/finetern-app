@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/assets/hero-banner.png" alt="Finetern — Rekrutmen Magang Berbasis Bukti Karya & AI" width="100%" />
+</p>
+
 # Finetern — Platform Magang SMK Berbasis Bukti Karya & AI Mentor
 
 **Finetern** adalah aplikasi mobile Android dan layanan backend untuk ekosistem rekrutmen magang siswa SMK. Aplikasi ini menghubungkan **Siswa SMK**, **Sekolah/Guru Pembimbing**, **Mitra Industri**, dan **Admin Platform** dalam satu alur transparan berbasis **bukti karya nyata yang tervalidasi guru**, **pencocokan keterampilan mikro (*weighted matching*)**, serta **AI Mentor adaptif bertenaga Google Gemini**.
@@ -22,6 +26,22 @@
 2. Buka file yang telah diunduh dari menu *Downloads* / *File Manager*.
 3. Jika Android meminta izin pemasangan dari browser/file manager (*Install unknown apps*), aktifkan izin tersebut lalu tekan **Instal**.
 4. Setelah selesai, buka aplikasi **Finetern** dari layar utama HP.
+
+---
+
+## Pratinjau Aplikasi
+
+| Beranda Siswa & Akses Cepat | Validasi Karya Guru & Skill Meter |
+| :---: | :---: |
+| ![Beranda Siswa Finetern](.github/assets/preview-beranda-siswa.png) | ![Validasi Karya Guru & Skill Meter](.github/assets/preview-validasi-guru.png) |
+| **Smart Matching 92% & Lowongan** | **AI Mentor Google Gemini & Mini Proyek** |
+| ![Smart Matching & Lowongan Finetern](.github/assets/preview-smart-matching.png) | ![AI Mentor Google Gemini Finetern](.github/assets/preview-ai-mentor.png) |
+
+<p align="center">
+  <img src=".github/assets/preview-admin-console.png" alt="Konsol Web Admin & Rantai Verifikasi 4 Tingkat" width="85%" />
+  <br />
+  <em>Konsol Web <code>/admin/</code> &amp; Rantai Verifikasi 4 Tingkat (Admin Web → Koordinator → Guru → Siswa SMK)</em>
+</p>
 
 ---
 
