@@ -12,11 +12,12 @@ mobile/node_modules/
 
 # Environment Variables & Secrets
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-backend/.env
+.env.*
+!.env.example
+backend/.env*
+!backend/.env.example
+mobile/.env*
+!mobile/.env.example
 
 # Expo & Mobile Build artifacts
 .expo/
@@ -43,9 +44,14 @@ backend/private-verifications/
 backend/private-portfolios/
 backend/.local/
 
-# Local AI Skills & Internal Documentations (Do not push to GitHub)
+# Local AI Skills, Internal Progress & Non-Source Docs (Do not push to GitHub)
 .agents/
+docs/
+output/
+PROGRES_DAN_PANDUAN_AI.md
+database/README.md
 *.pdf
+*.docx
 gemini.md
 panduan_pengembangan_teknis_finetern.md
 
